@@ -669,4 +669,9 @@ public class TipoDadoCRM extends EntidadeSimplesORM implements ItfAtributoObjeto
         this.dadoTemporario = dadoTemporario;
     }
 
+    @Override
+    public boolean isVisivel() {
+        return true;
+    }
+
 }

@@ -252,7 +252,7 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
     SERVICO_DIPONIVEL_FRM_LISTAR,
     @InfoTipoAcaoFormulario(nomeAcao = "Editar Serviços", descricao = "Editar Serviço Disponivel", entidade = TipoServico.class,
             campos = {"nome", "descricao", "[separador: Apresentaçãoo]",
-                "descricaoApresentacao"})
+                "descricaoApresentacao", CPTipoServico.urldetalhes, CPTipoServico.arquivoapresentacao})
     SERVICO_DIPONIVEL_FRM_EDITAR,
     @InfoTipoAcaoController(nomeAcao = "Salvar Serviço", descricao = "Salvar Serviço Disponivel", entidade = TipoServico.class)
     SERVICO_DIPONIVEL_CTR_SALVAR_MERGE,
@@ -343,8 +343,7 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
         "metaRelacionamento",
         "[separador: Opções de tempo para execução]", "tempoAceitavelResolucao", "tempoAcaoInerciaRelacionamento", "relacionamentoPeranteInercia", "relacionamentoPeranteInercia",
         "[separador: Integracao]",
-        CPTipoRelacionamento.tipomensagemwtzp
-    })
+        CPTipoRelacionamento.tipomensagemwtzp})
     TIPO_RELACIONAMENTO_FRM_NOVO,
     @InfoTipoAcaoFormulario(campos = {"[separador: Dados Relacionamento]", "nome", "descricao", "dicas", "nomeDoRelacionado", "peso", "cor", "resultado",
         "metaRelacionamento",

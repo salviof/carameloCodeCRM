@@ -101,6 +101,7 @@ public class UtilGeradorDocumentoCRM {
             pMapa.adicionarPalavraChave("[solucao[" + i + "].tipoSolucao.nome]", String.valueOf(solucao.getTipoServico().getNome()));
             pMapa.adicionarPalavraChave("[solucao[" + i + "].tipoSolucao.descricao]", String.valueOf(solucao.getTipoServico().getDescricao()));
             pMapa.adicionarPalavraChave("[solucao[" + i + "].tipoSolucao.url]", String.valueOf(solucao.getTipoServico().getUrlDetalhes()));
+            pMapa.adicionarPalavraChave("[solucao[" + i + "].tipoSolucao.urlDetalhes]", String.valueOf(solucao.getTipoServico().getUrlDetalhes()));
             pMapa.adicionarPalavraChave("[solucao[" + i + "].tipoSolucao.descricaoApresentacao]", String.valueOf(solucao.getTipoServico().getDescricaoApresentacao()));
 
         }
