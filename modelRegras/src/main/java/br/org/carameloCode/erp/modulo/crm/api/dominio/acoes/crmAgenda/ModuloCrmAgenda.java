@@ -32,6 +32,7 @@ import br.org.carameloCode.erp.modulo.crm.api.model.contatoprospecto.CPContatoPr
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHoraRemotoVideo;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.regras_de_negocio_e_controller.intranetMarketingDigital.controller.ServicoNotificacao;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.notificacao.api.ERPNotificacoes;
 import br.org.carameloCode.erp.modulo.notificacao.api.ErroGerandoNotificacao;
@@ -119,10 +120,19 @@ public class ModuloCrmAgenda extends ControllerAbstratoSBPersistencia {
         return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pReserva), pReserva) {
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
-                if (pReserva.getId() == null) {
+                boolean novaReserva = pReserva.getId() == null || pReserva.getId() == 0;
+                if (novaReserva) {
+                    if (pReserva.getTipoAgendamento() != null && pReserva.getTipoAgendamento().isUmAtendimentoRemoto()
+                            && UtilCRCStringValidador.isNuloOuEmbranco(pReserva.getComoReservaVideoConferencia().getLinkConferencia())) {
+                        throw new ErroRegraDeNegocio("Informe o link do Meet da reunião");
+                    }
                     pReserva.setStatus(FabStatusReservaHorario.AGENDADO.getRegistro());
                 }
                 ReservaHorario reserva = (ReservaHorario) atualizarEntidadeConfigRetorno(pReserva);
+                if (novaReserva) {
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICAR_CLIENTE_AGENDA_REUNIAO, reserva,
+                            ServicoNotificacao.getUsuariosClienteDaReserva(reserva));
+                }
 
                 MapaHorariosDisponiveis.adicionarReservaAtendente(reserva);
                 setProximoFormulario(FabAcaoCrmAtendimentoAgenda.MINHA_AGENDA_FRM_VER_RESERVA.getRegistro().getComoFormulario());
@@ -173,7 +183,9 @@ public class ModuloCrmAgenda extends ControllerAbstratoSBPersistencia {
             public void executarAcoesFinais() throws ErroEmBancoDeDados {
                 super.executarAcoesFinais();
 
-                if (!UtilCRCStringValidador.isNuloOuEmbranco(pReserva.getAtendidoResponsavel().getContatoClienteVinculado().getEmail())) {
+                if (isSucesso() && pReserva.getAtendidoResponsavel() != null
+                        && pReserva.getAtendidoResponsavel().getContatoClienteVinculado() != null
+                        && !UtilCRCStringValidador.isNuloOuEmbranco(pReserva.getAtendidoResponsavel().getContatoClienteVinculado().getEmail())) {
                     try {
                         UsuarioCrmCliente usuario = (UsuarioCrmCliente) pReserva.getAtendidoResponsavel();
                         if (usuario != null) {
@@ -201,12 +213,13 @@ public class ModuloCrmAgenda extends ControllerAbstratoSBPersistencia {
 
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
-                if (pReserva.getId() == null) {
+                boolean novaReserva = pReserva.getId() == null || pReserva.getId() == 0;
+                if (novaReserva) {
+                    if (pReserva.getTipoAgendamento() != null && pReserva.getTipoAgendamento().isUmAtendimentoRemoto()
+                            && UtilCRCStringValidador.isNuloOuEmbranco(pReserva.getComoReservaVideoConferencia().getLinkConferencia())) {
+                        throw new ErroRegraDeNegocio("Informe o link do Meet da reunião");
+                    }
                     pReserva.setStatus(FabStatusReservaHorario.AGENDADO.getRegistro());
-                }
-
-                if (pReserva.getAtendenteResponsavel() == null) {
-
                 }
                 if (pReserva.getInicioReservaAtendente().getTime() <= new Date().getTime()) {
                     throw new ErroRegraDeNegocio("Não é possível agendar no passado");
@@ -228,6 +241,10 @@ public class ModuloCrmAgenda extends ControllerAbstratoSBPersistencia {
                 }
 
                 ReservaHorario reserva = (ReservaHorario) atualizarEntidadeConfigRetorno(pReserva);
+                if (novaReserva) {
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICAR_CLIENTE_AGENDA_REUNIAO, reserva,
+                            ServicoNotificacao.getUsuariosClienteDaReserva(reserva));
+                }
                 setProximoFormulario(FabAcaoCrmAtendimentoAgenda.MINHA_AGENDA_FRM_VER_RESERVA.getRegistro().getComoFormulario());
                 MapaHorariosDisponiveis.adicionarReservaAtendente(reserva);
             }

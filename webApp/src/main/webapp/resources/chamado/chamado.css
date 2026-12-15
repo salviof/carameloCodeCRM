@@ -1400,3 +1400,103 @@
         flex: 1 1 100%;
     }
 }
+
+/* ==========================================================================
+   CABEÇALHO FIXO — site/atendimento_ao_cliente/chamado/chamado_visualizar.xhtml
+   O card do chamado fica preso logo abaixo da barra do topo enquanto o cliente
+   rola a conversa. A descrição encolhe para o cabeçalho não tomar a tela.
+   ========================================================================== */
+.ChamadoClienteCabecalhoFixo {
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--altura-topbar, 80px);
+    z-index: 20;
+    clear: both;
+    float: none;
+    width: 100%;
+    background-color: aliceblue;
+}
+
+.ChamadoClienteCabecalhoFixo .ChamadoCabecalhoDadosBasicos {
+    float: none;
+    margin-bottom: 12px;
+}
+
+.ChamadoClienteCabecalhoFixo .ResumoChamado.editor-branco .ql-editor {
+    max-height: 90px;
+}
+
+.ChamadoClienteChat {
+    clear: both;
+}
+
+.ChamadoClienteChat iframe {
+    display: block;
+    width: 100% !important;
+    height: calc(100% - 48px) !important;
+    min-height: 320px;
+}
+
+@media (max-width: 800px) {
+    .ChamadoClienteCabecalhoFixo .ResumoChamado.editor-branco .ql-editor {
+        max-height: 60px;
+    }
+}
+
+/* ==========================================================================
+   NOVO CHAMADO — site/atendimento_ao_cliente/chamado/chamado_novo.xhtml
+   Passo 1 (tipo, obrigatório) em destaque enquanto não escolhido;
+   passo 2 (descrição) com editor alto para mostrar que cabem várias linhas.
+   ========================================================================== */
+.ChamadoNovoTipo.ui-fieldset .ui-fieldset-legend {
+    font-size: 17px;
+    font-weight: 600;
+    color: #00636b;
+}
+
+.ChamadoNovoTipoPendente.ui-fieldset {
+    border: 2px dashed darkcyan;
+    background-color: #f1fafa;
+}
+
+.ChamadoNovoInstrucao {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #2c3a3b;
+}
+
+.ChamadoNovoInstrucao .fa {
+    margin-right: 6px;
+    color: darkcyan;
+}
+
+.ChamadoNovoPasso {
+    margin: 10px 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #00636b;
+}
+
+.ChamadoNovoPassoDica {
+    display: block;
+    font-size: 13px;
+    font-weight: normal;
+    color: #5f6f70;
+}
+
+.ChamadoNovoDescricao .ql-container {
+    min-height: 450px;
+    font-size: 15px;
+}
+
+.ChamadoNovoDescricao .ql-editor {
+    min-height: 450px;
+}
+
+@media (max-width: 800px) {
+    .ChamadoNovoDescricao .ql-container,
+    .ChamadoNovoDescricao .ql-editor {
+        min-height: 320px;
+    }
+}

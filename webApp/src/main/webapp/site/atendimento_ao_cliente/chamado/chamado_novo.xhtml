@@ -12,8 +12,15 @@
     xmlns:f="http://xmlns.jcp.org/jsf/core"
     xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
     <ui:define name="conteudo">
+        <h:outputStylesheet name="chamado.css" library="chamado"/>
         <h:panelGroup layout="block" styleClass="OrganizadorContainer Container12" id="Chamado" >
-            <p:fieldset legend="Tipo de chamado" styleClass="Container6" >
+            <p:fieldset legend="1. Escolha o tipo do chamado (obrigatório)"
+                        styleClass="Container6 ChamadoNovoTipo #{pgSuporteCliente.entidadeSelecionada.tipoChamado==null?'ChamadoNovoTipoPendente':''}" >
+                <h:panelGroup layout="block" styleClass="ChamadoNovoInstrucao"
+                              rendered="#{pgSuporteCliente.entidadeSelecionada.tipoChamado==null}">
+                    <i class="fa fa-hand-pointer-o" aria-hidden="true"></i>
+                    Clique em uma das opções abaixo para começar. Depois de escolher o tipo, o campo para descrever sua solicitação será liberado.
+                </h:panelGroup>
                 <p:selectOneButton value="#{pgSuporteCliente.entidadeSelecionada.getCampoByNomeOuAnotacao('tipoChamado').valor}" id="tipoChamado" required="true"
                                    converter="conversorGenerico"
 
@@ -58,13 +65,17 @@
             </p:fieldset>
         </h:panelGroup>
 
-        <h:panelGroup style="width: 100%;" styleClass="Container8 Responsive" id="relatorioAtividade" rendered="#{pgSuporteCliente.entidadeSelecionada.tipoChamado!=null}">
+        <h:panelGroup style="width: 100%;" styleClass="Container8 Responsive ChamadoNovoDescricao" id="relatorioAtividade" rendered="#{pgSuporteCliente.entidadeSelecionada.tipoChamado!=null}">
 
+            <h:panelGroup layout="block" styleClass="ChamadoNovoPasso">
+                2. Descreva sua solicitação
+                <span class="ChamadoNovoPassoDica">Escreva com detalhes, use quantas linhas precisar.</span>
+            </h:panelGroup>
             <p:fragment >
                 <p:textEditor widgetVar="editor2"
 
                               value="#{pgSuporteCliente.entidadeSelecionada.getCampoByNomeOuAnotacao('descricao').valor}"
-                              height="300" placeholder="Descreva sua dor ou desejo aqui."
+                              height="450" placeholder="Descreva sua dor ou desejo aqui. Conte o que aconteceu, o que você esperava e, se possível, onde isso ocorre."
                               validator="org.super_bits.view.validadores.generico"
                               id="descritivoChamados"
                               secure="false"

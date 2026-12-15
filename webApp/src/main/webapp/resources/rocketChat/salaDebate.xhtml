@@ -15,11 +15,15 @@
         <cc:attribute name="usuarioResponsavelPorLogin" class="java.lang.boolean" default="true" />
         <cc:attribute name="margemTopo" default="10px;" />
         <cc:attribute name="textoBotaoNovo" default="Criar sala de debate" />
+        <cc:attribute name="alturaContainer" default="60vh"
+                      shortDescription="Altura do bloco que envolve o chat (iframe + link). Use 100% quando o pai já define a altura." />
+        <cc:attribute name="estiloContainer" default=""
+                      shortDescription="Classe CSS extra do bloco do chat." />
     </cc:interface>
     <!-- IMPLEMENTATION -->
     <cc:implementation>
 
-        <h:panelGroup layout="block"  styleClass="OrganizadorContainer" style="width: 100%; height: 60vh;" id="matrixChat" >
+        <h:panelGroup layout="block"  styleClass="OrganizadorContainer #{cc.attrs.estiloContainer}" style="width: 100%; height: #{cc.attrs.alturaContainer};" id="matrixChat" >
             <h:panelGroup layout="block"  styleClass="OrganizadorContainer" style="width: 100%; height: 100%;" rendered="#{cc.attrs.canal!=null}" >
                 <iframe id="canalRC"
                         src="#{servicoChatView.urlSala}"

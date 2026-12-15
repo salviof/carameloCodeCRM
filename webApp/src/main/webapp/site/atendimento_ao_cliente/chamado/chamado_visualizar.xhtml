@@ -19,16 +19,19 @@
     <h:panelGroup styleClass="Container12 OrganizadorContainer" layout="block" style="background-color: aliceblue;width: 100%;">
 
         <h:panelGroup styleClass="Container12 OrganizadorContainer" id="dadosDoChamado" layout="block"  >
-            <SBChamado:dadosBasicosChamado
-                chamado="#{pgSuporteCliente.entidadeSelecionada}"
-
-                />
-            <h:panelGroup styleClass="Container12 OrganizadorContainer"  layout="block"  >
+            <!-- Cabeçalho travado no topo enquanto o cliente rola a conversa -->
+            <h:panelGroup layout="block" styleClass="ChamadoClienteCabecalhoFixo">
+                <SBChamado:dadosBasicosChamado
+                    chamado="#{pgSuporteCliente.entidadeSelecionada}"
+                    />
+            </h:panelGroup>
+            <h:panelGroup styleClass="Container12 OrganizadorContainer ChamadoClienteChat"  layout="block"  >
 
                 <RC:salaDebate
                     usuarioResponsavelPorLogin="false"
                     rendered="#{pgSuporteCliente.canalDoChamado!=null}"
                     canal="#{pgSuporteCliente.canalDoChamado}" altura="100%"
+                    alturaContainer="calc(100vh - var(--altura-topbar, 80px) - 120px)"
                     textoBotaoNovo="Abrir canal de interação"
 
                     />
@@ -109,31 +112,6 @@
                             </p:commandButton>
                         </h:panelGroup>
                     </p:fieldset>
-                </h:form>
-            </h:panelGroup>
-        </h:panelGroup>
-        <h:panelGroup styleClass="Container12" layout="block"  style="margin-top: 50px;" >
-            <h:panelGroup styleClass="Container3 Fleft" layout="block"  style="margin-top: 50px;" >
-                <h:form>
-                    <p:commandButton
-                        action="#{pgSuporteCliente.executarAcaoSelecionada()}"
-                        icon="#{acoesClienteContato_ChamadoMbGestao.chamadoCtrCancelar.icone}"
-                        value="Excluir Chamado"
-                        process="@form"
-                        update="@form"
-                        styleClass="botaoVermelho"
-                        rendered="#{pgSuporteCliente.chamado.chamadoEmEstadoAtendimento}"
-                        >
-                        <p:confirm header="Tem certeza?" message="A exclusão é irreversível."  icon="pi pi-info-circle" />
-
-                        <f:setPropertyActionListener target="#{pgSuporteCliente.acaoSelecionada}" value="#{acoesClienteContato_ChamadoMbGestao.chamadoCtrCancelar}" />
-                    </p:commandButton>
-
-                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
-                        <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
-                        <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" />
-                    </p:confirmDialog>
-
                 </h:form>
             </h:panelGroup>
         </h:panelGroup>

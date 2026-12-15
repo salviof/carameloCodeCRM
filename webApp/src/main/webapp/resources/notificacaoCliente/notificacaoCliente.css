@@ -1,0 +1,168 @@
+/* ==========================================================================
+   notificacaoCliente.css
+   Tela "Minhas notificações" da área do cliente
+   (site/modulos/comunicacao/notificacao/notificacao_listar.xhtml).
+   Mesma paleta darkcyan dos cartões de chamado.
+   ========================================================================== */
+
+.NotificacaoClientePainel {
+    box-sizing: border-box;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+    float: none;
+}
+
+.NotificacaoClienteCabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e0f2f2;
+}
+
+.NotificacaoClienteTitulo {
+    margin: 0;
+    font-size: 26px;
+    color: #00636b;
+}
+
+.NotificacaoClienteTitulo .fa {
+    margin-right: 8px;
+    font-size: 0.85em;
+}
+
+.NotificacaoClienteTotal {
+    font-size: 14px;
+    color: #5f6f70;
+}
+
+/* --- estado vazio -------------------------------------------------------- */
+.NotificacaoClienteVazio {
+    padding: 50px 20px;
+    text-align: center;
+    color: #5f6f70;
+    border: 1px dashed #b9d6d7;
+    border-radius: 8px;
+    background-color: #f9fcfc;
+}
+
+.NotificacaoClienteVazio .fa {
+    font-size: 40px;
+    color: #9db6b7;
+}
+
+.NotificacaoClienteVazio p {
+    margin: 12px 0 4px;
+    font-size: 17px;
+    color: #2c3a3b;
+}
+
+/* --- cartão --------------------------------------------------------------- */
+.NotificacaoClienteItem {
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    padding: 14px 18px;
+    border: 1px solid #e3ecee;
+    border-left: 5px solid #b9d6d7;
+    border-radius: 6px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.NotificacaoClienteItemNova {
+    border-left-color: darkcyan;
+    background-color: #f3fbfb;
+}
+
+.NotificacaoClienteItemTopo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+}
+
+.NotificacaoClienteItemAssunto {
+    font-size: 17px;
+    font-weight: 600;
+    color: #2c3a3b;
+}
+
+.NotificacaoClienteItemLida .NotificacaoClienteItemAssunto {
+    font-weight: normal;
+}
+
+.NotificacaoClienteItemData {
+    font-size: 13px;
+    color: #5f6f70;
+    white-space: nowrap;
+}
+
+.NotificacaoClienteItemData .fa {
+    margin-right: 4px;
+}
+
+.NotificacaoClienteItemConteudo {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3f4b4c;
+    overflow-wrap: break-word;
+}
+
+/* conteúdo vem de modelos HTML com h1/h3: mantém tudo na escala do cartão */
+.NotificacaoClienteItemConteudo h1,
+.NotificacaoClienteItemConteudo h2,
+.NotificacaoClienteItemConteudo h3 {
+    margin: 6px 0;
+    font-size: 16px;
+}
+
+.NotificacaoClienteItemConteudo a {
+    color: darkcyan;
+    font-weight: 600;
+}
+
+.NotificacaoClienteItemRodape {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.NotificacaoClienteItemNovaMarca {
+    padding: 2px 10px;
+    border-radius: 12px;
+    background-color: darkcyan;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.NotificacaoClienteItemTipo {
+    font-size: 12px;
+    color: #7c8d8e;
+}
+
+@media (max-width: 800px) {
+    .NotificacaoClientePainel {
+        padding: 14px 8px 30px;
+    }
+
+    .NotificacaoClienteTitulo {
+        font-size: 21px;
+    }
+
+    .NotificacaoClienteItem {
+        padding: 12px 14px;
+    }
+
+    .NotificacaoClienteItemAssunto {
+        font-size: 16px;
+    }
+}

@@ -136,9 +136,11 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                     pChamado.setPessoa(loadEntidade(pChamado.getPessoa()));
                 }
                 pChamado.setDataHoraCriacao(new Date());
-                atualizarEntidade(pChamado);
+                // Um único merge: com o chamado ainda sem id, dois merges do mesmo objeto
+                // gravavam dois rascunhos, e a tela podia reabrir o rascunho desatualizado.
+                ChamadoCliente chamadoSalvo = atualizarEntidade(pChamado);
                 setProximoFormulario(FabAcaoCRMCliente.CHAMADO_FRM_NOVO.getRegistro().getComoFormulario());
-                setRetorno(atualizarEntidade(pChamado));
+                setRetorno(chamadoSalvo);
 
             }
         }.getResposta();
@@ -205,9 +207,6 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                             }
                         }
                     }
-                } else {
-                    ServicoNotificacao.notificarChamadoCliente(FabTipoNotificacao.NOTIFICACAO_CLIENTE_PROTOCOLO_DE_CHAMADO, (ChamadoCliente) getRetorno());
-                    ServicoNotificacao.notificacarChamadoResponsaveis(FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, (ChamadoCliente) getRetorno());
                 }
             }
 
@@ -238,7 +237,13 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                     throw new ErroRegraDeNegocio("O tipo de chamado é obrigatorio");
                 }
 
-                setRetorno(atualizarEntidade(chamadoAtualizado, true));
+                ChamadoCliente chamadoAberto = atualizarEntidade(chamadoAtualizado, true);
+                setRetorno(chamadoAberto);
+
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_PROTOCOLO_DE_CHAMADO, chamadoAberto,
+                        ServicoNotificacao.getUsuariosClienteDoChamado(chamadoAberto));
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamadoAberto,
+                        ServicoNotificacao.getResponsaveisDaPessoaDoChamado(chamadoAberto));
 
                 setProximoFormulario(FabAcaoCRMCliente.DASHBOARD_MB_GESTAO.getRegistro().getComoFormulario());
             }

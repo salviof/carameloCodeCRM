@@ -380,7 +380,6 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 if (isSucesso()) {
                     try {
                         UtilCRMChat.gerarSalaChamado(pChamado);
-                        ServicoNotificacao.notificarChamadoCliente(FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_EM_ATENDIMENTO, pChamado);
 
                     } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
                         chamadoAbandonar(pChamado).dispararMensagens();
@@ -413,6 +412,9 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 novoEvento.setDataHora(new Date());
                 atualizarEntidade(novoEvento);
                 chamado.getAtendentesConvidados().size();
+
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_EM_ATENDIMENTO, chamado,
+                        ServicoNotificacao.getUsuariosClienteDoChamado(chamado));
 
                 setRetorno(chamado);
                 setProximoFormulario(FabAcaoCRMAtendimento.MEUS_CHAMADOS_FRM_CHAMADOS_ATENDER.getRegistro().getComoFormulario());
@@ -556,13 +558,9 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 super.executarAcoesFinais();
 
                 if (isSucesso()) {
-                    if (usuarioAntigo != null) {
-                        ServicoNotificacao.notificarChamadoAtendente(FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, pChamado, false, true, false, false);
-                        ServicoNotificacao.notificarChamadoAtendente(FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE, pChamado);
-                    } else {
+                    if (usuarioAntigo == null) {
                         try {
                             UtilCRMChat.gerarSalaChamado(pChamado);
-                            ServicoNotificacao.notificarChamadoAtendente(FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, pChamado);
                         } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
                             Logger.getLogger(ModuloCRMAtendimentoChamado.class.getName()).log(Level.SEVERE, null, ex);
                         }
@@ -593,6 +591,16 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 novoEvento.setChamado(chamado);
                 novoEvento.setDataHora(new Date());
                 atualizarEntidade(novoEvento);
+
+                if (usuarioAntigo != null) {
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, chamado, usuarioAntigo);
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE, chamado, usuarioNovo);
+                } else {
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamado, usuarioNovo);
+                }
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO, chamado,
+                        ServicoNotificacao.getUsuariosClienteDoChamado(chamado));
+
                 setProximoFormulario(FabAcaoCRMAtendimento.MEUS_CHAMADOS_FRM_LISTAR_TODOS_STATUS.getRegistro().getComoFormulario());
             }
         }.getResposta();

@@ -4,6 +4,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.validador.ValidacaoGeneri
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.api.model.reservahorariocrm.ValidadorReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.api.model.reservahorariocrm.ValidadoresReservaHorarioCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import java.util.ArrayList;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.CarameloCode;
@@ -13,24 +14,28 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.validador.ErroValidacao;
 
 @ValidadorReservaHorarioCRM(validador = ValidadoresReservaHorarioCRM.PESSOARELACIONADA)
 public class ValidacaoReservaHorarioCRMPessoaRelacionada
-		extends
-			ValidacaoGenerica<ReservaHorarioCRM> {
+        extends
+        ValidacaoGenerica<ReservaHorarioCRM> {
 
-	public ValidacaoReservaHorarioCRMPessoaRelacionada(
-			ItfCampoInstanciado pCampo) {
-		super(pCampo);
-	}
+    public ValidacaoReservaHorarioCRMPessoaRelacionada(
+            ItfCampoInstanciado pCampo) {
+        super(pCampo);
+    }
 
-	@Override
-	public List validar(java.lang.Object o) throws ErroValidacao {
-		CarameloCode
-				.getServicoMensagemFireForget()
-				.enviarMsgErroAoUsuario(
-						"A Validação do campo  Pessoa Relacionada não foi implementada");
-		return new ArrayList<>();
-	}
+    @Override
+    public List validar(java.lang.Object o) throws ErroValidacao {
+        if (o != null) {
+            Pessoa p = (Pessoa) o;
+            if (getReservaHorarioCRM().getAtendidoResponsavel() == null) {
+                if (p.getCPinst("contatoPrincipal").getValor() != null) {
+                    getReservaHorarioCRM().setAtendidoResponsavel(p.getContatoPrincipal().getUsuarioVinculado());
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
 
-	public ReservaHorarioCRM getReservaHorarioCRM() {
-		return getObjetoDoAtributo();
-	}
+    public ReservaHorarioCRM getReservaHorarioCRM() {
+        return getObjetoDoAtributo();
+    }
 }

@@ -35,9 +35,22 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - Implementação no controller do domínio (`ModuloCRMAdmin`, `ModuloCRM_IA`, ...) com a anotação do domínio, ex.: `@InfoAcaoCRMAdmin(acao = FabAcaoCrmAdmin.X)`, método `public static ItfRespostaAcaoDoSistema`.
 - Corpo padrão: `new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(p), p) { regraDeNegocio() {...} }`. Use `atualizarEntidade`, `loadEntidade`, `removerEntidade`; erros de regra com `throw new ErroRegraDeNegocio(...)`; SQL direto com `UtilSBPersistencia.executaSQL(getEMResposta(), ...)`.
 
+- Ordem de execução: `regraDeNegocio` → commit → gatilhos finais (`adicionarGatilhoExecucaoFinalComSucesso`, `adicionarNotificacoesSucesso`), que rodam no fim de `super.executarAcoesFinais()`. Código depois do `super.executarAcoesFinais()` num override já roda depois dos gatilhos.
+- Cuidado com `atualizarEntidade` duas vezes no mesmo objeto novo (id nulo): cada merge insere uma linha. Guarde o retorno do primeiro merge.
+
+### Notificações
+
+- Tipos em `FabTipoNotificacao` (`modelRegras/.../entidadesJPA/tipoNotificacao/`): id fixo, `nomeObjeto` único no formato "Destinatário: evento", conteúdo e canais em `getRegistro()`, entidade em `getEntidade()` (todo tipo novo precisa de um `case` nos dois). Os textos são lidos do banco (`getRegistro(em)`); mudar o código não atualiza tipos já gravados.
+- Padrão: dentro da `regraDeNegocio`, `ServicoNotificacao.notificar(this, FabTipoNotificacao.X, entidade, destinatarios)` (gera `NotificacaoSB` e chama `adicionarNotificacoesSucesso`; falhas viram aviso na resposta). Destinatários prontos: `getUsuariosClienteDoChamado`, `getResponsaveisDaPessoaDoChamado`, `getUsuariosClienteDaReserva`.
+- Os métodos antigos de envio imediato (`notificarChamadoCliente`, `notificarReserva*`) ainda existem para fluxos legados; não use em código novo.
+- Canais: `FabLogDisparoComunicacao` (erpColetivoJava/SbErpNotificacoes). Intranet/menu e push do navegador usam o `CarameloPush` (websocket `/carameloPush/{email}`, endereçado pelo e-mail do usuário). Não há implementação de canal MOBILE nem SMS no framework.
+
 ### Páginas
 
 - `webApp/.../crm/paginas/<dominio>/Pg*`: `@Named @ViewScoped @InfoPagina(...)` + anotação da ação de gestão, estendendo `MB_paginaCadastroEntidades<Entidade>`. Exemplo: `PgModeloEmailMkt`.
+- A listagem padrão (`listarDados`) não filtra por usuário: telas acessíveis ao cliente precisam sobrescrever e filtrar pelo usuário logado (ex.: `PgNotificacaoRegistrada`, `PgSuporteCliente`).
+- Templates (`layoutsPaginas.*`) e o menu do topo (`CRCMenuPadraoBasico`) vêm do taglib `fw/carameloWebAppTaglib` (`META-INF/resources/SBComp`); alterar exige `mvn install` do taglib e reiniciar o Jetty. A barra do topo tem altura `--altura-topbar` (80px); use essa variável em `position: sticky` e cálculos de altura.
+- Área do cliente: `site/atendimento_ao_cliente/`, CSS por componente em `resources/<componente>/*.css` (`chamado/chamado.css`, `crmConversa/conversa.css`, `migalhaPaoCRM/migalhaPao.css`). O chat Matrix é o componente `rocketChat/salaDebate` (atributos `altura` do iframe e `alturaContainer`, padrão 60vh), compartilhado com telas do atendente.
 
 ### Execução de IA
 
@@ -47,7 +60,7 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 
 ## Build e testes
 
-- Compilar: `mvn -o -q -pl modelRegras install -DskipTests` e depois `mvn -o -q -pl webApp compile`.
+- Compilar: `mvn -o -q -pl modelRegras install -DskipTests` e depois `mvn -o -q -pl webApp compile`. Maven e JDK: `JAVA_HOME=/usr/java/jdk1.8.0_202-amd64 /usr/lib/apache-netbeans/java/maven/bin/mvn`.
 - Testes de regra: cucumber em `modelRegras/src/test` (features em `src/test/resources/caracteristicas/`).
 - Execução local: `jetty:run` em `webApp` (porta 8080), servindo `src/main/webapp` direto (xhtml/css valem sem reiniciar).
 - `crm.casanovadigital.com.br` aponta para o servidor remoto e não recebe edições locais sem deploy. Quando uma correção "não funcionar", confirme primeiro em qual URL foi testado.

@@ -25,60 +25,62 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.Info
  */
 public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
 
-    @InfoObjetoDaFabrica(id = 1000000, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Cliente chamado em atendimento ")
+    @InfoObjetoDaFabrica(id = 1000000, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: atendente assumiu o chamado")
     NOTIFICACAO_CLIENTE_CHAMADO_EM_ATENDIMENTO,
-    @InfoObjetoDaFabrica(id = 1000001, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Clientes sobre abertura de chamado")
+    @InfoObjetoDaFabrica(id = 1000001, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: protocolo de abertura do chamado")
     NOTIFICACAO_CLIENTE_PROTOCOLO_DE_CHAMADO,
-    @InfoObjetoDaFabrica(id = 1000002, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notifiicar Cliente, interação sob chamado")
+    @InfoObjetoDaFabrica(id = 1000002, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: interação solicitada no chamado")
     NOTIFICACAO_CLIENTE_CHAMADO_SOLICITAR_INTERACAO,
-    @InfoObjetoDaFabrica(id = 1000003, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado Aberto")
+    @InfoObjetoDaFabrica(id = 1000003, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: novo chamado aberto")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO,
-    @InfoObjetoDaFabrica(id = 1000004, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar cliente, chamado finalizado")
+    @InfoObjetoDaFabrica(id = 1000004, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: chamado finalizado")
     NOTIFICACAO_CLIENTE_CHAMADO_FINALIZADO,
-    @InfoObjetoDaFabrica(id = 1000005, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar cliente Agendamento agenda criada")
+    @InfoObjetoDaFabrica(id = 1000005, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: reunião agendada")
     NOTIFICAR_CLIENTE_AGENDA_REUNIAO,
-    @InfoObjetoDaFabrica(id = 1000006, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar cliente Agendamento alteração horario")
+    @InfoObjetoDaFabrica(id = 1000006, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: horário da reunião alterado")
     NOTIFICAR_CLIENTE_AGENDA_REUNIAO_ALTERACAO_HORARIO,
-    @InfoObjetoDaFabrica(id = 1000007, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar cliente agendamento link reunião")
+    @InfoObjetoDaFabrica(id = 1000007, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: link da reunião")
     NOTIFICAR_CLIENTE_AGENDA_REUNIAO_LINK_REUNIAO,
-    @InfoObjetoDaFabrica(id = 1000008, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Atendimento que o Cliente Marcou na agenda")
+    @InfoObjetoDaFabrica(id = 1000008, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Atendente: cliente agendou reunião")
     NOTIFICAR_ATENDENTE_CLIENTE_MARCOU_NA_AGENDA,
-    @InfoObjetoDaFabrica(id = 1000009, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Atendimento que o Cliente confirmou compormisso")
+    @InfoObjetoDaFabrica(id = 1000009, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Atendente: cliente confirmou reunião")
     NOTIFICAR_ATENDENTE_CLIENTE_CONFIRMOU_AGENDA,
-    @InfoObjetoDaFabrica(id = 1000010, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Atendimento que um novo Lead Marcou visita")
+    @InfoObjetoDaFabrica(id = 1000010, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Atendente: novo lead agendou consultoria")
     NOTIFICAR_ATENDENTE_LEAD_MARCOU_CONSULTORIA,
-    @InfoObjetoDaFabrica(id = 1000011, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Atendimento que o Cliente cancelou compromisso")
+    @InfoObjetoDaFabrica(id = 1000011, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Atendente: cliente cancelou reunião")
     NOTIFICAR_ATENDENTE_CLIENTE_CANCELOU,
-    @InfoObjetoDaFabrica(id = 1000012, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado transferido para outro responsavel")
+    @InfoObjetoDaFabrica(id = 1000012, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: chamado transferido para outro atendente")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO,
-    @InfoObjetoDaFabrica(id = 1000013, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado transferido ")
+    @InfoObjetoDaFabrica(id = 1000013, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: chamado transferido para você")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE,
-    @InfoObjetoDaFabrica(id = 1000014, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado finalizado")
+    @InfoObjetoDaFabrica(id = 1000014, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: cliente finalizou o chamado")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_FINALIZADO,
-    @InfoObjetoDaFabrica(id = 1000015, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificar solicitação novo arquivo Equipe")
+    @InfoObjetoDaFabrica(id = 1000015, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Equipe: solicitação de novo arquivo")
     NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO,
-    @InfoObjetoDaFabrica(id = 1000016, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificar solicitação atualização arquivo Equipe")
+    @InfoObjetoDaFabrica(id = 1000016, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Equipe: solicitação de atualização de arquivo")
     NOTIFICACAO_SOLICITACAO_EQUIPE_ATUALIZACAO_ARQUIVO,
-    @InfoObjetoDaFabrica(id = 1000017, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar envio arquivo atualizado")
+    @InfoObjetoDaFabrica(id = 1000017, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: arquivo atualizado enviado")
     NOTIFICACAO_SOLICITACAO_EQUIPE_ENVIO_ATUALIZACAO_ARQUIVO,
-    @InfoObjetoDaFabrica(id = 1000018, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar atendimento à solicitação arquivo Equipe")
+    @InfoObjetoDaFabrica(id = 1000018, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: arquivo solicitado enviado")
     NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO_ENVIO,
-    @InfoObjetoDaFabrica(id = 1000019, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificar solicitação arquivo ao Cliente")
+    @InfoObjetoDaFabrica(id = 1000019, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Cliente: solicitação de arquivo")
     NOTIFICACAO_SOLICITACAO_ARQUIVO_DA_EQUIPE_AO_CLIENTE,
-    @InfoObjetoDaFabrica(id = 1000020, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificar solicitação confirmação ao Cliente")
+    @InfoObjetoDaFabrica(id = 1000020, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Cliente: solicitação de confirmação")
     NOTIFICACAO_SOLICITACAO_CONFIRMACAO_AO_CLIENTE,
-    @InfoObjetoDaFabrica(id = 1000021, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificar solicitação confirmação ao Cliente")
+    @InfoObjetoDaFabrica(id = 1000021, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Equipe: solicitação de confirmação")
     NOTIFICACAO_SOLICITACAO_CONFIRMACAO_A_EQUIPE,
-    @InfoObjetoDaFabrica(id = 1000022, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Confirmção de solicitação à equipe")
+    @InfoObjetoDaFabrica(id = 1000022, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: solicitação de confirmação respondida pela equipe")
     NOTIFICAR_SOLICITACAO_CONFIRMADA_EQUIPE,
-    @InfoObjetoDaFabrica(id = 1000023, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Confirmação de solicitação ao cliente")
+    @InfoObjetoDaFabrica(id = 1000023, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: solicitação de confirmação respondida pelo cliente")
     NOTIFICAR_SOLICITACAO_CONFIRMADA_CLIENTE,
-    @InfoObjetoDaFabrica(id = 1000024, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificação de chamado")
+    @InfoObjetoDaFabrica(id = 1000024, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Equipe: interação solicitada no chamado")
     NOTIFICACAO_SOLICITACAO_EQUIPE_CHAMADO,
-    @InfoObjetoDaFabrica(id = 1000025, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificação de orçamento")
+    @InfoObjetoDaFabrica(id = 1000025, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Equipe: interação solicitada no orçamento")
     NOTIFICACAO_SOLICITACAO_ORCAMENTO,
-    @InfoObjetoDaFabrica(id = 1000026, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificação de orçamento atendida")
-    NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA;
+    @InfoObjetoDaFabrica(id = 1000026, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: solicitação de orçamento atendida")
+    NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA,
+    @InfoObjetoDaFabrica(id = 1000027, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: novo responsável pelo chamado")
+    NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO;
 
     @Override
     public ComoTipoComunicCRM getRegistro() {
@@ -119,7 +121,7 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 break;
             case NOTIFICAR_CLIENTE_AGENDA_REUNIAO:
                 ((TiponotificacaoCRM) tipoCRM).setAssunto("Uma reunião foi registrada para você");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("Olá, [atendidoResponsavel.nome]. Uma reunião sobre <i>'[tipoAgendamento.nome]'</i>, foi registrada com  [atendidoResponsavel.nome] em [inicioReservaAtendente]. Para reuniões online, o link para parcipar será enviado com 10 min de antecedência.");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("Olá, [atendidoResponsavel.nome]. Uma reunião sobre <i>'[tipoAgendamento.nome]'</i>, foi registrada com [atendenteResponsavel.nome] em [inicioReservaAtendente]. Para reuniões online, o link para parcipar será enviado com 10 min de antecedência.");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaSMS(true);
@@ -307,6 +309,16 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
                 break;
+            case NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO:
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[atendenteResponsavel.nome] assumiu o seu chamado [id]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("Olá, [atendenteResponsavel.nome] agora é o responsável pelo chamado Cod. [id] do tipo [tipoChamado.nome]."
+                        + " Você pode interagir com este chamado "
+                        + "<h1><a href='[linkUrlAcessoCliente]'>CLICANDO AQUI</a></h1> <br/>"
+                        + "O assunto do chamado é: <h3>[descricao]</h3>");
+                ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ChamadoCliente.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
+                break;
 
             default:
                 throw new AssertionError();
@@ -322,6 +334,7 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
             case NOTIFICACAO_CLIENTE_CHAMADO_SOLICITAR_INTERACAO:
             case NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO:
             case NOTIFICACAO_CLIENTE_CHAMADO_FINALIZADO:
+            case NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO:
                 return ChamadoCliente.class.getSimpleName();
             case NOTIFICAR_CLIENTE_AGENDA_REUNIAO:
             case NOTIFICAR_CLIENTE_AGENDA_REUNIAO_ALTERACAO_HORARIO:
@@ -358,6 +371,9 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 return SolicitacaoConfirmacaoCliente.class.getSimpleName();
             case NOTIFICACAO_SOLICITACAO_EQUIPE_CHAMADO:
                 return SolicitacaoChamado.class.getSimpleName();
+            case NOTIFICACAO_SOLICITACAO_ORCAMENTO:
+            case NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA:
+                return SolicitacaoOrcamento.class.getSimpleName();
 
             default:
                 throw new AssertionError();

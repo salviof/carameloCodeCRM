@@ -1,8 +1,66 @@
 <ui:composition
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-    template="#{layoutsPaginas.formularioListarGenerico.xhtmlVinculado}" >
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    template="#{pgNotificacaoRegistrada.umUsuarioCliente ? layoutsPaginas.conteudoEmBranco.xhtmlVinculado : layoutsPaginas.formularioListarGenerico.xhtmlVinculado}" >
+    <!-- Cliente usa o modelo em branco: sem o cabeçalho genérico "Listar notificações" e o botão de nova notificação -->
     <ui:define name="conteudo" >
-        <ui:include src="/site/modelo/listagemGenerica.xhtml" />
+
+        <!-- Equipe: listagem genérica -->
+        <ui:fragment rendered="#{not pgNotificacaoRegistrada.umUsuarioCliente}">
+            <ui:include src="/site/modelo/listagemGenerica.xhtml" />
+        </ui:fragment>
+
+        <!-- Cliente: as próprias notificações, em cartões, da mais recente para a mais antiga -->
+        <ui:fragment rendered="#{pgNotificacaoRegistrada.umUsuarioCliente}">
+            <h:outputStylesheet name="notificacaoCliente.css" library="notificacaoCliente"/>
+
+            <h:panelGroup layout="block" styleClass="Container12 NotificacaoClientePainel">
+
+                <h:panelGroup layout="block" styleClass="NotificacaoClienteCabecalho">
+                    <h1 class="NotificacaoClienteTitulo">
+                        <i class="fa fa-bell" aria-hidden="true"></i>
+                        Minhas notificações
+                    </h1>
+                    <span class="NotificacaoClienteTotal">
+                        #{pgNotificacaoRegistrada.entidadesListadas.size()} notificação(ões)
+                    </span>
+                </h:panelGroup>
+
+                <h:panelGroup layout="block" styleClass="NotificacaoClienteVazio"
+                              rendered="#{empty pgNotificacaoRegistrada.entidadesListadas}">
+                    <i class="fa fa-bell-slash-o" aria-hidden="true"></i>
+                    <p>Você ainda não recebeu notificações.</p>
+                    <small>Avisos sobre seus chamados, reuniões e solicitações aparecerão aqui.</small>
+                </h:panelGroup>
+
+                <ui:repeat value="#{pgNotificacaoRegistrada.entidadesListadas}" var="ntf">
+                    <div class="NotificacaoClienteItem #{pgNotificacaoRegistrada.isNotificacaoLida(ntf) ? 'NotificacaoClienteItemLida' : 'NotificacaoClienteItemNova'}">
+                        <div class="NotificacaoClienteItemTopo">
+                            <span class="NotificacaoClienteItemAssunto">
+                                <h:outputText value="#{empty ntf.assunto ? ntf.tipoNotificacao.nome : ntf.assunto}"/>
+                            </span>
+                            <span class="NotificacaoClienteItemData">
+                                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                #{pgUtil.gerarDataHoraTexto(ntf.dataRegistroNotificacao)}
+                            </span>
+                        </div>
+                        <h:panelGroup layout="block" styleClass="NotificacaoClienteItemConteudo"
+                                      rendered="#{not empty ntf.conteudoHtml}">
+                            <h:outputText value="#{ntf.conteudoHtml}" escape="false"/>
+                        </h:panelGroup>
+                        <div class="NotificacaoClienteItemRodape">
+                            <h:panelGroup styleClass="NotificacaoClienteItemNovaMarca"
+                                          rendered="#{not pgNotificacaoRegistrada.isNotificacaoLida(ntf)}">
+                                Nova
+                            </h:panelGroup>
+                            <span class="NotificacaoClienteItemTipo">#{ntf.tipoNotificacao.nome}</span>
+                        </div>
+                    </div>
+                </ui:repeat>
+
+            </h:panelGroup>
+        </ui:fragment>
+
     </ui:define>
 </ui:composition>
