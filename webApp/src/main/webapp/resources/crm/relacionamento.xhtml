@@ -33,8 +33,10 @@
                 <h:panelGroup layout="block" styleClass="relacionamentoMeta"
                               rendered="#{not empty cc.attrs.tipoRelacionamento.metaRelacionamento}">
                     <i class="fa fa-bullseye relacionamentoMetaIcone" aria-hidden="true"></i>
-                    <h:outputText styleClass="relacionamentoMetaNome"
-                                  value="#{cc.attrs.tipoRelacionamento.metaRelacionamento.nome}"/>
+                    <p:link href="#{servicosCRM.umUsuarioAdminLogado?pgUtilAcoes.getUrlAcao(acoesAdminCrm_MetaRelacionamentoMb.metaRelacionamentoFrmEditar,cc.attrs.tipoRelacionamento.metaRelacionamento):'#'}">
+                        <h:outputText styleClass="relacionamentoMetaNome"
+                                      value="Estágio: #{cc.attrs.tipoRelacionamento.metaRelacionamento.nome}"/>
+                    </p:link>
                 </h:panelGroup>
                 <h:outputText styleClass="relacionamentoEtapaIndice"
                               value="etapa #{cc.attrs.tipoRelacionamento.peso gt 10 ? 10 : cc.attrs.tipoRelacionamento.peso} de 10"/>
@@ -42,8 +44,10 @@
 
             <!-- Nome da etapa atual + percentual de evolução -->
             <h:panelGroup layout="block" styleClass="relacionamentoEtapa">
-                <h:outputText styleClass="relacionamentoEtapaNome"
-                              value="#{cc.attrs.tipoRelacionamento.nome}"/>
+                <p:link href="#{servicosCRM.umUsuarioAdminLogado?pgUtilAcoes.getUrlAcao(acoesAdminCrm_TipoRelacionamentoMbGerenciar.tipoRelacionamentoFrmEditar,cc.attrs.tipoRelacionamento):'#'}">
+                    <h:outputText styleClass="relacionamentoEtapaNome"
+                                  value="Rel.: #{cc.attrs.tipoRelacionamento.nome}"/>
+                </p:link>
                 <h:panelGroup layout="block" styleClass="relacionamentoPercentual">
                     <h:outputText value="#{(cc.attrs.tipoRelacionamento.peso * 10) gt 100 ? 100 : ((cc.attrs.tipoRelacionamento.peso * 10) lt 0 ? 0 : (cc.attrs.tipoRelacionamento.peso * 10))}">
                         <f:convertNumber maxFractionDigits="0"/>

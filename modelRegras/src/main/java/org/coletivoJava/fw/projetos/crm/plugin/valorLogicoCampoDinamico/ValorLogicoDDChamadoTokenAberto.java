@@ -35,7 +35,7 @@ public class ValorLogicoDDChamadoTokenAberto extends
         //  String url = SBCore.getServicoVisualizacao().getEndrRemotoFormulario(SBCore.getServicoVisualizacao().getFORMULARIO_TOKEN_GENERICO(),
         //        token);
         // url = url.replace("https://crm.", "https://atendimento.");
-        String tokenFInalURL = token.getCodigo() + ".html";
+        String tokenFInalURL = token.getCodigo() + "-" + token.getId() + ".html";
         return tokenFInalURL;
     }
 

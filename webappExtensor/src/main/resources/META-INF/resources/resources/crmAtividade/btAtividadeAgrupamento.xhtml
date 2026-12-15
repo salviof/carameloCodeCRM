@@ -19,7 +19,7 @@
                       shortDescription="Tamanho do botao quadrado da atividade: P, M (padrao) ou G."/>
 
         <cc:attribute name= "tipoAtividade" type="br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.TipoAtividadeCRM" />
-
+        <cc:attribute name= "label" default="#{cc.attrs.tipoAtividade.nomeAcao}" />
     </cc:interface>
     <!-- IMPLEMENTATION -->
     <cc:implementation>

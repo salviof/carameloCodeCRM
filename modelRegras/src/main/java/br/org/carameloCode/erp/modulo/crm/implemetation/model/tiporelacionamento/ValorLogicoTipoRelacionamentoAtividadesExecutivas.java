@@ -31,7 +31,7 @@ public class ValorLogicoTipoRelacionamentoAtividadesExecutivas
 
                 //#{.relacionamentoGerado ne null
                 //and cc.attrs.tipoAtividade.relacionamentoGerado ne cc.attrs.empresa.relacionamento)}
-                todosTipos.stream().filter(at -> at.getRelacionamentoGerado() == null || at.getRelacionamentoGerado().equals(getTipoRelacionamento()))
+                todosTipos.stream().filter(at -> at.getRelacionamentoGerado() == null) //|| !at.getRelacionamentoGerado().equals(getTipoRelacionamento()))
                         .forEach(tipos::add);
                 getTipoRelacionamento().setAtividadesExecutivas(tipos);
             } finally {

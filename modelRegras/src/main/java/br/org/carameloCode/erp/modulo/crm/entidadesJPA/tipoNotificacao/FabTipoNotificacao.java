@@ -49,11 +49,11 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
     NOTIFICAR_ATENDENTE_LEAD_MARCOU_CONSULTORIA,
     @InfoObjetoDaFabrica(id = 1000011, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar Atendimento que o Cliente cancelou compromisso")
     NOTIFICAR_ATENDENTE_CLIENTE_CANCELOU,
-    @InfoObjetoDaFabrica(id = 1000012, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado Aberto")
+    @InfoObjetoDaFabrica(id = 1000012, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado transferido para outro responsavel")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO,
-    @InfoObjetoDaFabrica(id = 1000013, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado Aberto")
+    @InfoObjetoDaFabrica(id = 1000013, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado transferido ")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE,
-    @InfoObjetoDaFabrica(id = 1000014, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado Aberto")
+    @InfoObjetoDaFabrica(id = 1000014, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Notificar responsáveis, chamado finalizado")
     NOTIFICACAO_RESPONSAVEIS_CHAMADO_FINALIZADO,
     @InfoObjetoDaFabrica(id = 1000015, classeObjeto = TipoNtfrCRMUsrToUsr.class, nomeObjeto = "Notificar solicitação novo arquivo Equipe")
     NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO,

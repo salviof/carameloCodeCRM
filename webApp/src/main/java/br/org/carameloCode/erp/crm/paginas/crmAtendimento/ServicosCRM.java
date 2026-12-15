@@ -26,6 +26,7 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.Modul
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.ModuloCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.IntegracaoLink;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.relacionamento.TipoRelacionamento;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoArquivoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.grupo.FabGruposCRMCaramelo;
 import br.org.coletivoJava.fw.api.erp.chat.ERPChat;
@@ -67,6 +68,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.annotation.PostConstruct;
@@ -176,6 +178,29 @@ public class ServicosCRM implements Serializable {
             SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Erro ao iniciar ", t);
             SBCore.enviarMensagemUsuario("Não foi possível iniciar a atividade :(", FabMensagens.AVISO);
         }
+    }
+
+    public void iniciarAtividade(Pessoa pEmpresa, TipoAtividadeCRM pTipoAtividade) {
+        if (pTipoAtividade == null || pEmpresa == null) {
+            return;
+        }
+        tipoAtividadeSelecionada = pTipoAtividade;
+        iniciarAtividadeInicial(pEmpresa);
+    }
+
+    public void alterarRelacionamentoAcaoPadrao(Pessoa p, TipoRelacionamento pTipo) {
+        if (pTipo == null || p == null) {
+            return;
+        }
+        p = UtilSBPersistencia.loadEntidade(p, emPagina);
+        TipoRelacionamento relacionamentoAtual = p.getRelacionamento();
+        relacionamentoAtual.getCPinst("atividadesGrupoDeAtividades").getValor();
+        Optional<TipoAtividadeCRM> tipoPadrao = relacionamentoAtual.getAtividadesGrupoDeAtividades().stream().filter(tp -> tp.getRelacionamentoGerado() != null && tp.getRelacionamentoGerado().equals(pTipo)).findFirst();
+        if (!tipoPadrao.isPresent()) {
+            return;
+        }
+        tipoAtividadeSelecionada = tipoPadrao.get();
+        iniciarAtividadeInicial(p);
     }
 
     public void iniciarAtividadeApartirDeAtividadeDoGrupo(Pessoa pEmpresa, TipoAtividadeCRM atividadeGrupo, TipoAtividadeCRM pTipoAtividadeExecucao) {

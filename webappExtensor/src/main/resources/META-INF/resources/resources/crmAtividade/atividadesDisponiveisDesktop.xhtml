@@ -48,7 +48,7 @@
                          aria-label="Relacionamentos disponíveis" data-atvdisp-menu="true">
 
                         <div class="AtvDispMenuGrupo" role="presentation">
-                            <span class="AtvDispMenuRotulo">Atual</span>
+                            <span class="AtvDispMenuRotulo">Relacionamento ATUAL</span>
 
                             <button type="button"
                                     class="AtvDispRelLinha AtvDispRelLinha--atual AtvDispRelLinha--ativa"
@@ -76,7 +76,7 @@
                         <!-- Uma linha por atividade agrupadora. Sem agrupadora, o grupo nao existe. -->
                         <ui:fragment rendered="#{not empty cc.attrs.pessoa.relacionamento.getCampoInstanciadoByNomeOuAnotacao('atividadesGrupoDeAtividades').valor}">
                             <div class="AtvDispMenuGrupo" role="presentation">
-                                <span class="AtvDispMenuRotulo">Mudar para</span>
+                                <span class="AtvDispMenuRotulo">Mudança de relacionamento disponível</span>
                                 <!-- O pareamento linha <-> painel usa o indice do repeat, nao o
                                      id da atividade: as duas listas percorrem a mesma colecao na
                                      mesma ordem, e assim o menu nao para de funcionar se o id
@@ -90,30 +90,35 @@
                                      Cor sem "#" ganha o prefixo; cor ausente cai no azul de
                                      destaque pelo @property declarado no CSS. -->
                                 <ui:repeat value="#{cc.attrs.pessoa.relacionamento.atividadesGrupoDeAtividades}" var="atividadeGrupo" varStatus="rec" >
+                                    <h:form>
+                                        <p:commandLink actionListener="#{servicosCRM.iniciarAtividade(cc.attrs.pessoa, atividadeGrupo)}">
+                                            <button type="button"
+                                                    class="AtvDispRelLinha"
+                                                    role="tab"
 
-                                    <button type="button"
-                                            class="AtvDispRelLinha"
-                                            role="tab"
-
-                                            id="#{cc.clientId}_tab#{rec.index}"
-                                            aria-controls="#{cc.clientId}_painel#{rec.index}"
-                                            aria-selected="false"
-                                            tabindex="-1"
-                                            data-atvdisp-alvo="#{rec.index}"
-                                            data-atvdisp-cor="#{atividadeGrupo.cor}"
-                                            style="--atvDisp-rel-cor: #{(empty atividadeGrupo.cor or atividadeGrupo.cor.startsWith('#')) ? '' : '#'}#{atividadeGrupo.cor};"
-                                            aria-label="Mudar para #{atividadeGrupo.relacionamentoGerado.nome}, #{empty atividadeGrupo.relacionamentoGerado.getCampoInstanciadoByNomeOuAnotacao('atividadesExecutivas').valor ? 0 : atividadeGrupo.relacionamentoGerado.atividadesExecutivas.size()} atividades disponíveis">
-                                        <span class="AtvDispRelIconeArea" aria-hidden="true">
-                                            <i class="#{atividadeGrupo.icone} fa AtvDispRelIcone"></i>
-                                        </span>
-                                        <span class="AtvDispRelTexto">
-                                            <span class="AtvDispRelNome">#{atividadeGrupo.relacionamentoGerado.nome}</span>
-                                            <span class="AtvDispRelContador">
-                                                #{empty atividadeGrupo.relacionamentoGerado.atividadesExecutivas ? 0 : atividadeGrupo.relacionamentoGerado.atividadesExecutivas.size()}
-                                                #{(not empty atividadeGrupo.relacionamentoGerado.atividadesExecutivas) and atividadeGrupo.relacionamentoGerado.atividadesExecutivas.size() == 1 ? 'atividade' : 'atividades'}
-                                            </span>
-                                        </span>
-                                    </button>
+                                                    id="#{cc.clientId}_tab#{rec.index}"
+                                                    aria-controls="#{cc.clientId}_painel#{rec.index}"
+                                                    aria-selected="false"
+                                                    tabindex="-1"
+                                                    data-atvdisp-alvo="#{rec.index}"
+                                                    data-atvdisp-cor="#{atividadeGrupo.cor}"
+                                                    onclick=""
+                                                    style="--atvDisp-rel-cor: #{(empty atividadeGrupo.cor or atividadeGrupo.cor.startsWith('#')) ? '' : '#'}#{atividadeGrupo.cor};"
+                                                    aria-label="Mudar para #{atividadeGrupo.relacionamentoGerado.nome}, #{empty atividadeGrupo.relacionamentoGerado.getCampoInstanciadoByNomeOuAnotacao('atividadesExecutivas').valor ? 0 : atividadeGrupo.relacionamentoGerado.atividadesExecutivas.size()} atividades disponíveis">
+                                                <span class="AtvDispRelIconeArea" aria-hidden="true">
+                                                    <i class="#{atividadeGrupo.icone} fa AtvDispRelIcone"></i>
+                                                </span>
+                                                <span class="AtvDispRelTexto">
+                                                    <span class="AtvDispRelNome">#{atividadeGrupo.relacionamentoGerado.nome}  </span>
+                                                    <span class="AtvDispRelContador">
+                                                        #{empty atividadeGrupo.relacionamentoGerado.atividadesExecutivas ? 0 : atividadeGrupo.relacionamentoGerado.atividadesExecutivas.size()}
+                                                        #{(not empty atividadeGrupo.relacionamentoGerado.atividadesExecutivas) and atividadeGrupo.relacionamentoGerado.atividadesExecutivas.size() == 1 ? 'atividade' : 'atividades'}
+                                                        <br/> Clique para #{atividadeGrupo.nomeAcao}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        </p:commandLink>
+                                    </h:form>
                                 </ui:repeat>
                             </div>
                         </ui:fragment>
@@ -167,7 +172,9 @@
                                  data-atvdisp-painel="#{rec.index}">
 
                                 <div class="AtvDispPainelTopo OrganizadorContainerExpandido">
-                                    <span class="AtvDispPainelNome">#{atividadeGrupo.relacionamentoGerado.nome}</span>
+                                    <span class="AtvDispPainelNome">
+                                        #{atividadeGrupo.relacionamentoGerado.nome}
+                                    </span>
                                     <span class="AtvDispPainelTopoAcao"
                                           title="Executa apenas a mudança de relacionamento, sem nenhuma atividade">
                                         <span class="AtvDispPainelTopoDica">só mudar</span>
@@ -182,7 +189,7 @@
                                 </div>
 
                                 <ui:fragment rendered="#{not empty atividadeGrupo.relacionamentoGerado.atividadesExecutivas}">
-                                    <span class="AtvDispPainelRotulo">Mudar e executar</span>
+                                    <span class="AtvDispPainelRotulo">Mudar e executar nova atividade do Relacionamento</span>
                                     <div class="AtvDispPainelLista">
                                         <h:form>
                                             <CRMAtividade:seletorAtividadeExecOutroRelacionamento

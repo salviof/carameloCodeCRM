@@ -12,6 +12,9 @@ import com.super_bits.modulosSB.webPaginas.JSFManagedBeans.formularios.reflexao.
 import javax.faces.view.ViewScoped;
 import javax.inject.Named;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAdmin.InfoAcaoCRMAdmin;
+import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.TIPO_PARTE_URL;
+import com.super_bits.modulosSB.webPaginas.controller.servletes.urls.parametrosURL.InfoParametroURL;
+import com.super_bits.modulosSB.webPaginas.controller.servletes.urls.parametrosURL.ParametroURL;
 
 /**
  *
@@ -22,6 +25,10 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAdmin.InfoAcaoCRM
 @Named
 @ViewScoped
 public class PgMetaRelacionamento extends MB_paginaCadastroEntidades<MetaRelacionamento> {
+
+    @InfoParametroURL(nome = "prmeta", tipoEntidade = MetaRelacionamento.class,
+            tipoParametro = TIPO_PARTE_URL.ENTIDADE, obrigatorio = false, representaEntidadePrincipalMB = true)
+    private ParametroURL parametroTipoAtividade;
 
     public PgMetaRelacionamento() {
         super(FabAcaoCrmAdmin.META_RELACIONAMENTO_MB.getRegistro().getAcaoDeGestaoEntidade());
