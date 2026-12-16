@@ -47,6 +47,8 @@ public enum FabAcaoCRMCliente implements ComoFabricaDeAcoesPersistencia {
     CHAMADO_CTR_FINALIZAR,
     @InfoTipoAcaoController(icone = "fa fa-life-ring", nomeAcao = "Abrir chamado")
     CHAMADO_CTR_ABRIR_CHAMADO,
+    @InfoTipoAcaoController(icone = "fa fa-life-ring", nomeAcao = "Abrir chamado")
+    CHAMADO_CTR_RE_ABRIR_CHAMADO,
     @InfoTipoAcaoController(icone = "fa fa-ban")
     CHAMADO_CTR_CANCELAR,
     @InfoTipoAcaoGestaoEntidade(icone = "fa fa-ticket", entidade = ReservaHorario.class, precisaPermissao = true)

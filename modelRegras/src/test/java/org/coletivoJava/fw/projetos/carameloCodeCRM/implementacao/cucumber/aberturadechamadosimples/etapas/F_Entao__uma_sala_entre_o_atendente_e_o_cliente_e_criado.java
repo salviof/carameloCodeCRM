@@ -1,11 +1,11 @@
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas;
 
 import br.org.coletivoJava.fw.api.erp.chat.ERPChat;
 import br.org.coletivoJava.fw.api.erp.chat.ErroConexaoServicoChat;
 import br.org.coletivoJava.fw.api.erp.chat.model.ComoChatSalaBean;
 import cucumber.api.java.pt.Entao;
 import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.api.cucumber.aberturadechamadosimples.EtapasAberturaDeChamadoSimples;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
 import org.junit.Assert;
 
 public class F_Entao__uma_sala_entre_o_atendente_e_o_cliente_e_criado {

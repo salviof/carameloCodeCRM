@@ -1,4 +1,4 @@
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas;
 
 import br.org.coletivoJava.fw.api.erp.chat.ERPChat;
 import br.org.coletivoJava.fw.api.erp.chat.ErroConexaoServicoChat;

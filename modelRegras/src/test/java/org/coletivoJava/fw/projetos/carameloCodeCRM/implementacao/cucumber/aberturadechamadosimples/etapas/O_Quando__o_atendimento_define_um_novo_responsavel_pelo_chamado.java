@@ -1,4 +1,4 @@
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas;
 
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.ModuloCRMAtendimentoChamado;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmChamado.ModuloCRMChamado;
@@ -8,7 +8,7 @@ import com.super_bits.modulosSB.SBCore.ConfigGeral.CarameloCode;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfRespostaAcaoDoSistema;
 import cucumber.api.java.pt.Quando;
 import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.api.cucumber.aberturadechamadosimples.EtapasAberturaDeChamadoSimples;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
 import org.junit.Assert;
 
 public class O_Quando__o_atendimento_define_um_novo_responsavel_pelo_chamado {

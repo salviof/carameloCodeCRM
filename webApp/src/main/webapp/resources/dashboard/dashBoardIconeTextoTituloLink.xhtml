@@ -31,6 +31,11 @@
              um novo registro. O destino continua sendo a mesma url do
              componente. -->
         <cc:attribute name="exibirBotaoNovoCasoZero" default="false" />
+        <!-- Quando true, o card continua visível, mas cinza, sem clique
+             e com um carimbo (textoIndisponivel) por cima, em vez de
+             sumir da tela. -->
+        <cc:attribute name="indisponivel" default="false" />
+        <cc:attribute name="textoIndisponivel" default="Disponível para clientes" />
 
     </cc:interface>
     <!-- IMPLEMENTATION -->
@@ -39,22 +44,27 @@
 
         <h:outputStylesheet  name="dashboard.css" library="dashboard" />
 
+        <!-- disabled: o p:link vira um span sem href (sem clique) -->
         <p:link href="#{cc.attrs.url}"
-                styleClass="card-link"
-                onclick="bloquearArea(this.parentElement.id)"
+                disabled="#{cc.attrs.indisponivel}"
+                styleClass="card-link #{cc.attrs.indisponivel ? 'card-link-indisponivel' : ''}"
+                onclick="#{cc.attrs.indisponivel ? '' : 'bloquearArea(this.parentElement.id)'}"
                 >
                     <!--                <div class="ui-g card colorbox colorbox-#{cc.attrs.codigoestilo}">-->
             <!-- Sem largura inline: o card ocupa 100% do container onde
                  for inserido (regra .card-moderno em dashboard.css), de
                  modo que varios componentes lado a lado fiquem do mesmo
                  tamanho, independente do tamanho do texto. -->
-            <div class="card-moderno card-estilo-#{cc.attrs.codigoestilo}-#{cc.attrs.intensidade} #{(empty cc.attrs.valor or cc.attrs.valor le 0) ? 'card-zerado' : ''} #{(cc.attrs.exibirBotaoNovoCasoZero and (empty cc.attrs.valor or cc.attrs.valor le 0)) ? 'card-com-novo' : ''}"
+            <div class="card-moderno card-estilo-#{cc.attrs.codigoestilo}-#{cc.attrs.intensidade} #{cc.attrs.indisponivel ? 'card-indisponivel' : ((empty cc.attrs.valor or cc.attrs.valor le 0) ? 'card-zerado' : '')} #{(not cc.attrs.indisponivel and cc.attrs.exibirBotaoNovoCasoZero and (empty cc.attrs.valor or cc.attrs.valor le 0)) ? 'card-com-novo' : ''}"
                  pt:data-card-titulo="#{cc.attrs.titulo}"
                  pt:data-card-valor="#{empty cc.attrs.valor ? 0 : cc.attrs.valor}"
                  xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
 
+                <ui:fragment rendered="#{cc.attrs.indisponivel}">
+                    <span class="card-carimbo-indisponivel">#{cc.attrs.textoIndisponivel}</span>
+                </ui:fragment>
 
-                <ui:fragment rendered="#{cc.attrs.exibirBotaoNovoCasoZero and (empty cc.attrs.valor or cc.attrs.valor le 0)}">
+                <ui:fragment rendered="#{not cc.attrs.indisponivel and cc.attrs.exibirBotaoNovoCasoZero and (empty cc.attrs.valor or cc.attrs.valor le 0)}">
                     <span class="card-novo-badge" title="Clique para criar um novo registro">
                         <i class="fa fa-plus"></i>
                     </span>

@@ -454,6 +454,59 @@
 }
 
 /* ============================================
+   CARD INDISPONÍVEL (atributo indisponivel=true)
+   O card continua na tela, cinza e sem clique,
+   com um carimbo por cima. Mesmo truque do
+   card-com-novo: o apagamento vem de um véu em
+   ::before (e não de opacity no card), para o
+   carimbo continuar nítido.
+   ============================================ */
+
+.card-link.card-link-indisponivel {
+    cursor: not-allowed;
+}
+
+.card-moderno.card-indisponivel {
+    filter: grayscale(1);
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.card-moderno.card-indisponivel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(255,255,255,0.55);
+    z-index: 1;
+}
+
+/* no canto superior direito, fora do caminho do ícone e do
+   título; fundo transparente para o que estiver atrás continuar
+   legível entre as letras */
+.card-carimbo-indisponivel {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    transform: rotate(6deg);
+    transform-origin: center;
+    padding: 3px 8px;
+    border: 3px double #6B6B6B;
+    border-radius: 6px;
+    color: #4A4A4A;
+    background: transparent;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* ============================================
    ATALHO "+" DE NOVO REGISTRO (card cinza)
    Classe card-com-novo, aplicada pelo componente
    quando exibirBotaoNovoCasoZero=true E o card
@@ -889,3 +942,67 @@
     font-size: 2em!important; /* aqui você controla o tamanho do badge */
 }
 
+
+/* ============================================
+   DASHBOARD DO CLIENTE (atendimento_ao_cliente)
+   ============================================ */
+
+.logoClienteDashboard img {
+    min-height: 20px;
+    max-width: 100%;
+    max-height: 100px;
+    background-color: #FFFFFF;
+}
+
+/* Coluna única centralizada: integrações, logo, cards e
+   satisfação. Largura limitada para os cards não esticarem
+   demais em telas largas. Classes repetidas para vencer o
+   float/flex-wrap do Container12/OrganizadorContainer legado. */
+.Container12.OrganizadorContainer.dashboard-cliente {
+    float: none;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.dashboard-cliente > * {
+    width: 100%;
+}
+
+/* botões rápidos + logo: um bloco só, sem espaço entre eles.
+   Flex em coluna para o float do Container12 legado não
+   colapsar a altura do bloco. */
+.dashboard-cliente-topo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dashboard-cliente-topo > * {
+    width: 100%;
+}
+
+.dashboard-cliente-topo > .OrganizadorContainer {
+    justify-content: center;
+}
+
+.logoClienteDashboard {
+    text-align: center;
+}
+
+/* Espaçamento vertical que se adapta à altura da tela:
+   a coluna ocupa no mínimo a área útil abaixo da barra do topo
+   e o space-evenly reparte a sobra entre os blocos (e acima e
+   abaixo deles). Quando tudo não cabe, não há sobra: a coluna
+   cresce com o conteúdo e entre os blocos fica só o gap de 12px. */
+.Container12.OrganizadorContainer.dashboard-cliente {
+    min-height: calc(100vh - var(--altura-topbar, 80px));
+    min-height: calc(100dvh - var(--altura-topbar, 80px));
+    justify-content: space-evenly;
+}

@@ -8,7 +8,7 @@ import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.configAppp.Configurad
 import com.super_bits.modulosSB.Persistencia.ConfigGeral.SBPersistencia;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.ConfigPersistCRMDemostracao;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
 import testesFW.cucumber.TesteIntegracaoFuncionalidadeCucumber;
 import testesFW.devOps.DevOpsCucumberPersistenciaMysql;
 

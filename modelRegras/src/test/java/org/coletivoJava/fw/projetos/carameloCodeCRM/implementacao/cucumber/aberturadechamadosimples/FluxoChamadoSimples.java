@@ -4,7 +4,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples;
 
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.configAppp.ConfiguradorCoreCRMTestes;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
@@ -22,7 +22,7 @@ import testesFW.cucumber.TesteIntegracaoFuncionalidadeCucumber;
  */
 @RunWith(CucumberSBTestes.class)
 @CucumberOptions(features = "classpath:caracteristicas", tags = "@AberturaDeChamadoSimples",
-        glue = "org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas",
+        glue = "org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas",
         monochrome = false, dryRun = false)
 public class FluxoChamadoSimples extends TesteIntegracaoFuncionalidadeCucumber {
 

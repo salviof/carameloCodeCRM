@@ -1,31 +1,30 @@
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas;
 
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.ModuloCRMAtendimento;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.ModuloCRMCliente;
+import br.org.carameloCode.erp.modulo.crm.api.model.contatoprospecto.CPContatoProspecto;
+import br.org.carameloCode.erp.modulo.crm.api.model.pessoa.CPPessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.porteEmpresa.FabPorteProspectoEmpresa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.PessoaJuridica;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
-import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.model.dados.demo.FAbDadosIniciais.FabDadosIniciais;
-import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.model.dados.demo.FAbDadosIniciais.FabTipoEmpresa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.model.dados.demo.FAbDadosIniciais.FabDadosIniciais;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.model.dados.demo.FAbDadosIniciais.FabTipoEmpresa;
 import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
+import com.super_bits.modulosSB.SBCore.ConfigGeral.CarameloCode;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfRespostaAcaoDoSistema;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.api.cucumber.aberturadechamadosimples.EtapasAberturaDeChamadoSimples;
 import cucumber.api.java.pt.Dado;
-import java.util.List;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.api.cucumber.aberturadechamadosimples.EtapasAberturaDeChamadoSimples;
-import br.org.carameloCode.erp.modulo.crm.api.model.contatoprospecto.CPContatoProspecto;
-import br.org.carameloCode.erp.modulo.crm.api.model.pessoa.CPPessoa;
-import com.super_bits.modulosSB.SBCore.ConfigGeral.CarameloCode;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
+import java.lang.UnsupportedOperationException;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
 import org.junit.Assert;
 
-public class A_Dado__Um_cliente_pre_cadastrado_logado {
+public class A_Dado_Um_cliente_pre_cadastrado_logado {
 
     @Dado(EtapasAberturaDeChamadoSimples.DADO_UM_CLIENTE_PRE_CADASTRADO_LOGADO)
     public void implementacaoEtapa() {
-
         CarameloCode.getServicoSessao().logarEmailESenha("atendimento@casanovadigital.com.br", "123");
         PessoaJuridica prospecto = (PessoaJuridica) FabDadosIniciais.PROSPECTO1.getRegistro(FluxoChamadoSimples.getEM());
 
@@ -52,6 +51,5 @@ public class A_Dado__Um_cliente_pre_cadastrado_logado {
         Assert.assertTrue("Login usuário do cliente inválido", SBCore.getServicoSessao().getSessaoAtual().isIdentificado());
         UsuarioCRM usuarioCliente = (UsuarioCRM) SBCore.getUsuarioLogado();
         Assert.assertTrue("Usuário logado não é do tipo cliente", usuarioCliente instanceof UsuarioCrmCliente);
-
     }
 }

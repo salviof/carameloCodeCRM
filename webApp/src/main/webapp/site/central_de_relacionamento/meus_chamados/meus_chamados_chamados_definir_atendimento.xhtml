@@ -1,82 +1,80 @@
+<!-- Definir atendimento: chamado ainda sem responsável. O atendente assume
+     o chamado ou o encaminha para outro atendente. Estilos em
+     chamado/chamado.css (seção DEFINIR ATENDIMENTO). -->
 <ui:composition
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://xmlns.jcp.org/jsf/html"
     xmlns:SBChamado="http://xmlns.jcp.org/jsf/composite/chamado"
     xmlns:CRM="http://xmlns.jcp.org/jsf/composite/crm"
-    xmlns:RC="http://xmlns.jcp.org/jsf/composite/rocketChat"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     template="#{layoutsPaginas.conteudoEmBranco.xhtmlVinculado}"
     xmlns:p="http://primefaces.org/ui"
     xmlns:f="http://xmlns.jcp.org/jsf/core">
     <ui:define name="conteudo">
+        <h:outputStylesheet name="chamado.css" library="chamado"/>
 
-        <h:panelGroup styleClass="Container9" layout="block" >
+        <h:panelGroup styleClass="Container9 ChamadoDefinirAtendimento" layout="block" >
 
+            <!-- cabeçalho do chamado: tipo, data, situação, número e descrição -->
+            <SBChamado:dadosBasicosChamado chamado="#{pgMeusChamadosAtd.entidadeSelecionada}" />
 
-            <p:tabView activeIndex="0" dynamic="true" cache="true" styleClass="Container12">
-                <p:tab title="Descrição do chamado ">
-                    <p:textEditor
-                        value="#{pgMeusChamadosAtd.entidadeSelecionada.descricao}"
-                        secure="false"
-                        toolbarVisible="false"
-                        readonly="true"
-
-                        />
-                </p:tab>
-                <p:tab title="Interação com cliente ">
-                    <p:fieldset  styleClass="Container12" >
-
-                    </p:fieldset>
-
-                </p:tab>
-            </p:tabView>
-
-
-        </h:panelGroup>
-
-        <p:fieldset legend="Me tornar responsavel " styleClass="Container8" >
-            <h:panelGroup styleClass="Container12 OrganizadorContainer" layout="block" style="margin-top: 10px;" >
-                <h:form>
-                    <CRM:botaoGrande acao="#{acoesAtendimentoCrm_MeusChamadosMbGestao.meusChamadosCtrAssumirChamado}" />
-                </h:form>
+            <h:panelGroup layout="block" styleClass="ChamadoDefinirAviso">
+                <i class="fa fa-user-times ChamadoDefinirAvisoIcone" aria-hidden="true"></i>
+                <h:panelGroup layout="block" styleClass="ChamadoDefinirAvisoTexto">
+                    <span class="ChamadoDefinirAvisoTitulo">Este chamado ainda não tem responsável</span>
+                    <span>Assuma o atendimento ou encaminhe para outro atendente. O cliente é avisado quando o chamado entra em atendimento.</span>
+                </h:panelGroup>
             </h:panelGroup>
-        </p:fieldset>
 
-        <h:panelGroup styleClass="Container12 OrganizadorContainer" layout="block" id="opcoesResponsavel" >
-            <p:fieldset legend="Definir Responsável" styleClass="Container12" >
-                <h:form>
-                    <h:panelGroup styleClass="Container6" layout="block" >
+            <h:panelGroup layout="block" styleClass="ChamadoDefinirOpcoes" id="opcoesResponsavel">
+
+                <!-- opção 1: o próprio atendente assume -->
+                <h:panelGroup layout="block" styleClass="ChamadoDefinirOpcao ChamadoDefinirOpcaoAssumir">
+                    <h:panelGroup layout="block" styleClass="ChamadoDefinirOpcaoCabecalho">
+                        <span class="ChamadoDefinirOpcaoNumero">1</span>
+                        <span class="ChamadoDefinirOpcaoTitulo">Assumir o chamado</span>
+                    </h:panelGroup>
+                    <p class="ChamadoDefinirOpcaoDica">
+                        Você passa a ser o responsável e a sala de conversa com o cliente é aberta.
+                    </p>
+                    <h:form styleClass="ChamadoDefinirOpcaoAcao">
+                        <CRM:botaoGrande acao="#{acoesAtendimentoCrm_MeusChamadosMbGestao.meusChamadosCtrAssumirChamado}"
+                                         cor="#2e9e5b" />
+                    </h:form>
+                </h:panelGroup>
+
+                <!-- opção 2: encaminhar para outro atendente -->
+                <h:panelGroup layout="block" styleClass="ChamadoDefinirOpcao ChamadoDefinirOpcaoEncaminhar">
+                    <h:panelGroup layout="block" styleClass="ChamadoDefinirOpcaoCabecalho">
+                        <span class="ChamadoDefinirOpcaoNumero">2</span>
+                        <span class="ChamadoDefinirOpcaoTitulo">Encaminhar para outro atendente</span>
+                    </h:panelGroup>
+                    <p class="ChamadoDefinirOpcaoDica">
+                        Escolha quem vai atender. Use o filtro para buscar pelo nome.
+                    </p>
+                    <h:form styleClass="ChamadoDefinirEncaminharForm">
                         <p:selectOneListbox id="advanced" value="#{pgMeusChamadosAtd.entidadeSelecionada.atendenteResponsavel}"
+                                            styleClass="ChamadoDefinirAtendentes"
                                             converter="conversorGenerico"
                                             var="atendente" filter="true" filterMatchMode="contains">
                             <f:selectItems value="#{pgMeusChamadosAtd.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('usuarioDisponiveis').valor}"
                                            var="atendente" itemLabel="#{atendente.nome}" itemValue="#{atendente}"/>
-                            <p:column>
-                                <div style="position: relative;width: 30px; margin: 0px; float: left">
-                                    <CRM:avatar usuario="#{atendente}" somenteLeitura="#{true}" />
-                                </div>
-
+                            <p:column styleClass="ChamadoDefinirAtendenteAvatar">
+                                <CRM:avatar usuario="#{atendente}" somenteLeitura="#{true}" />
                             </p:column>
-                            <p:column>
+                            <p:column styleClass="ChamadoDefinirAtendenteNome">
                                 <h:outputText value="#{atendente.nome}"/>
                             </p:column>
                         </p:selectOneListbox>
 
+                        <h:panelGroup layout="block" styleClass="ChamadoDefinirOpcaoAcao">
+                            <CRM:botaoGrande acao="#{acoesAtendimentoCrm_MeusChamadosMbGestao.meusChamadosCtrDefinirResponsavel}" />
+                        </h:panelGroup>
+                    </h:form>
+                </h:panelGroup>
 
-                    </h:panelGroup>
-
-                    <h:panelGroup styleClass="Container3" layout="block" style="margin-top: 30px;" >
-                        <CRM:botaoGrande acao="#{acoesAtendimentoCrm_MeusChamadosMbGestao.meusChamadosCtrDefinirResponsavel}" />
-                    </h:panelGroup>
-
-                </h:form>
-            </p:fieldset>
-
-
+            </h:panelGroup>
         </h:panelGroup>
-
-
-
 
     </ui:define>
 </ui:composition>

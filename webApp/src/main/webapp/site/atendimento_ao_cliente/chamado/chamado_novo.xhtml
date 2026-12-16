@@ -75,7 +75,7 @@
                 <p:textEditor widgetVar="editor2"
 
                               value="#{pgSuporteCliente.entidadeSelecionada.getCampoByNomeOuAnotacao('descricao').valor}"
-                              height="450" placeholder="Descreva sua dor ou desejo aqui. Conte o que aconteceu, o que você esperava e, se possível, onde isso ocorre."
+                              placeholder="Descreva sua dor ou desejo aqui. Conte o que aconteceu, o que você esperava e, se possível, onde isso ocorre."
                               validator="org.super_bits.view.validadores.generico"
                               id="descritivoChamados"
                               secure="false"
@@ -112,26 +112,22 @@
 
             </p:fragment>
         </h:panelGroup>
-        <h:panelGroup styleClass="Container3 Fright" style="margin: 10px"  layout="block">
-            <SBPaginaAtual:botaoSalvarAlteracoes   />
-        </h:panelGroup>
-
-    </ui:define>
-
-    <ui:define name="botoesDeAcao">
-        <h:panelGroup  styleClass="Fright Container12" >
-            <h:panelGroup styleClass="Container3 Fright"  style="margin: 10px">
-                <SBBotao:botaoDeAcao_Pagina update="@form"
-
+        <!-- Barra de ações logo abaixo da descrição: rascunho (secundário) à
+             esquerda, abrir chamado (principal) à direita. No celular, empilha
+             com o principal em cima (regras .ChamadoNovoAcoes em chamado.css). -->
+        <h:panelGroup layout="block" styleClass="Container12 ChamadoNovoAcoes">
+            <h:panelGroup layout="block" styleClass="ChamadoNovoAcaoRascunho">
+                <SBPaginaAtual:botaoSalvarAlteracoes />
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="ChamadoNovoAcaoAbrir">
+                <SBBotao:botaoDeAcao_Pagina update="relatorioAtividade"
                                             classeEstilo="botaoVerde"
                                             acao="#{acoesClienteContato_ChamadoMbGestao.chamadoCtrAbrirChamado}"
                                             tipoVisualizacao="#{layoutsComponenteSB.layoutBotoes.iconeENome}"
+
                                             />
             </h:panelGroup>
-
-
         </h:panelGroup>
-
 
     </ui:define>
 </ui:composition>

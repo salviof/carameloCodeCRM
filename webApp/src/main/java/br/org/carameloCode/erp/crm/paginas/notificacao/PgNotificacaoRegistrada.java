@@ -51,7 +51,8 @@ public class PgNotificacaoRegistrada extends MB_paginaCadastroEntidades<Notifica
         }
         ConsultaDinamicaDeEntidade consulta = new ConsultaDinamicaDeEntidade(NotificacaoSB.class, getEMPagina());
         consulta.addCondicaoManyToOneIgualA(CPNotificacaoSB.usuario, SBCore.getUsuarioLogado());
-        List<NotificacaoSB> notificacoes = consulta.resultadoRegistros();
+        List<NotificacaoSB> notificacoes = consulta.gerarResultados(50);
+
         notificacoes.sort(Comparator.comparing(NotificacaoSB::getDataRegistroNotificacao,
                 Comparator.nullsLast(Comparator.reverseOrder())));
         setEntidadesListadas(notificacoes);

@@ -1,0 +1,30 @@
+/* ==========================================================================
+   layoutAplicacao.css
+   Estilos globais do CRM, carregado em todas as páginas pelos templates do
+   taglib (folhasDeEstiloBasicas.xhtml → modeloGeral / modeloAnonimo).
+   ========================================================================== */
+
+/* classeEstilo="botaoVerde" / styleClass="botaoVerde": ação principal ou de
+   confirmação. !important vence o gradiente e a cor do tema do PrimeFaces.
+   Verde Caramelo, igual ao destaque da agenda. O botão de cópia do e-mail
+   (crmEmail/emailAtividade.css) usa botaoVerde só como estado e tem visual
+   próprio, por isso fica de fora. */
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao) {
+    background: #60a36c !important;
+    border: 1px solid #4f8c5a !important;
+    color: #ffffff !important;
+}
+
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao) .ui-button-text,
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao) .ui-icon,
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao) .ui-button-icon-left {
+    color: #ffffff !important;
+}
+
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao).ui-state-hover,
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao).ui-state-focus,
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao):hover,
+.botaoVerde.ui-button:not(.Atv-exec-email-copiaBotao):focus {
+    background: #4f8c5a !important;
+    border-color: #487750 !important;
+}

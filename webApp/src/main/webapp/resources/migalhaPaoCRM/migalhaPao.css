@@ -1416,11 +1416,24 @@
            li.ui-breadcrumb-chevron  separador
    ========================================================================== */
 
-/* As Container* do CRC usam float; o clear isola a trilha do que vier antes. */
+/* As Container* do CRC usam float; o clear isola a trilha do que vier antes.
+   sticky: a trilha ocupa seu lugar no fluxo (nunca tampa o conteúdo ao
+   carregar) e, ao rolar, gruda logo abaixo da barra do topo. O cartão
+   (fundo opaco, largura total) esconde o conteúdo que passa por baixo; z-index abaixo do sidebar (1050) e
+   da topbar (1100) do CRCMenu, acima do conteúdo da página. */
 .MenuMigalhaPao {
     clear: both;
+    position: -webkit-sticky; /* Safari */
+    position: sticky;
+    top: var(--altura-topbar, 80px);
+    z-index: 100;
+    box-sizing: border-box;
     width: 100%;
-    margin-bottom: 14px;
+    /* sem margem/padding: encosta na barra do topo em cima e a página
+       começa logo embaixo. O fundo opaco é o próprio cartão da trilha. */
+    margin: 0;
+    padding: 0;
+    box-shadow: 0 4px 6px -4px rgba(0, 99, 107, 0.25);
 }
 
 .MenuMigalhaPao:after {
@@ -1439,7 +1452,8 @@
     width: 100%;
     padding: 6px 10px;
     border: 1px solid #e6f0f1;
-    border-radius: 6px;
+    border-width: 0 0 1px;         /* faixa colada no topo e na página */
+    border-radius: 0;
     background: #f9fcfc;
     background-image: none;
     box-shadow: none;
@@ -1560,13 +1574,8 @@
    de cada item é justamente o que orienta a navegação no celular.
    -------------------------------------------------------------------------- */
 @media (max-width: 800px) {
-    .MenuMigalhaPao {
-        margin-bottom: 10px;
-    }
-
     .MenuMigalhaPao .MigalhaPaoTrilha.ui-breadcrumb {
         padding: 4px 8px;
-        border-radius: 4px;
     }
 
     .MenuMigalhaPao .MigalhaPaoTrilha .ui-menuitem-link {

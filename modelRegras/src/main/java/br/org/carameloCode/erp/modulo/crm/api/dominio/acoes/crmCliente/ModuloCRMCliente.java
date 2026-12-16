@@ -77,7 +77,9 @@ import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringGerador;
 import com.super_bits.modulosSB.SBCore.modulos.comunicacao.ComoDialogo;
 import com.super_bits.modulosSB.SBCore.modulos.comunicacao.FabStatusComunicacao;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import groovy.transform.AutoExternalize;
+import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 
 /**
  *
@@ -126,6 +128,12 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 if (pChamado.getStatus() == null) {
+                    try {
+                        // pChamado.setStatus(FabStatusChamado.RASCUNHO.getRegistro());
+                        pChamado.prepararNovoObjeto(CarameloCode.getUsuarioLogado());
+                    } catch (ErroPreparandoObjeto ex) {
+                        throw new ErroRegraDeNegocio("O status do chamado não pode ser nulo");
+                    }
                     throw new ErroRegraDeNegocio("O status do chamado não pode ser nulo");
                 }
 
@@ -146,8 +154,98 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
         }.getResposta();
     }
 
+    /**
+     * O cliente reabre um chamado finalizado.
+     *
+     * Quando há um atendente anterior (ou o último responsável), o chamado
+     * volta direto para EM_ATENDIMENTO com ele; senão volta para
+     * AGUARDANDO_ATENDIMENTO. Os atendentes recebem a mesma notificação da
+     * abertura de chamado, e a sala Matrix já criada é reaproveitada
+     * (gerarSalaChamado localiza a sala pelo alias do chamado e só adiciona os
+     * membros), recolocando o atendente responsável removido na finalização.
+     */
+    @InfoAcaoCRMCliente(acao = FabAcaoCRMCliente.CHAMADO_CTR_RE_ABRIR_CHAMADO)
+    public static ItfRespostaAcaoDoSistema chamadoReAbrirChamado(ChamadoCliente pChamado) {
+
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaResposta(ChamadoCliente.class), pChamado) {
+
+            private boolean voltouParaAtendente = false;
+
+            @Override
+            public void executarAcoesFinais() throws ErroEmBancoDeDados {
+                super.executarAcoesFinais();
+                if (isSucesso() && voltouParaAtendente) {
+                    try {
+                        // A sala já existe (alias do chamado): apenas readiciona o atendente responsável e os convidados.
+                        UtilCRMChat.gerarSalaChamado(pChamado);
+                    } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
+                        Logger.getLogger(ModuloCRMCliente.class.getName()).log(Level.SEVERE, "Falha readicionando atendente na sala do chamado " + pChamado.getId(), ex);
+                        addAviso("O chamado foi reaberto, mas houve falha ao reativar o canal de conversa com o atendente.");
+                    }
+                }
+            }
+
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                ChamadoCliente chamado = loadEntidade(pChamado);
+                if (chamado.getStatus() == null
+                        || !chamado.getStatus().equals(FabStatusChamado.FINALIZADO.getRegistro())) {
+                    throw new ErroRegraDeNegocio("Somente chamados finalizados podem ser reabertos");
+                }
+
+                UsuarioCRM atendente = chamado.getAtendenteAnterior();
+                if (atendente == null || atendente instanceof UsuarioCrmCliente) {
+                    atendente = chamado.getAtendenteResponsavel();
+                }
+                if (atendente instanceof UsuarioCrmCliente) {
+                    atendente = null;
+                }
+
+                if (atendente != null) {
+                    chamado.setAtendenteResponsavel(atendente);
+                    chamado.setStatus(FabStatusChamado.EM_ATENDIMENTO.getRegistro());
+                    voltouParaAtendente = true;
+                } else {
+                    chamado.setAtendenteResponsavel(null);
+                    chamado.setStatus(FabStatusChamado.AGUARDANDO_ATENDIMENTO.getRegistro());
+                }
+                ChamadoCliente chamadoReaberto = atualizarEntidade(chamado);
+
+                EventoChamado novoEvento = new EventoChamado();
+                novoEvento.setChamado(chamadoReaberto);
+                novoEvento.setAgente((UsuarioCRM) SBCore.getUsuarioLogado());
+                novoEvento.setDataHora(new Date());
+                if (voltouParaAtendente) {
+                    novoEvento.setDescricao(SBCore.getUsuarioLogado().getNome() + " reabriu o chamado, retornando para " + atendente.getNome());
+                } else {
+                    novoEvento.setDescricao(SBCore.getUsuarioLogado().getNome() + " reabriu o chamado");
+                }
+                atualizarEntidade(novoEvento);
+
+                List<ComoUsuario> atendentesNotificar = new ArrayList<>();
+                if (voltouParaAtendente) {
+                    atendentesNotificar.add(atendente);
+                    atendentesNotificar.addAll(chamadoReaberto.getAtendentesConvidados());
+                } else {
+                    atendentesNotificar.addAll(ServicoNotificacao.getResponsaveisDaPessoaDoChamado(chamadoReaberto));
+                }
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamadoReaberto,
+                        atendentesNotificar);
+
+                setRetorno(chamadoReaberto);
+                setProximoFormulario(FabAcaoCRMCliente.CHAMADO_FRM_LISTAR.getRegistro().getComoFormulario());
+            }
+        }.getResposta();
+    }
+
     @InfoAcaoCRMCliente(acao = FabAcaoCRMCliente.CHAMADO_CTR_ABRIR_CHAMADO)
     public static ItfRespostaAcaoDoSistema chamadoAbrirChamado(ChamadoCliente pChamado) {
+
+        // O merge de rascunho recusa chamados fora do status RASCUNHO; um finalizado é reaberto antes dele.
+        if (pChamado.getStatus() != null && pChamado.getStatus().equals(FabStatusChamado.FINALIZADO.getRegistro())) {
+            return chamadoReAbrirChamado(pChamado);
+        }
+
         ChamadoCliente chamadoAtualizado;
         ItfRespostaAcaoDoSistema resposataChamado = chamadoSalvarMerge(pChamado);
         if (resposataChamado.isSucesso()) {
@@ -174,7 +272,7 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                         ComoChatSalaBean sala = UtilCRMChat.gerarSalaChamado(chamadoAtualizado);
 
                     } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
-                        addErro("Falha criando integração do chamado com Matrix");
+                        addErro("Falha criando canal de comunicação");
                         EntityManager emCriacaoSala = UtilSBPersistencia.getEntyManagerPadraoNovo();
                         try {
                             ChamadoCliente chamadoReversaoFalhaMatrix = UtilSBPersistencia.loadEntidade(pChamado, emCriacaoSala);
@@ -213,11 +311,14 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 loadEntidade(chamadoAtualizado);
-                if (chamadoAtualizado.getStatus().equals(FabStatusChamado.RASCUNHO.getRegistro())
-                        || chamadoAtualizado.getStatus().equals(FabStatusChamado.FINALIZADO.getRegistro())) {
+                if (chamadoAtualizado.getStatus().equals(FabStatusChamado.RASCUNHO.getRegistro())) {
 
                 } else {
                     throw new ErroRegraDeNegocio("O status do chamado não permite reabertura");
+                }
+                if (chamadoAtualizado.getStatus().equals(FabStatusChamado.FINALIZADO.getRegistro())) {
+
+                    return;
                 }
                 if (chamadoAtualizado.getDescricao().length() < 30) {
                     throw new ErroRegraDeNegocio("Fale mais sobre sua dor ou desejo");
@@ -238,6 +339,7 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                 }
 
                 ChamadoCliente chamadoAberto = atualizarEntidade(chamadoAtualizado, true);
+                chamadoAberto.setStatus(FabStatusChamado.AGUARDANDO_ATENDIMENTO.getRegistro());
                 setRetorno(chamadoAberto);
 
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_PROTOCOLO_DE_CHAMADO, chamadoAberto,

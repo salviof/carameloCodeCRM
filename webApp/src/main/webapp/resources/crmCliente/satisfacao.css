@@ -34,8 +34,8 @@
 .satisfacao-painel {
     box-sizing: border-box;
     width: 100%;
-    /* respira conforme a tela, em vez do margin-top: 100px fixo */
-    margin-top: clamp(24px, 6vw, 64px);
+    /* fica logo abaixo dos cards do dashboard, que já têm padding */
+    margin-top: 0;
     padding-left: 12px;
     padding-right: 12px;
 }

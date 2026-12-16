@@ -18,20 +18,19 @@
 
     <h:panelGroup styleClass="Container12 OrganizadorContainer" layout="block" style="background-color: aliceblue;width: 100%;">
 
-        <h:panelGroup styleClass="Container12 OrganizadorContainer" id="dadosDoChamado" layout="block"  >
-            <!-- Cabeçalho travado no topo enquanto o cliente rola a conversa -->
-            <h:panelGroup layout="block" styleClass="ChamadoClienteCabecalhoFixo">
-                <SBChamado:dadosBasicosChamado
-                    chamado="#{pgSuporteCliente.entidadeSelecionada}"
-                    />
-            </h:panelGroup>
+        <h:panelGroup styleClass="Container12 OrganizadorContainer ChamadoClienteVisualizar" id="dadosDoChamado" layout="block"  >
+            <!-- o cabeçalho fica grudado no topo ao rolar (atributo fixarNoTopo do componente) -->
+            <SBChamado:dadosBasicosChamado
+                chamado="#{pgSuporteCliente.entidadeSelecionada}"
+                />
             <h:panelGroup styleClass="Container12 OrganizadorContainer ChamadoClienteChat"  layout="block"  >
 
                 <RC:salaDebate
                     usuarioResponsavelPorLogin="false"
                     rendered="#{pgSuporteCliente.canalDoChamado!=null}"
                     canal="#{pgSuporteCliente.canalDoChamado}" altura="100%"
-                    alturaContainer="calc(100vh - var(--altura-topbar, 80px) - 120px)"
+                    alturaContainer="auto"
+                    estiloContainer="ChamadoClienteChatSala"
                     textoBotaoNovo="Abrir canal de interação"
 
                     />
@@ -40,7 +39,8 @@
                 </h:panelGroup>
             </h:panelGroup>
 
-
+            <!-- altura do bloco = área visível abaixo dele (regras em chamado.css) -->
+            <h:outputScript name="chamadoClienteChat.js" library="chamado" />
 
         </h:panelGroup>
 

@@ -1,4 +1,4 @@
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas;
 
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.ModuloCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
@@ -11,7 +11,7 @@ import cucumber.api.java.pt.Quando;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.api.cucumber.aberturadechamadosimples.EtapasAberturaDeChamadoSimples;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
 import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 import org.junit.Assert;
 
@@ -24,12 +24,14 @@ public class B_Quando__o_Cliente_cria_um_novo_chamado {
 
             novoChamado.prepararNovoObjeto(CarameloCode.getUsuarioLogado());
         } catch (ErroPreparandoObjeto ex) {
-            Logger.getLogger(B_Quando__o_Cliente_cria_um_novo_chamado.class.getName()).log(Level.SEVERE, null, ex);
+            Assert.fail("Falha Preparando novo chamado");
+
         }
         novoChamado.setDescricao("EStou com problemas para exportação de site");
         novoChamado.setTipoChamado((TipoChamado) FabTipoChamado.SUPORTE_TECNICO.getRegistro());
 
         ItfResposta resp = ModuloCRMCliente.chamadoAbrirChamado(novoChamado);
+        FluxoChamadoSimples.validaRespostaPositivo(resp);
 
         Assert.assertTrue("Falha criando chamado", resp.isSucesso());
         FluxoChamadoSimples.chamado = (ChamadoCliente) resp.getRetorno();

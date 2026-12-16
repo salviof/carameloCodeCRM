@@ -1,4 +1,4 @@
-package org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.etapas;
+package org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.etapas;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
 import br.org.coletivoJava.fw.api.erp.chat.model.ComoChatSalaBean;
@@ -6,7 +6,7 @@ import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.chat.Util
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import cucumber.api.java.pt.Entao;
 import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.api.cucumber.aberturadechamadosimples.EtapasAberturaDeChamadoSimples;
-import org.coletivoJava.fw.projetos.Intranet_Marketing_Digital.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
+import org.coletivoJava.fw.projetos.carameloCodeCRM.implementacao.cucumber.aberturadechamadosimples.FluxoChamadoSimples;
 import org.coletivojava.fw.api.tratamentoErros.FabErro;
 import org.junit.Assert;
 
