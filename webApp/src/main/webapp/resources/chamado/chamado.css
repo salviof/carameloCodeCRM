@@ -23,7 +23,9 @@
    -------------------------------------------------------------------------- */
 .ChamadoBotaoNovo {
     position: absolute;
-    top: 100px;
+    /* abaixo da barra do topo e da migalha de pão (sticky, z-index 100);
+       sem migalha na página, --altura-migalha-pao vale 0 */
+    top: calc(var(--altura-topbar, 80px) + var(--altura-migalha-pao, 0px) + 20px);
     right: 10px;
     z-index: 10;
 }

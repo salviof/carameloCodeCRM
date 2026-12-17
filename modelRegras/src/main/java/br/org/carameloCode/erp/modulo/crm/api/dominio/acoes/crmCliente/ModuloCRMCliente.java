@@ -227,7 +227,7 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                     atendentesNotificar.add(atendente);
                     atendentesNotificar.addAll(chamadoReaberto.getAtendentesConvidados());
                 } else {
-                    atendentesNotificar.addAll(ServicoNotificacao.getResponsaveisDaPessoaDoChamado(chamadoReaberto));
+                    atendentesNotificar.addAll(ServicoNotificacao.getResponsaveisAtendimentoDaPessoaDoChamado(chamadoReaberto));
                 }
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamadoReaberto,
                         atendentesNotificar);
@@ -345,7 +345,7 @@ public abstract class ModuloCRMCliente extends ControllerAbstratoSBPersistencia 
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_PROTOCOLO_DE_CHAMADO, chamadoAberto,
                         ServicoNotificacao.getUsuariosClienteDoChamado(chamadoAberto));
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamadoAberto,
-                        ServicoNotificacao.getResponsaveisDaPessoaDoChamado(chamadoAberto));
+                        ServicoNotificacao.getResponsaveisAtendimentoDaPessoaDoChamado(chamadoAberto));
 
                 setProximoFormulario(FabAcaoCRMCliente.DASHBOARD_MB_GESTAO.getRegistro().getComoFormulario());
             }

@@ -119,7 +119,7 @@ public class ServicoNotificacao {
     /**
      * Usuários responsáveis pela pessoa do chamado.
      */
-    public static List<ComoUsuario> getResponsaveisDaPessoaDoChamado(ChamadoCliente pChamado) {
+    public static List<ComoUsuario> getResponsaveisAtendimentoDaPessoaDoChamado(ChamadoCliente pChamado) {
         List<ComoUsuario> usuarios = new ArrayList<>();
         if (pChamado == null || pChamado.getPessoa() == null) {
             return usuarios;
