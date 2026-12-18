@@ -12,6 +12,8 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.Info
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampoValidadorLogico;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoObjetoSB;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.FabTipoAtributoObjeto;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import javax.persistence.CascadeType;
 import javax.persistence.Entity;
@@ -63,6 +65,18 @@ public class ReservaHorarioCRM extends ReservaHorario {
 
     public void setContatosAtendidos(List<ContatoProspecto> contatosAtendidos) {
         this.contatosAtendidos = contatosAtendidos;
+    }
+
+    /**
+     * @return true quando o início da reserva (horário do atendente) cai no dia
+     * de hoje, no fuso do servidor.
+     */
+    public boolean isUmaReservaParaHoje() {
+        if (getInicioReservaAtendente() == null) {
+            return false;
+        }
+        LocalDate diaReserva = getInicioReservaAtendente().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        return diaReserva.equals(LocalDate.now());
     }
 
 }

@@ -15,6 +15,9 @@
     <ui:define name="conteudo">
         <h:outputStylesheet name="agenda.css" library="crmAgenda" />
 
+        <!-- Reserva para hoje: link primeiro e detalhes embaixo; outros dias: detalhes primeiro e link embaixo -->
+        <div style="display: flex; flex-direction: #{pgReservasCliente.entidadeSelecionada.umaReservaParaHoje ? 'column' : 'column-reverse'};">
+        <div>
         <h:panelGroup layout="block" styleClass="Container12 ReservaClienteConexaoRemota"
                       rendered="#{pgReservasCliente.aguardandoLink}" >
             <h:form styleClass="ReservaLinkConexaoCartao ReservaLinkConexaoCartaoPendente">
@@ -44,7 +47,7 @@
                         <i class="fa fa-video-camera" />
                     </span>
                     <div class="ReservaLinkConexaoTitulo">
-                        <span class="ReservaLinkConexaoRotulo">Sua reunião online está pronta [#{pgReservasCliente.entidadeSelecionada.linkConferencia}]</span>
+                        <span class="ReservaLinkConexaoRotulo">Sua reunião online está pronta </span>
                         <span class="ReservaLinkConexaoSubtitulo">Entre pelo botão abaixo no horário agendado ou copie o link para acessar de outro dispositivo.</span>
                     </div>
                 </div>
@@ -69,12 +72,16 @@
                 </div>
             </div>
         </h:panelGroup>
+        </div>
 
+        <div class="ReservaClienteDetalhesCentralizados">
         <SBCRM_AGENDA:detalhesReservaHorario reserva="#{pgReservasCliente.entidadeSelecionada}"
                                              acaoListarOutrosHorarios="#{acoesClienteContato_ReservasMbGestao.reservasFrmHorariosDisponiveis}"
                                              acaoSalvarReserva="#{acoesClienteContato_ReservasMbGestao.reservasCtrReservar}"
                                              acaoConfirmarReserva="#{acoesClienteContato_ReservasMbGestao.reservasCtrConfirmar}"
                                              />
+        </div>
+        </div>
 
         <h:panelGroup style="position: fixed;bottom: 5px;right: 5px;" layout="block" styleClass="Fs30">
             <p:clock mode="server"/>

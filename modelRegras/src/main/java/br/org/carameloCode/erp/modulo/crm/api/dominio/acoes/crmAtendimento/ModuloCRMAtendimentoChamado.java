@@ -397,6 +397,14 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                         throw new ErroRegraDeNegocio(usuario.getNome() + " já assumiu o chamado");
                     }
                 }
+                boolean aguardandoAtendimento = chamado.getStatus().getId().equals(FabStatusChamado.AGUARDANDO_ATENDIMENTO.getRegistro().getId());
+                UsuarioCRM usuarioAntigo = chamado.getAtendenteResponsavel();
+                if (usuarioAntigo != null && usuarioAntigo.equals(usuario)) {
+                    usuarioAntigo = null;
+                }
+                if (usuarioAntigo != null) {
+                    chamado.setAtendenteAnterior(usuarioAntigo);
+                }
                 chamado.setAtendenteResponsavel(usuario);
                 chamado.setStatus(FabStatusChamado.EM_ATENDIMENTO.getRegistro());
                 chamado = atualizarEntidade(chamado);
@@ -413,6 +421,10 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 atualizarEntidade(novoEvento);
                 chamado.getAtendentesConvidados().size();
 
+                if (!aguardandoAtendimento && usuarioAntigo != null) {
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, chamado, usuarioAntigo);
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE, chamado, usuario);
+                }
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_EM_ATENDIMENTO, chamado,
                         ServicoNotificacao.getUsuariosClienteDoChamado(chamado));
 

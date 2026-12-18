@@ -1521,6 +1521,19 @@ a:focus .TipoAgendamento {
    2) disponível — botão "Abrir Reunião" como ação principal e,
       abaixo, o endereço com o botão de copiar.
    ========================================================= */
+/* Detalhes da reserva na tela do cliente: mesma coluna centralizada do link */
+.ReservaClienteDetalhesCentralizados {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.ReservaClienteDetalhesCentralizados > .Container12 {
+    float: none; /* anula o float:left do .Container12 */
+    width: 100%;
+}
+
 .ReservaClienteConexaoRemota {
     box-sizing: border-box;
     float: none; /* anula o float:left do .Container12 para permitir o margin auto */

@@ -5,4 +5,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.Info
 
 @InfoReferenciaEntidade(tipoObjeto = InstrucaoIAPlaceHolders.class)
 public enum CPInstrucaoIAPlaceHolders {
+	_ENTIDADE;
+
+	public static final String entidade = "entidade";
 }

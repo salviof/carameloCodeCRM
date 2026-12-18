@@ -35,15 +35,7 @@
 
                     <h:panelGroup layout="block" styleClass="ChamadoLinkCompartilhar" >
 
-                        <p:button icon="fab fa-whatsapp"
-                                  value="WhatsApp"
-                                  title="Enviar o link pelo WhatsApp do cliente"
-                                  styleClass="ChamadoLinkBotao ChamadoLinkBotaoWhatsapp"
-                                  onclick="#{pgUtilTelefone.gerarJavascriptWhatsqpp(pgMeusChamadosAtd.entidadeSelecionada.usuarioCliente.getCampoInstanciadoByNomeOuAnotacao('contatoClienteVinculado').valor.celular,
-                                             pgUtil.saudacao.concat(pgMeusChamadosAtd.entidadeSelecionada.usuarioCliente.nome)
-                                             .concat(', atualizei o seu chamado, utilize este link para interagir:  ').concat(pgMeusChamadosAtd.urlAcessoDireto)
-                                             )}"
-                                  href="#" />
+
 
                         <p:button icon="fa-regular fa-copy"
                                   value="Copiar link"

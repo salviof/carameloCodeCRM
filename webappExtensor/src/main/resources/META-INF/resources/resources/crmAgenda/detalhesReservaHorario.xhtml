@@ -250,13 +250,15 @@
 
             <!-- Modal de confirmação nativo do PrimeFaces: atende todos os
                  p:confirm deste componente (dispara o botão de origem no "Sim") -->
-            <p:confirmDialog global="true" responsive="true" showEffect="fade" hideEffect="fade"
-                             styleClass="ReservaDetalhesConfirmacao">
-                <p:commandButton value="Sim" type="button" icon="pi pi-check"
-                                 styleClass="ui-confirmdialog-yes ReservaDetalhesBotaoDestaque"/>
-                <p:commandButton value="Não" type="button" icon="pi pi-times"
-                                 styleClass="ui-confirmdialog-no ui-button-flat"/>
-            </p:confirmDialog>
+            <h:form>
+                <p:confirmDialog global="true" responsive="true" showEffect="fade" hideEffect="fade"
+                                 styleClass="ReservaDetalhesConfirmacao">
+                    <p:commandButton value="Sim" type="button" icon="pi pi-check"
+                                     styleClass="ui-confirmdialog-yes ReservaDetalhesBotaoDestaque"/>
+                    <p:commandButton value="Não" type="button" icon="pi pi-times"
+                                     styleClass="ui-confirmdialog-no ui-button-flat"/>
+                </p:confirmDialog>
+            </h:form>
         </h:panelGroup>
     </cc:implementation>
 </ui:composition>

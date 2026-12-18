@@ -15,5 +15,5 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.Info
 @InfoReferenciaEntidade(tipoObjeto = Regiao.class)
 public @interface ValorLogicoRegiao {
 
-	ValoresLogicosRegiao calculo();
+    ValoresLogicosRegiao calculo();
 }
