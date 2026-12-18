@@ -33,51 +33,54 @@
                     </h:panelGroup>
                 </h:panelGroup>
 
-                <h:panelGroup layout="block" styleClass="Container12 cards-dashboard">
-                    <h:panelGroup  layout="block" >
-                        <crmDashBoard:dashBoardIconeTextoTituloLink
+                <!-- reservaAtivaMaisProxima é valor lógico (@Transient): o getter
+                     direto devolve null sem calcular. Lido uma vez pelo campo
+                     instanciado (cada leitura consulta o banco) e reaproveitado. -->
+                <c:set var="reservaProximaDashboard" scope="request"
+                       value="#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('reservaAtivaMaisProxima').valor}" />
+
+                <!-- Cards de atalho (dashBoardIconeTextoTituloLinkQuadrado):
+                     grade auto-fit, todos do mesmo tamanho -->
+                <h:panelGroup layout="block" styleClass="Container12 crc-card-atalho-grade">
+                    <h:panelGroup layout="block" >
+                        <!-- chamadosAbertos é valor lógico: precisa ser lido pelo
+                             campo instanciado (o getter direto não calcula e devolve 0) -->
+                        <crmDashBoard:dashBoardIconeTextoTituloLinkQuadrado
                             url="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ChamadoMbGestao.chamadoFrmListar)}"
-                            icone="fa fa-life-ring"
+                            icone="fa-life-ring"
+                            codigoestilo="1"
                             indisponivel="#{empty pgDashboardCliente.usuarioLogado.representanteLegal.usuarioAtendimento}"
-                            titulo="#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('metadados')
-                                      .valorComoEntidadeSimples.getCampoInstanciadoByNomeOuAnotacao('chamadosAbertos').valor==0?'Novo Chamado':'Chamado'}#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('metadados')
-                                      .valorComoEntidadeSimples.getCampoInstanciadoByNomeOuAnotacao('chamadosAbertos').valor>1?'s':''}"
-                            valor="#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('metadados')
-                                     .valorComoEntidadeSimples.getCampoInstanciadoByNomeOuAnotacao('chamadosAbertos').valor>0?3:1}"
-                            texto="#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('metadados')
-                                     .valorComoEntidadeSimples.getCampoInstanciadoByNomeOuAnotacao('chamadosAbertos').valor>0?pgDashboardCliente.usuarioLogado.metadados.chamadosAbertos:''}"
-                            codigoestilo="5" />
-                    </h:panelGroup>
-                    <h:panelGroup  layout="block" >
-                        <crmDashBoard:dashBoardIconeTextoTituloLink
-                            url="#{pgDashboardCliente.urlAgenda}"
-                            codigoestilo="2"
-                            icone="fa fa-ticket"
+                            titulo="#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('metadados').valorComoEntidadeSimples.getCampoInstanciadoByNomeOuAnotacao('chamadosAbertos').valor gt 0 ? 'Chamados' : 'Novo Chamado'}"
+                            valor="#{pgDashboardCliente.usuarioLogado.getCampoInstanciadoByNomeOuAnotacao('metadados').valorComoEntidadeSimples.getCampoInstanciadoByNomeOuAnotacao('chamadosAbertos').valor}"
                             exibirBotaoNovoCasoZero="true"
-                            indisponivel="#{empty pgDashboardCliente.usuarioLogado.representanteLegal.usuarioAtendimento and pgDashboardCliente.usuarioLogado.reservaAtivaMaisProxima==null}"
-                            valor="#{pgDashboardCliente.usuarioLogado.reservaAtivaMaisProxima==null?1:3}"
-                            titulo="#{pgDashboardCliente.usuarioLogado.reservaAtivaMaisProxima==null?'Agende uma reunião':pgDashboardCliente.usuarioLogado.metadados.getCampoInstanciadoByNomeOuAnotacao('textoProximaReserva').valor}"
-                            texto="#{pgDashboardCliente.usuarioLogado.reservaAtivaMaisProxima==null?'':' '.toString().concat(pgDashboardCliente.usuarioLogado.reservaAtivaMaisProxima.status.nome)}"
-                            />
+                            texto="Acompanhe suas solicitações de suporte." />
                     </h:panelGroup>
-                    <h:panelGroup  layout="block" >
-                        <crmDashBoard:dashBoardIconeTextoTituloLink
+                    <h:panelGroup layout="block" >
+                        <crmDashBoard:dashBoardIconeTextoTituloLinkQuadrado
+                            url="#{pgDashboardCliente.urlAgenda}"
+                            icone="fa-calendar"
+                            codigoestilo="2"
+                            indisponivel="#{empty pgDashboardCliente.usuarioLogado.representanteLegal.usuarioAtendimento and reservaProximaDashboard==null}"
+                            exibirBotaoNovoCasoZero="#{reservaProximaDashboard==null}"
+                            titulo="#{reservaProximaDashboard==null ? 'Agende uma reunião' : 'Agendados'}"
+                            etiqueta="#{reservaProximaDashboard==null ? '' : pgDashboardCliente.usuarioLogado.metadados.getCampoInstanciadoByNomeOuAnotacao('textoProximaReserva').valor}"
+                            texto="#{reservaProximaDashboard==null ? 'Escolha um horário com a nossa equipe.' : 'Confira seus compromissos e reuniões.'}" />
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" >
+                        <crmDashBoard:dashBoardIconeTextoTituloLinkQuadrado
                             url="#{infoWebApp.getUrlDaAcao(acoesClienteContato_DocumentosMbGestao.documentosMbGestao)}"
-                            icone="fa fa-folder"
+                            icone="fa-folder-o"
                             codigoestilo="3"
-                            titulo="Ver pastas"
-                            valor="2"
-                            />
+                            titulo="Pastas e Arquivos"
+                            texto="Acesse documentos, propostas e materiais." />
                     </h:panelGroup>
                     <h:panelGroup layout="block" rendered="#{not empty pgDashboardCliente.usuarioLogado.representanteLegal.usuarioAtendimento}" >
-                        <crmDashBoard:dashBoardIconeTextoTituloLink
-                            url="#{pgDashboardCliente.urlConversa}"
-                            icone="fa fa-comments-o"
+                        <crmDashBoard:dashBoardIconeTextoTituloLinkQuadrado
+                            url="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ConversaMb.conversaFrmEscolhaAtendimento)}"
+                            icone="fa-comments-o"
                             codigoestilo="4"
-                            titulo="Conversar com #{pgDashboardCliente.usuarioLogado.representanteLegal.usuarioAtendimento.nome}"
-                            valor="3"
-                            texto=""
-                            />
+                            titulo="Conversar com a equipe"
+                            texto="Fale diretamente com #{pgDashboardCliente.usuarioLogado.representanteLegal.usuarioAtendimento.nome}." />
                     </h:panelGroup>
                 </h:panelGroup>
 

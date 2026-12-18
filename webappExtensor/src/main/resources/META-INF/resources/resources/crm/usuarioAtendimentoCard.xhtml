@@ -2,66 +2,69 @@
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:cc="http://java.sun.com/jsf/composite"
     xmlns:p="http://primefaces.org/ui"
-    xmlns:pe="http://primefaces.org/ui/extensions"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm"
-    xmlns:h="http://xmlns.jcp.org/jsf/html"
-    xmlns:f="http://xmlns.jcp.org/jsf/core">
-    <h:outputStylesheet name="agendeUmaReuniao.css" library="css" />
+    xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <!-- Card de um profissional de atendimento (gestor de sucesso,
+         consultor de negócios...). O card inteiro é clicável e leva a
+         urlDestino. Estilos: crm/usuarioAtendimentoCard.css -->
 
     <!-- INTERFACE -->
     <cc:interface>
         <cc:attribute name="usuario"
                       type="com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario" required="true"/>
+        <!-- Mantido por compatibilidade com as chamadas existentes -->
         <cc:attribute name="metodo" method-signature="void listener()" />
+        <!-- Papel do profissional, exibido no selo do topo -->
         <cc:attribute name="funcaoUsuario" type="java.lang.String"/>
+        <!-- Destino do card. Vazio: agenda do usuário (escolha do tipo de
+             reserva), comportamento original do componente. -->
+        <cc:attribute name="urlDestino" type="java.lang.String" default="" />
+        <cc:attribute name="textoBotao" type="java.lang.String" default="Ver agenda" />
+        <!-- Facet "descricao": texto livre explicando quando falar com este profissional -->
+        <cc:facet name="descricao" />
     </cc:interface>
 
     <!-- IMPLEMENTATION -->
     <cc:implementation>
-        <div class="card-profissional-atendimento #{sessaoAtualSBWP.telaUsuario.umMobile ? 'card-mobile' : 'card-desktop'} OrganizadorContainer" style="min-height: 420px">
+        <h:outputStylesheet name="usuarioAtendimentoCard.css" library="crm" />
 
-            <!-- Cabeçalho do Card -->
-            <div class="cabecalho-card" style="width: 100%; max-height: 60px;" >
-                <span class="funcao-profissional">#{cc.attrs.funcaoUsuario}</span>
-            </div>
+        <h:panelGroup layout="block" styleClass="crc-usuario-atendimento-card">
+            <p:link href="#{empty cc.attrs.urlDestino ? pgUtilAcoes.getUrlAcao(acoesClienteContato_ReservasMbGestao.reservasFrmEscolherTipoDeReserva, cc.attrs.usuario) : cc.attrs.urlDestino}"
+                    styleClass="crc-usuario-atendimento-card__link">
 
-            <div class="conteudo-card">
-                <div class="informacoes-profissional">
-                    <!-- Avatar e Nome -->
-                    <div class="area-avatar">
-                        <div class="nome-profissional" >
+                <div class="crc-usuario-atendimento-card__card">
 
-                            <div class="img-profissional" style="position: relative;">
-                                <SBCRM:avatar
-                                    somenteLeitura="true"
-                                    usuario="#{cc.attrs.usuario}"
-                                    altura="75"
-                                    largura="75"
-                                    />
-                                <span class="nome" style=" position: absolute; left: 90px; bottom: 21px;">#{cc.attrs.usuario.nome}</span>
-                            </div>
+                    <!-- Selo com o papel do profissional -->
+                    <ui:fragment rendered="#{not empty cc.attrs.funcaoUsuario}">
+                        <span class="crc-usuario-atendimento-card__funcao">#{cc.attrs.funcaoUsuario}</span>
+                    </ui:fragment>
 
+                    <!-- Avatar + nome -->
+                    <div class="crc-usuario-atendimento-card__perfil">
+                        <span class="crc-usuario-atendimento-card__avatar">
+                            <SBCRM:avatar somenteLeitura="true"
+                                          usuario="#{cc.attrs.usuario}"
+                                          altura="84"
+                                          largura="84" />
+                        </span>
+                        <span class="crc-usuario-atendimento-card__nome">#{cc.attrs.usuario.nome}</span>
+                    </div>
+
+                    <!-- Descrição (facet) -->
+                    <ui:fragment rendered="#{not empty cc.facets.descricao}">
+                        <div class="crc-usuario-atendimento-card__descricao">
+                            <cc:renderFacet name="descricao" />
                         </div>
-                    </div>
+                    </ui:fragment>
 
-                    <!-- Descrição -->
-                    <div class="area-descricao">
-                        <cc:renderFacet name="descricao" />
-                    </div>
-
-
-                    <!-- Botão de Ação -->
-                    <div class="area-acao">
-
-                        <p:link href="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ReservasMbGestao.reservasFrmEscolherTipoDeReserva, cc.attrs.usuario)}" >
-                            Ver agenda
-                        </p:link>
-
-                    </div>
-
+                    <!-- Chamada para ação: visual de botão, o link é o card todo -->
+                    <span class="crc-usuario-atendimento-card__acao">
+                        <span>#{cc.attrs.textoBotao}</span>
+                        <i class="fa fa-arrow-right crc-usuario-atendimento-card__seta"></i>
+                    </span>
                 </div>
-            </div>
-        </div>
+            </p:link>
+        </h:panelGroup>
     </cc:implementation>
 </ui:composition>

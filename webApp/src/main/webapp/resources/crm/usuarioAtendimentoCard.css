@@ -1,0 +1,181 @@
+/* === crc-usuario-atendimento-card ===
+   Componente crm/usuarioAtendimentoCard.xhtml
+   Card de profissional de atendimento: o card inteiro é o link.
+   Responsivo pela largura do próprio card (container query), então
+   funciona igual em grid de 1, 2 ou mais colunas. */
+
+/* ---------- Raiz ---------- */
+.crc-usuario-atendimento-card {
+    --crc-uac-cor: #60a36c;
+    --crc-uac-cor-escura: #3f7a4a;
+    --crc-uac-cor-suave: #eaf5ec;
+    --crc-uac-texto: #2c3e50;
+    --crc-uac-texto-suave: #5a6c7d;
+
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    container-type: inline-size;
+}
+
+/* ---------- Overrides do PrimeFaces (p:link = ui-link ui-widget) ---------- */
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__link,
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__link:hover,
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__link:focus {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    font-size: inherit;
+    border-radius: 18px;
+}
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__link:focus-visible {
+    outline: 3px solid var(--crc-uac-cor);
+    outline-offset: 3px;
+}
+
+/* ---------- Card ---------- */
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 28px 24px 24px;
+    border: 1px solid #e6ebe7;
+    border-top: 5px solid var(--crc-uac-cor);
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--crc-uac-cor-suave) 0, #fff 140px);
+    box-shadow: 0 4px 18px rgba(30, 50, 40, .08);
+    text-align: center;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+/* ---------- Selo da função ---------- */
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__funcao {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--crc-uac-cor);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+/* ---------- Avatar + nome ---------- */
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__perfil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__avatar {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--crc-uac-cor), 0 6px 16px rgba(0, 0, 0, .12);
+}
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__nome {
+    color: var(--crc-uac-texto);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Descrição (facet) ---------- */
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__descricao {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f6f8f7;
+    color: var(--crc-uac-texto-suave);
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* ---------- Chamada para ação ---------- */
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__acao {
+    margin-top: auto;          /* fica sempre no rodapé, alinhando cards vizinhos */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;          /* alvo de toque confortável */
+    box-sizing: border-box;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: var(--crc-uac-cor);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background-color .2s ease;
+}
+.crc-usuario-atendimento-card .crc-usuario-atendimento-card__seta {
+    transition: transform .2s ease;
+}
+
+/* ---------- Hover ---------- */
+.crc-usuario-atendimento-card a.crc-usuario-atendimento-card__link:hover .crc-usuario-atendimento-card__card {
+    transform: translateY(-3px);
+    border-color: #d3e6d6;
+    box-shadow: 0 12px 28px rgba(30, 50, 40, .14);
+}
+.crc-usuario-atendimento-card a.crc-usuario-atendimento-card__link:hover .crc-usuario-atendimento-card__acao {
+    background: var(--crc-uac-cor-escura);
+}
+.crc-usuario-atendimento-card a.crc-usuario-atendimento-card__link:hover .crc-usuario-atendimento-card__seta {
+    transform: translateX(4px);
+}
+
+/* ---------- Card estreito (celular, coluna apertada) ----------
+   Avatar à esquerda e nome à direita: economiza altura. */
+@container (max-width: 380px) {
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__card {
+        gap: 14px;
+        padding: 20px 16px 16px;
+    }
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__perfil {
+        flex-direction: row;
+        align-self: stretch;
+        gap: 14px;
+        text-align: left;
+    }
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__nome {
+        font-size: 18px;
+    }
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__descricao {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+}
+
+/* Fallback para navegadores sem container query */
+@media (max-width: 480px) {
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__card {
+        padding: 20px 16px 16px;
+    }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__card,
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__acao,
+    .crc-usuario-atendimento-card .crc-usuario-atendimento-card__seta {
+        transition: none;
+    }
+    .crc-usuario-atendimento-card a.crc-usuario-atendimento-card__link:hover .crc-usuario-atendimento-card__card,
+    .crc-usuario-atendimento-card a.crc-usuario-atendimento-card__link:hover .crc-usuario-atendimento-card__seta {
+        transform: none;
+    }
+}

@@ -15,6 +15,9 @@ import com.super_bits.modulosSB.SBCore.modulos.ManipulaArquivo.UtilCRCArquivos;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import com.super_bits.modulosSB.webPaginas.ConfigGeral.FabConfigModuloWebAppGenerico;
 import org.coletivojava.fw.utilCoreBase.UtilCRCReflexaoObjetoSimples;
+import org.coletivojava.fw.api.tratamentoErros.FabErro;
+import java.net.URI;
+import java.net.URISyntaxException;
 
 /**
  *
@@ -31,41 +34,70 @@ public class DefinicaoURLChat implements ComoGestorUrlClienteChat {
 
     private String urlChatFull;
 
+    /**
+     * URL base do kiosk do chat (Element) para o usuário, sem a sala:
+     * https://&lt;subdomínio do grupo&gt;.&lt;domínio principal&gt;/?modo=kiosk&amp;incorporado=crm&amp;sso=Casanova
+     *
+     * O subdomínio vem do grupo do usuário recebido (não do usuário logado:
+     * ServicoComunicacaoCRM pede a URL de um atendente pelo e-mail).
+     */
     @Override
     public String getUrlChatBaseUsuario(ComoUsuario pUsuario) {
         StringBuilder urlChat = new StringBuilder();
         urlChat.append("https://");
-
-        if (SBCore.getServicoSessao().getSessaoAtual().isIdentificado()) {
-            if (SBCore.getServicoSessao().getSessaoAtual().isIdentificado()) {
-
-                if (SBCore.getUsuarioLogado().getGrupo().getId().equals(FabGruposCRMCaramelo.CRM_CLIENTE.getRegistro().getId())) {
-                    urlChat.append("chatcliente.");
-                } else if (SBCore.getUsuarioLogado().getGrupo().getId().equals(FabGruposCRMCaramelo.CRM_ATENDIMENTO.getRegistro().getId())) {
-                    urlChat.append("chatatendimento.");
-                } else if (SBCore.getUsuarioLogado().getGrupo().getId().equals(FabGruposCRMCaramelo.CRM_CONVIDADO.getRegistro().getId())) {
-                    urlChat.append("chatcomunidade.");
-                } else {
-                    if (UtilCRCReflexaoObjeto.getClassExtraindoProxy(pUsuario.getClass().getSimpleName()).equals(UsuarioCRM.class)) {
-                        urlChat.append("chatatendimento.");
-                    }
-                }
-            }
-        } else {
-            urlChat.append("chat.");
-        }
-        if (dominioPrincipal == null) {
-            dominioPrincipal = FabConfigModuloWebAppGenerico.URL_DOMINIO_APLICACAO.getValorParametroSistema().replace("crm", "").replace("https://", "").replace("atendimento", "").replace("/", "");
-        }
-        urlChat.append(dominioPrincipal);
-        urlChat.append("?modokiosk=true");
-        if (SBCore.getUsuarioLogado().getGrupo().getId().equals(FabGruposCRMCaramelo.CRM_CLIENTE.getRegistro().getId())) {
-            urlChat.append("&sso=3");
-        } else {
-            urlChat.append("&sso=1");
-        }
+        urlChat.append(getSubdominio(pUsuario));
+        urlChat.append(".");
+        urlChat.append(getDominioPrincipal());
+        // incorporado=crm: o kiosk avisa o CRM (postMessage) quando a sala fica pronta (matrix/salaDebate)
+        urlChat.append("/?modo=kiosk&incorporado=crm&sso=Casanova");
+        //https://chatatendimento.casanovadigital.com.br/?modo=kiosk&incorporado=crm&sso=Casanova&salaConversa=%23chamadocliente214_ct%3Acasanovadigital.com.br
 
         return urlChat.toString();
+    }
+
+    private String getSubdominio(ComoUsuario pUsuario) {
+        if (pUsuario == null || pUsuario.getGrupo() == null || pUsuario.getGrupo().getId() == null) {
+            return SUBDOMINIO_PADRAO_FULL_CHAT;
+        }
+        Object idGrupo = pUsuario.getGrupo().getId();
+        if (idGrupo.equals(FabGruposCRMCaramelo.CRM_CLIENTE.getRegistro().getId())) {
+            return SUBDOMINIO_PADRAO_CLIENTE;
+        }
+        if (idGrupo.equals(FabGruposCRMCaramelo.CRM_ATENDIMENTO.getRegistro().getId())) {
+            return SUBDOMINIO_PADRAO_ATENDIMENTO;
+        }
+        if (idGrupo.equals(FabGruposCRMCaramelo.CRM_CONVIDADO.getRegistro().getId())) {
+            return SUBDOMINIO_PADRAO_FORNECEDOR;
+        }
+        if (UsuarioCRM.class.equals(UtilCRCReflexaoObjeto.getClassExtraindoProxy(pUsuario.getClass().getSimpleName()))) {
+            return SUBDOMINIO_PADRAO_ATENDIMENTO;
+        }
+        return SUBDOMINIO_PADRAO_FULL_CHAT;
+    }
+
+    /**
+     * Domínio principal a partir do domínio da aplicação, tirando o primeiro
+     * nível: https://crm.casanovadigital.com.br/ → casanovadigital.com.br.
+     */
+    private String getDominioPrincipal() {
+        if (dominioPrincipal == null) {
+            String urlAplicacao = FabConfigModuloWebAppGenerico.URL_DOMINIO_APLICACAO.getValorParametroSistema();
+            String host = null;
+            try {
+                host = new URI(urlAplicacao.trim()).getHost();
+            } catch (URISyntaxException | NullPointerException ex) {
+                SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "URL_DOMINIO_APLICACAO inválida para montar a URL do chat: " + urlAplicacao, ex);
+            }
+            if (host == null) {
+                return "";
+            }
+            String[] partes = host.split("\\.");
+            if (partes.length > 2) {
+                host = host.substring(host.indexOf('.') + 1);
+            }
+            dominioPrincipal = host;
+        }
+        return dominioPrincipal;
     }
 
 }

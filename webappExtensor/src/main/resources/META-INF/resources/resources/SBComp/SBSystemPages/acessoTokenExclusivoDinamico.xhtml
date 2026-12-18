@@ -25,29 +25,77 @@
         </p:dialog>
         #{sessaoAtualSBWP.usuario.nome}
         #{sessaoAtualSBWP.urlHostDaSessao}
-        <h:form>
-            <script >
-                function  atualizarTelaSeNaoConfigurado() {
-                    try {
-                        PF('statusDialog').show();
-                        atualizarResolucaoDaTela();
-                    } catch (t) {
 
+        <!--
+            Acesso por token, em UMA requisição, nesta ordem:
+              1. sessaoAtualSBWP.defineInfoTela grava a tela do usuário (o parâmetro
+                 contactfrm:clientinfo vai junto na chamada do remoteCommand; não depende do
+                 formulário do cabecalhoInicialDoBody, que só existe quando a tela ainda não foi
+                 definida);
+              2. o render da resposta calcula pgAcessoViaTokenDinamico.urlAcaoDoToken (é aí que o
+                 usuário do token entra na sessão) e devolve a URL no bloco destinoToken;
+              3. só no oncomplete o navegador vai para a URL.
+            Antes a URL era calculada no render inicial e o redirecionamento acontecia no onsuccess,
+            enquanto o envio da tela ainda estava na fila do ajax e era abortado pela navegação.
+        -->
+        <h:form id="formAcessoToken">
+            <script >
+                var CarameloAcessoToken = {
+                    /* mesmo formato de CarameloCode.tela.getClientInfo (TelaWP) */
+                    infoTela: function () {
+                        return "aplicativo:" + navigator.appName + "||"
+                                + "versaoAplicativo:" + navigator.appVersion + "||"
+                                + "tamanhoX:" + window.innerWidth + "||"
+                                + "tamanhoY:" + window.innerHeight;
+                    },
+                    iniciar: function () {
+                        try {
+                            PF('statusDialog').show();
+                        } catch (t) {
+                        }
+                        iniciarSessaoPorToken([{name: 'contactfrm:clientinfo', value: CarameloAcessoToken.infoTela()}]);
+                    },
+                    redirecionar: function (xhr, status) {
+                        var destino = document.getElementById('formAcessoToken:urlDestinoToken');
+                        var url = destino ? (destino.textContent || '').trim() : '';
+                        if (status === 'success' &amp;&amp; url.length > 0) {
+                            window.location.href = url;
+                            return;
+                        }
+                        try {
+                            PF('statusDialog').hide();
+                        } catch (t) {
+                        }
+                        var aviso = document.getElementById('avisoFalhaAcessoToken');
+                        if (aviso) {
+                            aviso.style.display = 'block';
+                        }
                     }
-                }
+                };
             </script>
             <p:remoteCommand
                 name="iniciarSessaoPorToken"
-                actionListener="#{pgUtil.mensagemInfo('Obtendo dados do token')}"
-                onstart="atualizarTelaSeNaoConfigurado();"
-                onsuccess="window.location.href = '#{pgAcessoViaTokenDinamico.urlAcaoDoToken}';"
+                process="@this"
+                global="false"
+                actionListener="#{sessaoAtualSBWP.defineInfoTela}"
+                update="destinoToken"
+                oncomplete="CarameloAcessoToken.redirecionar(xhr, status);"
                 />
-            <p:ajaxStatus onstart="PF('statusDialog').show()" oncomplete="PF('statusDialog').hide();" />
+            <!-- só na resposta ajax: no render inicial a URL (e o login do token) não é calculada -->
+            <h:panelGroup id="destinoToken" style="display: none;">
+                <h:outputText id="urlDestinoToken"
+                              value="#{pgAcessoViaTokenDinamico.urlAcaoDoToken}"
+                              rendered="#{facesContext.partialViewContext.ajaxRequest}" />
+            </h:panelGroup>
         </h:form>
         <script >
-
-            iniciarSessaoPorToken();
+            CarameloAcessoToken.iniciar();
         </script>
+
+        <div id="avisoFalhaAcessoToken" class="p-text-center" style="display: none; margin-top: 120px;">
+            Não foi possível abrir o link de acesso.
+            <a href="javascript:window.location.reload();">Tentar novamente</a>
+        </div>
 
         <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer" style="margin-top: 300px;height: 80vh;">
             <h:panelGroup layout="block" styleClass="Container1 OrganizadorContainer" >

@@ -16,6 +16,11 @@ public class AcoesClienteContato_ConversaMb implements Serializable {
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMCliente.CONVERSA_MB");
 	}
 
+	public ItfAcaoFormularioEntidade getConversaFrmEscolhaAtendimento() {
+		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMCliente.CONVERSA_FRM_ESCOLHA_ATENDIMENTO");
+	}
+
 	public ItfAcaoFormularioEntidade getConversaFrmChat() {
 		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMCliente.CONVERSA_FRM_CHAT");

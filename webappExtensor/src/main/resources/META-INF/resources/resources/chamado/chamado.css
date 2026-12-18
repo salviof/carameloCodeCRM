@@ -23,7 +23,9 @@
    -------------------------------------------------------------------------- */
 .ChamadoBotaoNovo {
     position: absolute;
-    top: 100px;
+    /* abaixo da barra do topo e da migalha de pão (sticky, z-index 100);
+       sem migalha na página, --altura-migalha-pao vale 0 */
+    top: calc(var(--altura-topbar, 80px) + var(--altura-migalha-pao, 0px) + 20px);
     right: 10px;
     z-index: 10;
 }
@@ -1398,5 +1400,409 @@
     .ChamadoLinkForm .ChamadoLinkBotao.ui-button {
         -webkit-flex: 1 1 100%;
         flex: 1 1 100%;
+    }
+}
+
+/* ==========================================================================
+   CABEÇALHO FIXO — componente chamado/dadosBasicosChamado.xhtml
+   (atributo fixarNoTopo, padrão true → classe .ChamadoCabecalhoFixo)
+
+   O card do chamado fica preso logo abaixo da barra do topo e da migalha de
+   pão (também sticky) enquanto se rola a página. A altura da migalha varia
+   (quebra de linha no celular) e é publicada em --altura-migalha-pao pelo
+   migalhaPaoCRM/migalhaPao.js; sem migalha na página, vale 0.
+
+   O espaço abaixo do card é padding (não margin) com fundo opaco, para o
+   conteúdo que passa por baixo não aparecer no vão. A cor do fundo vem de
+   --chamado-cabecalho-fundo, definida pela tela conforme o fundo dela.
+   A descrição encolhe para o cabeçalho não tomar a tela.
+
+   sticky só gruda dentro do elemento pai: o componente deve ficar num
+   contêiner que acompanhe a rolagem (ex.: o bloco do chamado inteiro).
+   ========================================================================== */
+.ChamadoCabecalhoDadosBasicos.ChamadoCabecalhoFixo {
+    position: -webkit-sticky;
+    position: sticky;
+    top: calc(var(--altura-topbar, 80px) + var(--altura-migalha-pao, 0px));
+    z-index: 20; /* abaixo da migalha (100), do sidebar e da topbar */
+    float: none;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    padding-bottom: 12px;
+    background-color: var(--chamado-cabecalho-fundo, #ffffff);
+}
+
+.ChamadoCabecalhoFixo .ResumoChamado.editor-branco .ql-editor {
+    max-height: 90px;
+}
+
+@media (max-width: 800px) {
+    .ChamadoCabecalhoFixo .ResumoChamado.editor-branco .ql-editor {
+        max-height: 60px;
+    }
+}
+
+/* Bloco cabeçalho + chat ocupa exatamente a altura visível que sobra
+   abaixo dele, para o campo de digitação do chat nunca ficar escondido:
+   - --chamado-cliente-topo: onde o bloco começa (medido pelo
+     chamadoClienteChat.js; o padrão é só a barra do topo);
+   - 100svh: altura com as barras do navegador VISÍVEIS (no iPhone o
+     100vh inclui a área sob a barra inferior do Safari);
+   - safe-area-inset-bottom: indicador/barra inferior do iPhone;
+   - --chamado-cliente-margem: folga extra embaixo.
+   O cabeçalho fica com a altura dele e o chat preenche o resto. */
+.ChamadoClienteVisualizar {
+    --chamado-cliente-margem: 16px;
+    --chamado-cabecalho-fundo: aliceblue; /* mesmo fundo da tela */
+    box-sizing: border-box;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    height: calc(100vh - var(--chamado-cliente-topo, var(--altura-topbar, 80px)) - var(--chamado-cliente-margem) - env(safe-area-inset-bottom, 0px));
+    height: calc(100svh - var(--chamado-cliente-topo, var(--altura-topbar, 80px)) - var(--chamado-cliente-margem) - env(safe-area-inset-bottom, 0px));
+    min-height: 380px;
+}
+
+.ChamadoClienteVisualizar > * {
+    flex: 0 0 auto;
+}
+
+.ChamadoClienteChat {
+    clear: both;
+}
+
+.ChamadoClienteVisualizar > .ChamadoClienteChat {
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+/* sala do chat (matrix/salaDebate, estiloContainer) e o bloco interno:
+   o componente põe altura inline; aqui quem manda é o flex */
+.ChamadoClienteChatSala,
+.ChamadoClienteChatSala > .OrganizadorContainer {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+.ChamadoClienteChatSala > .OrganizadorContainer > * {
+    flex: 0 0 auto;
+}
+
+.ChamadoClienteChat .SalaMatrix {
+    display: block;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 200px;
+}
+
+/* ==========================================================================
+   NOVO CHAMADO — site/atendimento_ao_cliente/chamado/chamado_novo.xhtml
+   Passo 1 (tipo, obrigatório) em destaque enquanto não escolhido;
+   passo 2 (descrição) com editor alto para mostrar que cabem várias linhas.
+   ========================================================================== */
+.ChamadoNovoTipo.ui-fieldset .ui-fieldset-legend {
+    font-size: 17px;
+    font-weight: 600;
+    color: #00636b;
+}
+
+.ChamadoNovoTipoPendente.ui-fieldset {
+    border: 2px dashed darkcyan;
+    background-color: #f1fafa;
+}
+
+.ChamadoNovoInstrucao {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #2c3a3b;
+}
+
+.ChamadoNovoInstrucao .fa {
+    margin-right: 6px;
+    color: darkcyan;
+}
+
+.ChamadoNovoPasso {
+    margin: 10px 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #00636b;
+}
+
+.ChamadoNovoPassoDica {
+    display: block;
+    font-size: 13px;
+    font-weight: normal;
+    color: #5f6f70;
+}
+
+/* altura inicial de 6 linhas (line-height 1.42 do Quill + padding
+   vertical de 12px em cima e embaixo); cresce conforme o cliente escreve */
+.ChamadoNovoDescricao .ql-container {
+    height: auto;
+    font-size: 15px;
+}
+
+.ChamadoNovoDescricao .ql-editor {
+    line-height: 1.42;
+    min-height: calc(6 * 1.42em + 24px);
+}
+
+/* Barra de ações do novo chamado (chamado_novo.xhtml): logo abaixo da
+   descrição, alinhada à direita, "Salvar rascunho" (secundário) antes de
+   "Abrir chamado" (principal). */
+.ChamadoNovoAcoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    margin: 16px 0 8px;
+    padding-top: 16px;
+    border-top: 1px solid #d6e6e7;
+}
+
+.ChamadoNovoAcoes .ChamadoNovoAcaoRascunho > .Fright {
+    float: none;
+}
+
+.ChamadoNovoAcoes .ui-button {
+    margin: 0;
+}
+
+.ChamadoNovoAcoes .ChamadoNovoAcaoAbrir .ui-button {
+    font-weight: 600;
+}
+
+/* celular: um botão por linha, largura total, o principal em cima */
+@media (max-width: 800px) {
+    .ChamadoNovoAcoes {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .ChamadoNovoAcoes .ui-button {
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   DEFINIR ATENDIMENTO — site/central_de_relacionamento/meus_chamados/
+   meus_chamados_chamados_definir_atendimento.xhtml
+   Chamado sem responsável: cabeçalho do chamado, aviso e duas opções lado a
+   lado (assumir | encaminhar). No celular as opções empilham.
+     .ChamadoDefinirAviso        faixa de alerta "ainda não tem responsável"
+     .ChamadoDefinirOpcoes       grade das opções
+       .ChamadoDefinirOpcao      cartão de uma opção (número, título, dica, ação)
+       .ChamadoDefinirAtendentes p:selectOneListbox com avatar + nome
+   ========================================================================== */
+.ChamadoDefinirAtendimento {
+    box-sizing: border-box;
+    padding: 16px 12px 24px;
+}
+
+.ChamadoDefinirAviso {
+    clear: both;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-sizing: border-box;
+    margin: 4px 0 20px;
+    padding: 14px 18px;
+    border: 1px solid #f3d9a4;
+    border-left: 4px solid #e0a526;
+    border-radius: 6px;
+    background-color: #fff8e8;
+    color: #6b5420;
+}
+
+.ChamadoDefinirAvisoIcone {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 22px;
+    color: #e0a526;
+}
+
+.ChamadoDefinirAvisoTexto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.ChamadoDefinirAvisoTitulo {
+    font-size: 16px;
+    font-weight: 600;
+    color: #5a4413;
+}
+
+.ChamadoDefinirOpcoes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.ChamadoDefinirOpcao {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 18px 20px 20px;
+    border: 1px solid #d6e6e7;
+    border-top: 3px solid darkcyan;
+    border-radius: 6px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.ChamadoDefinirOpcaoAssumir {
+    border-top-color: #2e9e5b;
+}
+
+.ChamadoDefinirOpcaoCabecalho {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ChamadoDefinirOpcaoNumero {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: darkcyan;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ChamadoDefinirOpcaoAssumir .ChamadoDefinirOpcaoNumero {
+    background-color: #2e9e5b;
+}
+
+.ChamadoDefinirOpcaoTitulo {
+    font-size: 17px;
+    font-weight: 600;
+    color: #2f3d3e;
+}
+
+.ChamadoDefinirOpcaoDica {
+    margin: 8px 0 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #5f7273;
+}
+
+/* o botão fica no pé do cartão, centralizado */
+.ChamadoDefinirOpcaoAcao {
+    display: flex;
+    justify-content: center;
+    margin: auto 0 0;
+}
+
+.ChamadoDefinirEncaminharForm {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 0;
+}
+
+.ChamadoDefinirEncaminharForm .ChamadoDefinirOpcaoAcao {
+    flex: 0 0 auto;
+    margin: 0;
+    align-self: center;
+}
+
+/* lista de atendentes: largura do cartão, rolagem própria */
+.ChamadoDefinirAtendentes.ui-selectlistbox {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: 0;
+    border: 1px solid #d6e6e7;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+.ChamadoDefinirAtendentes .ui-selectlistbox-filter-container {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    border-bottom: 1px solid #e6f0f1;
+}
+
+.ChamadoDefinirAtendentes .ui-selectlistbox-filter {
+    box-sizing: border-box;
+    width: 100% !important;
+}
+
+.ChamadoDefinirAtendentes .ui-selectlistbox-listcontainer {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.ChamadoDefinirAtendentes .ui-selectlistbox-list {
+    width: 100%;
+}
+
+.ChamadoDefinirAtendentes .ui-selectlistbox-item td {
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+.ChamadoDefinirAtendentes .ui-selectlistbox-item.ui-state-highlight {
+    background: #e0f2f2;
+    color: #00636b;
+}
+
+.ChamadoDefinirAtendentes .ChamadoDefinirAtendenteAvatar {
+    width: 36px;
+}
+
+.ChamadoDefinirAtendentes .ChamadoDefinirAtendenteNome {
+    font-size: 15px;
+}
+
+@media (max-width: 1100px) {
+    .ChamadoDefinirEncaminharForm {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ChamadoDefinirEncaminharForm .ChamadoDefinirOpcaoAcao {
+        align-self: center;
+    }
+}
+
+@media (max-width: 800px) {
+    .ChamadoDefinirAtendimento {
+        padding: 10px 0 20px;
+    }
+
+    .ChamadoDefinirOpcoes {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .ChamadoDefinirOpcao {
+        padding: 14px 14px 16px;
+    }
+
+    .ChamadoDefinirAviso {
+        padding: 12px 14px;
     }
 }

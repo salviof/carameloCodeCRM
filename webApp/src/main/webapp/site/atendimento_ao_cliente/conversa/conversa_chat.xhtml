@@ -4,7 +4,7 @@
     xmlns:SBBotaoAcao="http://xmlns.jcp.org/jsf/composite/SBComp/composite/acoesENavegacao"
     xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm"
     xmlns:crmConversa="http://xmlns.jcp.org/jsf/composite/crmConversa"
-    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/rocketChat"
+    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/matrix"
     xmlns:SBComp="http://xmlns.jcp.org/jsf/composite/SBComp"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     template="#{layoutsPaginas.conteudoEmBranco.xhtmlVinculado}"
@@ -16,8 +16,8 @@
         <h:panelGroup layout="block" styleClass="Container12 ConversaClienteLayout" >
             <crmConversa:cabecalhoConversaCliente pessoa="#{pgClienteConversa.entidadeSelecionada.representanteLegal}"
                                                   mostrandoVendas="false"
-                                                  numeroTelefoneAtendimento="553121159755"
-                                                  numeroTelefoneVendas="3121159751"
+                                                  numeroTelefoneAtendimento="553121159751"
+                                                  numeroTelefoneVendas="553121159755"
                                                   />
             <h:panelGroup layout="block" styleClass="ConversaClienteChat" >
                 <SBMatrix:salaDebate

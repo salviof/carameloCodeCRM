@@ -1,0 +1,122 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:pe="http://primefaces.org/ui/extensions"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+
+
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!-- INTERFACE -->
+    <cc:interface>
+        <cc:attribute name="canal" type="br.org.coletivoJava.fw.api.erp.chat.model.ComoChatSalaBean" required="true" />
+        <cc:attribute name="altura" default="600px"
+                      shortDescription="Altura do chat (iframe), com unidade: 600px, 80vh, 100%." />
+        <cc:attribute name="usuarioResponsavelPorLogin" class="java.lang.boolean" default="true" />
+        <cc:attribute name="margemTopo" default="10px;" />
+        <cc:attribute name="textoBotaoNovo" default="Criar sala de debate" />
+        <cc:attribute name="alturaContainer" default="60vh"
+                      shortDescription="Altura do bloco que envolve o chat (iframe + link). Use 100% quando o pai já define a altura." />
+        <cc:attribute name="estiloContainer" default=""
+                      shortDescription="Classe CSS extra do bloco do chat." />
+    </cc:interface>
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+        <h:outputStylesheet name="salaDebate.css" library="matrix"/>
+        <h:outputScript name="salaDebate.js" library="matrix"/>
+
+        <!-- Não use este componente dentro de um h:form: ele tem forms próprios (p:poll e "tentar novamente").
+
+             A sala é gerada em segundo plano (ServicoChatView / CarregamentoSalaChat): enquanto
+             a URL não existe, mostra a tela de espera e o p:poll atualiza o bloco até a sala
+             ficar pronta. Depois, o iframe do kiosk abre com a mesma tela de espera por cima,
+             até o kiosk avisar salaPronta (salaDebate.js; protocolo em infraElementKiosk/README.md). -->
+        <h:panelGroup layout="block"  styleClass="OrganizadorContainer #{cc.attrs.estiloContainer}" style="width: 100%; height: #{cc.attrs.alturaContainer};" id="matrixChat" >
+
+            <!-- sala pronta: iframe do kiosk + espera até salaPronta -->
+            <h:panelGroup layout="block"  styleClass="OrganizadorContainer" style="width: 100%; height: 100%;"
+                          rendered="#{cc.attrs.canal!=null and servicoChatView.urlSala!=null}" >
+
+                <div id="#{cc.clientId}:salaMatrix" class="SalaMatrix SalaMatrix--carregando"
+                     style="width: #{paginaAtual.sessao.telaUsuario.umMobile?'100%':'90%'}; height: #{cc.attrs.altura};">
+                    <iframe class="SalaMatrix-iframe"
+                            src="#{servicoChatView.urlSala}"
+                            title="Atendimento"
+                            allow="microphone; camera; autoplay; clipboard-read; clipboard-write; fullscreen; display-capture"
+                            allowfullscreen="true"
+                            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+                    <div class="SalaMatrix-espera" role="status" aria-live="polite">
+                        <div class="SalaMatrix-espera-conteudo">
+                            <div class="SalaMatrix-espera-indicador" aria-hidden="true"></div>
+                            <div class="SalaMatrix-espera-titulo">Estamos preparando a sala para você</div>
+                            <div class="SalaMatrix-espera-frase"></div>
+                            <div class="SalaMatrix-espera-falha">
+                                Não foi possível abrir a sala agora.
+                                <a href="#" class="SalaMatrix-espera-tentarNovamente">Tentar novamente</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p:separator/>
+                <div class="Container12" style="height: 30px;">
+
+                    <p:link href="#{servicoChatView.urlSala}"  value="ABRIR EM JANELA INTEIRA" target="RCCRM"/>
+                </div>
+            </h:panelGroup>
+
+            <!-- sala sendo gerada (ou falhou): só a tela de espera, sem iframe -->
+            <h:panelGroup layout="block"  styleClass="OrganizadorContainer" style="width: 100%; height: 100%;"
+                          rendered="#{(cc.attrs.canal==null or servicoChatView.urlSala==null) and servicoChatView.salaPendente}" >
+
+                <div id="#{cc.clientId}:salaMatrix"
+                     class="SalaMatrix SalaMatrix--carregando #{servicoChatView.falhaSala?'SalaMatrix--falha':''}"
+                     style="width: #{paginaAtual.sessao.telaUsuario.umMobile?'100%':'90%'}; height: #{cc.attrs.altura};">
+                    <div class="SalaMatrix-espera" role="status" aria-live="polite">
+                        <div class="SalaMatrix-espera-conteudo">
+                            <div class="SalaMatrix-espera-indicador" aria-hidden="true"></div>
+                            <div class="SalaMatrix-espera-titulo">Estamos preparando a sala para você</div>
+                            <div class="SalaMatrix-espera-frase"></div>
+                            <div class="SalaMatrix-espera-falha">
+                                Não foi possível abrir a sala agora.
+                                <h:form>
+                                    <p:commandLink styleClass="SalaMatrix-espera-tentarNovamente"
+                                                   value="Tentar novamente"
+                                                   process="@this"
+                                                   action="#{servicoChatView.tentarNovamenteSala}"
+                                                   update=":#{cc.clientId}:matrixChat :#{cc.clientId}:formPollSala" />
+                                </h:form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </h:panelGroup>
+
+            <script>
+                (function iniciarSalaMatrix() {
+                    /* em atualização ajax o salaDebate.js pode chegar depois deste trecho */
+                    if (!document.getElementById('#{cc.clientId}:salaMatrix')) {
+                        return;
+                    }
+                    if (window.CarameloSalaMatrix) {
+                        CarameloSalaMatrix.iniciar('#{cc.clientId}:salaMatrix');
+                    } else {
+                        setTimeout(iniciarSalaMatrix, 100);
+                    }
+                })();
+            </script>
+        </h:panelGroup>
+
+        <!-- consulta a geração da sala; para sozinho quando ela fica pronta ou falha -->
+        <h:form id="formPollSala">
+            <p:poll interval="2"
+                    process="@this"
+                    global="false"
+                    autoStart="#{servicoChatView.carregandoSala}"
+                    stop="#{!servicoChatView.carregandoSala}"
+                    update=":#{cc.clientId}:matrixChat" />
+        </h:form>
+    </cc:implementation>
+</ui:composition>

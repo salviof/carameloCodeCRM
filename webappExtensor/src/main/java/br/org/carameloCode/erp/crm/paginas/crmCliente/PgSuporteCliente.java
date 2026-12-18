@@ -79,7 +79,10 @@ public class PgSuporteCliente extends MBGestaoChamados {
                 setEntidadeSelecionada(null);
             }
         } else {
-            ChamadoCliente chamadoRascunho = (ChamadoCliente) qrychamadoRascunho.resultadoRegistros().get(0);
+            // Se houver mais de um rascunho (gerados pelo bug do merge duplo), abre o mais recente
+            ChamadoCliente chamadoRascunho = rasunhos.stream()
+                    .max(java.util.Comparator.comparing(ChamadoCliente::getId))
+                    .get();
             setEntidadeSelecionada(chamadoRascunho);
         }
 
@@ -134,7 +137,12 @@ public class PgSuporteCliente extends MBGestaoChamados {
         }
     }
 
-    public void salvarDescritivoTemporario() {
+    /**
+     * Chamado pelo poll (10s), pelo blur do editor e pela troca de tipo. É
+     * synchronized para que duas requisições simultâneas não gravem o mesmo
+     * rascunho em paralelo.
+     */
+    public synchronized void salvarDescritivoTemporario() {
 
         ItfRespostaAcaoDoSistema resposta = ModuloCRMCliente.chamadoSalvarMerge(getEntidadeSelecionada());
         if (resposta.isSucesso()) {

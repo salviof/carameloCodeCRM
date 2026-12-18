@@ -4,32 +4,30 @@
     xmlns:SBBotaoAcao="http://xmlns.jcp.org/jsf/composite/SBComp/composite/acoesENavegacao"
     xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm"
     xmlns:crmConversa="http://xmlns.jcp.org/jsf/composite/crmConversa"
-    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/rocketChat"
+    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/matrix"
     xmlns:SBComp="http://xmlns.jcp.org/jsf/composite/SBComp"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     template="#{layoutsPaginas.conteudoEmBranco.xhtmlVinculado}"
     xmlns:p="http://primefaces.org/ui"
     xmlns:f="http://xmlns.jcp.org/jsf/core">
     <ui:define name="conteudo">
-        <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer" >
-
+        <!-- Cabeçalho + chat cabem na altura da janela: sem isso o iframe (600px fixos)
+             forçava a rolagem da página e o cabeçalho sumia sob a barra do topo. -->
+        <h:panelGroup layout="block" styleClass="Container12 ConversaClienteLayout" >
             <crmConversa:cabecalhoConversaCliente pessoa="#{pgClienteConversa.entidadeSelecionada.representanteLegal}"
                                                   mostrandoVendas="true"
                                                   numeroTelefoneAtendimento="553121159755"
                                                   numeroTelefoneVendas="3121159751"
-
                                                   />
-            <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer" style="" >
-                <h:panelGroup styleClass="#{sessaoAtualSBWP.telaUsuario.umMobile?'Container12':'Container10'}" layout="block">
-                    <SBMatrix:salaDebate
-
-                        canal="#{pgClienteConversa.canalVendas}"
-                        altura="600px"
-                        rendered="true"
-                        usuarioResponsavelPorLogin="false"
-                        textoBotaoNovo="Abrir canal de interação"
-                        />
-                </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="ConversaClienteChat" >
+                <SBMatrix:salaDebate
+                    canal="#{pgClienteConversa.canalVendas}"
+                    altura="100%"
+                    alturaContainer="100%"
+                    rendered="true"
+                    usuarioResponsavelPorLogin="false"
+                    textoBotaoNovo="Abrir canal de interação"
+                    />
             </h:panelGroup>
         </h:panelGroup>
     </ui:define>

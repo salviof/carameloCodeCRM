@@ -16,7 +16,12 @@
         <h:panelGroup styleClass="Container9 ChamadoDefinirAtendimento" layout="block" >
 
             <!-- cabeçalho do chamado: tipo, data, situação, número e descrição -->
-            <SBChamado:dadosBasicosChamado chamado="#{pgMeusChamadosAtd.entidadeSelecionada}" />
+            <!-- cabeçalho do chamado: versão mobile e versão desktop -->
+            <SBChamado:dadosBasicosChamadoMobile
+                chamado="#{pgMeusChamadosAtd.entidadeSelecionada}"
+                rendered="#{sessaoAtualSBWP.telaUsuario.umMobile}" />
+            <SBChamado:dadosBasicosChamado chamado="#{pgMeusChamadosAtd.entidadeSelecionada}"
+                rendered="#{!sessaoAtualSBWP.telaUsuario.umMobile}" />
 
             <h:panelGroup layout="block" styleClass="ChamadoDefinirAviso">
                 <i class="fa fa-user-times ChamadoDefinirAvisoIcone" aria-hidden="true"></i>

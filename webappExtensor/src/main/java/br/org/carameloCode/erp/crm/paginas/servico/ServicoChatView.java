@@ -4,10 +4,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.grupo.FabGruposCRMCaramelo;
 
-import br.org.coletivoJava.fw.api.erp.chat.ErroConexaoServicoChat;
-import br.org.coletivoJava.fw.api.erp.chat.ErroRegraDeNEgocioChat;
 import br.org.coletivoJava.fw.api.erp.chat.ItfErpChatService;
-import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import java.io.Serializable;
 import javax.annotation.PostConstruct;
 import javax.inject.Named;
@@ -19,7 +16,6 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.coletivojava.fw.api.tratamentoErros.FabErro;
 import javax.inject.Inject;
 import javax.faces.view.ViewScoped;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoSessao;
@@ -35,7 +31,12 @@ import br.org.coletivoJava.fw.erp.implementacao.chat.atendente.RepositorioJanela
 @ViewScoped
 public class ServicoChatView implements Serializable {
 
-    private ComoChatSalaBean sala;
+    /**
+     * Sala pedida por esta view. A geração roda em outra thread
+     * (CarregamentoSalaChat); os getSala* devolvem null enquanto carrega e o
+     * componente matrix/salaDebate consulta por p:poll até ficar pronta.
+     */
+    private CarregamentoSalaChat carregamento;
 
     private String urlClientChat;
 
@@ -50,65 +51,92 @@ public class ServicoChatView implements Serializable {
 
     }
 
+    /**
+     * Devolve a sala da chave, se já estiver pronta; senão dispara (uma vez por
+     * chave) a geração em segundo plano e devolve null.
+     */
+    private synchronized ComoChatSalaBean carregarSala(String pChave, String pDescricao, CarregamentoSalaChat.GeradorSala pGerador) {
+        if (carregamento == null || !carregamento.getChave().equals(pChave)) {
+            if (carregamento != null) {
+                carregamento.cancelar();
+            }
+            carregamento = new CarregamentoSalaChat(pChave, pDescricao, pGerador);
+        }
+        return carregamento.getSala();
+    }
+
     public ComoChatSalaBean getSala() {
-        return sala;
+        return carregamento == null ? null : carregamento.getSala();
     }
 
     public String getCodigoSala() {
-        if (sala == null) {
+        ComoChatSalaBean salaAtual = getSala();
+        if (salaAtual == null) {
             return null;
         }
-        return sala.getCodigoChat();
+        return salaAtual.getCodigoChat();
     }
 
-    public synchronized ComoChatSalaBean getSalaDebate(Pessoa pPessoa) {
-
-        if (sala == null) {
-            try {
-                sala = UtilCRMChat.gerarSalaDebate(pPessoa);
-            } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
-                SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha criando sala para debate" + ex.getMessage(), ex);
-            }
+    public ComoChatSalaBean getSalaDebate(Pessoa pPessoa) {
+        if (pPessoa == null) {
+            return null;
         }
-
-        return sala;
-
+        return carregarSala("debate:" + pPessoa.getId(), "debate interno de " + pPessoa.getNome(),
+                () -> UtilCRMChat.gerarSalaDebate(pPessoa));
     }
 
     public ComoChatSalaBean getSalaAtendimento(Pessoa pPessoa) {
-        try {
-            if (sala == null) {
-                sala = UtilCRMChat.gerarSalaContatoPrincipal(pPessoa);
-            }
-            return sala;
-        } catch (Throwable ex) {
-            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha criando sala para atendimento" + ex.getMessage(), ex);
+        if (pPessoa == null) {
+            return null;
         }
-        return null;
-
+        return carregarSala("atendimento:" + pPessoa.getId(), "atendimento de " + pPessoa.getNome(),
+                () -> UtilCRMChat.gerarSalaContatoPrincipal(pPessoa));
     }
 
     public ComoChatSalaBean getSalaVendasAtendimento(Pessoa pPessoa) {
-        try {
-            if (sala == null) {
-                sala = UtilCRMChat.gerarSalaVendasContatoPrincipal(pPessoa);
-            }
-            return sala;
-        } catch (Throwable ex) {
-            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha criando sala para atendimento" + ex.getMessage(), ex);
+        if (pPessoa == null) {
+            return null;
         }
-        return null;
-
+        return carregarSala("vendas:" + pPessoa.getId(), "vendas de " + pPessoa.getNome(),
+                () -> UtilCRMChat.gerarSalaVendasContatoPrincipal(pPessoa));
     }
 
     public ComoChatSalaBean getSalaChamado(ChamadoCliente pChamado) {
-        try {
-
-            sala = UtilCRMChat.gerarSalaChamado(pChamado);
-        } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
-            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha criando sala para chamado", ex);
+        if (pChamado == null) {
+            return null;
         }
-        return sala;
+        return carregarSala("chamado:" + pChamado.getId(), "chamado " + pChamado.getId(),
+                () -> UtilCRMChat.gerarSalaChamado(pChamado));
+    }
+
+    /**
+     * A sala pedida ainda não tem URL: está sendo gerada ou a geração falhou.
+     * O componente matrix/salaDebate mostra a tela de espera (ou a falha).
+     */
+    public boolean isSalaPendente() {
+        return isCarregandoSala() || isFalhaSala();
+    }
+
+    public boolean isCarregandoSala() {
+        return carregamento != null && carregamento.isCarregando();
+    }
+
+    public boolean isFalhaSala() {
+        return carregamento != null && carregamento.isFalhou();
+    }
+
+    public String getMensagemErroSala() {
+        return carregamento == null ? null : carregamento.getMensagemErro();
+    }
+
+    /**
+     * Descarta a falha: o próximo getSala* da tela dispara a geração de novo.
+     */
+    public synchronized void tentarNovamenteSala() {
+        if (carregamento != null) {
+            carregamento.cancelar();
+        }
+        carregamento = null;
     }
 
     private Thread adduser;
@@ -118,7 +146,7 @@ public class ServicoChatView implements Serializable {
     }
 
     public String getUrlSala() {
-
+        ComoChatSalaBean sala = getSala();
         if (sala == null) {
             return null;
         }
@@ -135,7 +163,7 @@ public class ServicoChatView implements Serializable {
     }
 
     public boolean isExisteSala() {
-        return sala != null;
+        return getSala() != null;
     }
 
 }

@@ -2,7 +2,7 @@
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://xmlns.jcp.org/jsf/html"
     xmlns:SBComp="http://xmlns.jcp.org/jsf/composite/SBComp"
-    xmlns:RC="http://xmlns.jcp.org/jsf/composite/rocketChat"
+    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/matrix"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     template="modeloEdicaoProspecto.xhtml" >
     <ui:define name="conteudo">
@@ -48,10 +48,10 @@
             <h:panelGroup layout="block" styleClass="ChatEquipe-conteudo Container12 OrganizadorContainer" >
 
                 <h:panelGroup styleClass="ChatEquipe-sala Container12" layout="block" >
-                    <RC:salaDebate
+                    <SBMatrix:salaDebate
                         canal="#{servicoChatView.getSalaDebate(pgProspecto.entidadeSelecionada)}"
                         altura="600px"
-                        rendered="#{servicoChatView.getSalaDebate(pgProspecto.entidadeSelecionada)!=null}"
+                        rendered="#{servicoChatView.getSalaDebate(pgProspecto.entidadeSelecionada)!=null or servicoChatView.salaPendente}"
                         />
                     <h:panelGroup layout="block" styleClass="ChatEquipe-depuracao Container12"
                                   rendered="#{infoWebApp.emModoDesenvolvimentoHomologacao}" >

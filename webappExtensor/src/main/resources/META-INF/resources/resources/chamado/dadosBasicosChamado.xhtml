@@ -10,13 +10,15 @@
     <cc:interface>
         <cc:attribute name="chamado"
                       type="br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente" required="true"/>
+        <cc:attribute name="fixarNoTopo" type="java.lang.Boolean" default="true"
+                      shortDescription="Mantém o cabeçalho grudado no topo (abaixo da barra do topo e da migalha de pão) ao rolar a página. Regras em .ChamadoCabecalhoFixo (chamado.css)."/>
 
 
     </cc:interface>
     <cc:implementation>
         <h:outputStylesheet name="chamado.css" library="chamado"/>
 
-        <h:panelGroup layout="block" styleClass="ChamadoCabecalhoDadosBasicos Container12">
+        <h:panelGroup layout="block" styleClass="ChamadoCabecalhoDadosBasicos Container12 #{cc.attrs.fixarNoTopo ? 'ChamadoCabecalhoFixo' : ''}">
             <h:panelGroup layout="block" styleClass="ChamadoCabecalhoCard">
 
                 <!-- Linha superior: identificação | situação | ações -->

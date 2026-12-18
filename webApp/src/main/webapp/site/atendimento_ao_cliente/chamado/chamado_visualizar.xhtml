@@ -2,7 +2,7 @@
 <ui:composition
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-    xmlns:RC="http://xmlns.jcp.org/jsf/composite/rocketChat"
+    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/matrix"
     xmlns:SBChamado="http://xmlns.jcp.org/jsf/composite/chamado"
     xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm"
     xmlns:SBInput="http://xmlns.jcp.org/jsf/composite/SBComp/composite/input"
@@ -20,14 +20,18 @@
 
         <h:panelGroup styleClass="Container12 OrganizadorContainer ChamadoClienteVisualizar" id="dadosDoChamado" layout="block"  >
             <!-- o cabeçalho fica grudado no topo ao rolar (atributo fixarNoTopo do componente) -->
+            <!-- cabeçalho do chamado: versão mobile e versão desktop -->
+            <SBChamado:dadosBasicosChamadoMobile
+                chamado="#{pgSuporteCliente.entidadeSelecionada}"
+                rendered="#{sessaoAtualSBWP.telaUsuario.umMobile}" />
             <SBChamado:dadosBasicosChamado
                 chamado="#{pgSuporteCliente.entidadeSelecionada}"
-                />
+                rendered="#{!sessaoAtualSBWP.telaUsuario.umMobile}" />
             <h:panelGroup styleClass="Container12 OrganizadorContainer ChamadoClienteChat"  layout="block"  >
 
-                <RC:salaDebate
+                <SBMatrix:salaDebate
                     usuarioResponsavelPorLogin="false"
-                    rendered="#{pgSuporteCliente.canalDoChamado!=null}"
+                    rendered="#{pgSuporteCliente.canalDoChamado!=null or servicoChatView.salaPendente}"
                     canal="#{pgSuporteCliente.canalDoChamado}" altura="100%"
                     alturaContainer="auto"
                     estiloContainer="ChamadoClienteChatSala"

@@ -1,0 +1,167 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm">
+    <!-- Cabeçalho do chamado para celular. Versão desktop: dadosBasicosChamado.xhtml.
+         Topo com título e ações rápidas (notificar, encerrar, mais opções);
+         faixa com status e abertura, meio a meio; "mais opções" abre um painel
+         por cima do chat com as ações descritas, eventos e a descrição.
+         Estilos: chamado/dadosBasicosChamadoMobile.css -->
+
+    <!-- INTERFACE -->
+    <cc:interface>
+        <cc:attribute name="chamado"
+                      type="br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente" required="true"/>
+        <cc:attribute name="fixarNoTopo" type="java.lang.Boolean" default="true"
+                      shortDescription="Mantém o cabeçalho grudado abaixo da barra do topo e da migalha de pão ao rolar."/>
+        <!-- Destino da seta de voltar. Vazio: volta no histórico do navegador -->
+        <cc:attribute name="urlVoltar" type="java.lang.String" default="" />
+        <cc:attribute name="exibirEventos" type="java.lang.Boolean" default="true" />
+    </cc:interface>
+
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+        <h:outputStylesheet name="dadosBasicosChamadoMobile.css" library="chamado"/>
+
+        <h:panelGroup layout="block"
+                      styleClass="crc-dados-basicos-chamado-mobile #{cc.attrs.fixarNoTopo ? 'crc-dados-basicos-chamado-mobile--fixo' : ''}">
+            <h:form styleClass="crc-dados-basicos-chamado-mobile__form">
+
+                <!-- ===== Topo: voltar | título | ações rápidas ===== -->
+                <div class="crc-dados-basicos-chamado-mobile__topo">
+
+                    <ui:fragment rendered="#{empty cc.attrs.urlVoltar}">
+                        <button type="button" class="crc-dados-basicos-chamado-mobile__voltar"
+                                aria-label="Voltar" onclick="history.back();">
+                            <i class="fa fa-arrow-left"></i>
+                        </button>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not empty cc.attrs.urlVoltar}">
+                        <a class="crc-dados-basicos-chamado-mobile__voltar" href="#{cc.attrs.urlVoltar}" aria-label="Voltar">
+                            <i class="fa fa-arrow-left"></i>
+                        </a>
+                    </ui:fragment>
+
+                    <div class="crc-dados-basicos-chamado-mobile__titulos">
+                        <span class="crc-dados-basicos-chamado-mobile__titulo">Chamado #{'#'}#{cc.attrs.chamado.id}</span>
+                        <span class="crc-dados-basicos-chamado-mobile__subtitulo">#{cc.attrs.chamado.tipoChamado.nome}</span>
+                    </div>
+
+                    <!-- Ações rápidas, sempre visíveis (só ícone) -->
+                    <div class="crc-dados-basicos-chamado-mobile__acoes">
+                        <p:commandButton styleClass="crc-dados-basicos-chamado-mobile__acao"
+                                         icon="fa fa-bullhorn"
+                                         title="#{servicosCRM.umUsuarioAtendimentoLogado ? 'Notificar o cliente' : 'Notificar o atendente'}"
+                                         actionListener="#{servicoChamado.notificar(cc.attrs.chamado)}"/>
+                        <p:commandButton styleClass="crc-dados-basicos-chamado-mobile__acao"
+                                         icon="fa fa-times"
+                                         title="Encerrar chamado"
+                                         rendered="#{!cc.attrs.chamado.foiFinalizado}"
+                                         onclick="return confirm('Deseja encerrar o chamado?');"
+                                         actionListener="#{servicoChamado.abrirEFechar(cc.attrs.chamado)}"/>
+                        <p:commandButton styleClass="crc-dados-basicos-chamado-mobile__acao"
+                                         icon="fa fa-folder-open-o"
+                                         title="Reabrir chamado"
+                                         rendered="#{cc.attrs.chamado.foiFinalizado}"
+                                         actionListener="#{servicoChamado.abrirEFechar(cc.attrs.chamado)}"/>
+                        <button type="button" class="crc-dados-basicos-chamado-mobile__acao crc-dados-basicos-chamado-mobile__mais"
+                                title="Mais opções" aria-label="Mais opções"
+                                onclick="this.closest('.crc-dados-basicos-chamado-mobile').classList.toggle('crc-dados-basicos-chamado-mobile--aberto');">
+                            <i class="fa fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== Faixa: status | abertura (meio a meio) ===== -->
+                <div class="crc-dados-basicos-chamado-mobile__faixa">
+                    <span class="crc-dados-basicos-chamado-mobile__status">
+                        <ui:fragment rendered="#{not empty cc.attrs.chamado.status.icone}">
+                            <i class="#{cc.attrs.chamado.status.icone}"></i>
+                        </ui:fragment>
+                        <span>#{cc.attrs.chamado.status.nome}</span>
+                    </span>
+                    <span class="crc-dados-basicos-chamado-mobile__info">
+                        <i class="fa fa-calendar-o crc-dados-basicos-chamado-mobile__info-icone"></i>
+                        <span class="crc-dados-basicos-chamado-mobile__info-textos">
+                            <span class="crc-dados-basicos-chamado-mobile__info-rotulo">Abertura</span>
+                            <span class="crc-dados-basicos-chamado-mobile__info-valor">#{pgUtil.gerarDataHoraResumido(cc.attrs.chamado.dataHoraCriacao)}</span>
+                        </span>
+                    </span>
+
+                </div>
+
+                <!-- ===== Painel "mais opções": abre por cima do chat ===== -->
+                <div class="crc-dados-basicos-chamado-mobile__painel" role="dialog" aria-label="Mais opções do chamado">
+                    <div class="crc-dados-basicos-chamado-mobile__painel-cabecalho">
+                        <span class="crc-dados-basicos-chamado-mobile__painel-titulo">Mais opções</span>
+                        <button type="button" class="crc-dados-basicos-chamado-mobile__fechar"
+                                aria-label="Fechar"
+                                onclick="this.closest('.crc-dados-basicos-chamado-mobile').classList.remove('crc-dados-basicos-chamado-mobile--aberto');">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ações com descrição (mesmos ícones das ações rápidas) -->
+                    <div class="crc-dados-basicos-chamado-mobile__opcoes">
+                        <p:commandButton styleClass="crc-dados-basicos-chamado-mobile__opcao"
+                                         icon="fa fa-bullhorn"
+                                         value="#{servicosCRM.umUsuarioAtendimentoLogado ? 'Notificar o cliente' : 'Notificar o atendente'}"
+                                         actionListener="#{servicoChamado.notificar(cc.attrs.chamado)}"/>
+                        <p:commandButton styleClass="crc-dados-basicos-chamado-mobile__opcao"
+                                         icon="fa fa-times"
+                                         value="Encerrar chamado"
+                                         rendered="#{!cc.attrs.chamado.foiFinalizado}"
+                                         onclick="return confirm('Deseja encerrar o chamado?');"
+                                         actionListener="#{servicoChamado.abrirEFechar(cc.attrs.chamado)}"/>
+                        <p:commandButton styleClass="crc-dados-basicos-chamado-mobile__opcao"
+                                         icon="fa fa-folder-open-o"
+                                         value="Reabrir chamado"
+                                         rendered="#{cc.attrs.chamado.foiFinalizado}"
+                                         actionListener="#{servicoChamado.abrirEFechar(cc.attrs.chamado)}"/>
+                        <ui:fragment rendered="#{cc.attrs.exibirEventos}">
+                            <button type="button" class="crc-dados-basicos-chamado-mobile__opcao crc-dados-basicos-chamado-mobile__opcao-eventos"
+                                    onclick="this.closest('.crc-dados-basicos-chamado-mobile').classList.toggle('crc-dados-basicos-chamado-mobile--eventos');">
+                                <i class="fa fa-history"></i>
+                                <span>Eventos do chamado</span>
+                                <i class="fa fa-chevron-down crc-dados-basicos-chamado-mobile__chevron"></i>
+                            </button>
+                        </ui:fragment>
+                    </div>
+
+                    <!-- Eventos (expande ao tocar em "Eventos do chamado") -->
+                    <ui:fragment rendered="#{cc.attrs.exibirEventos}">
+                        <div class="crc-dados-basicos-chamado-mobile__eventos">
+                            <ui:fragment rendered="#{empty cc.attrs.chamado.eventosDoChamado}">
+                                <span class="crc-dados-basicos-chamado-mobile__vazio">Nenhum evento registrado.</span>
+                            </ui:fragment>
+                            <ui:repeat value="#{cc.attrs.chamado.eventosDoChamado}" var="evento">
+                                <div class="crc-dados-basicos-chamado-mobile__evento">
+                                    <span class="crc-dados-basicos-chamado-mobile__evento-avatar">
+                                        <SBCRM:avatar usuario="#{evento.agente}" somenteLeitura="true" altura="28" largura="28"/>
+                                    </span>
+                                    <span class="crc-dados-basicos-chamado-mobile__evento-textos">
+                                        <span class="crc-dados-basicos-chamado-mobile__evento-descricao">#{evento.descricao}</span>
+                                        <span class="crc-dados-basicos-chamado-mobile__evento-data">#{pgUtil.gerarDataHoraTextoResumido(evento.dataHora)}</span>
+                                    </span>
+                                </div>
+                            </ui:repeat>
+                        </div>
+                    </ui:fragment>
+
+                    <!-- Descrição do chamado -->
+                    <div class="crc-dados-basicos-chamado-mobile__descricao">
+                        <span class="crc-dados-basicos-chamado-mobile__secao-titulo">Descrição do chamado</span>
+                        <p:textEditor value="#{cc.attrs.chamado.descricao}"
+                                      readonly="true"
+                                      secure="false"
+                                      toolbarVisible="false"
+                                      styleClass="crc-dados-basicos-chamado-mobile__editor"/>
+                    </div>
+                </div>
+            </h:form>
+        </h:panelGroup>
+    </cc:implementation>
+</ui:composition>

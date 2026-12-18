@@ -36,4 +36,14 @@ public class AcoesAdminCrm_TipoMensagemMktWtzapMbGestao implements Serializable 
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.TIPO_MENSAGEM_MKT_WTZAP_CTR_SALVAR_MERGE");
 	}
+
+	public ComoAcaoControllerEntidade getTipoMensagemMktWtzapCtrRemover() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.TIPO_MENSAGEM_MKT_WTZAP_CTR_REMOVER");
+	}
+
+	public ComoAcaoControllerEntidade getTipoMensagemMktWtzapCtrAlterarStatus() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.TIPO_MENSAGEM_MKT_WTZAP_CTR_ALTERAR_STATUS");
+	}
 }

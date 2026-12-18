@@ -471,3 +471,49 @@ a.AbrirLinkWhatsappCliente-link,
         font-size: 20px;
     }
 }
+
+/* ==========================================================================
+   ConversaClienteLayout
+   Telas conversa_chat / conversa_chat_consultor (área do cliente).
+   Cabeçalho e chat dividem a altura útil da janela (descontados a barra do
+   topo e a migalha de pão). O chat ocupa o que sobra, então a página não
+   precisa rolar e o cabeçalho continua visível em qualquer resolução.
+   ========================================================================== */
+
+.ConversaClienteLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    height: calc(100vh - var(--altura-topbar, 80px) - 90px);
+    height: calc(100dvh - var(--altura-topbar, 80px) - 90px);
+    min-height: 560px;
+}
+
+.ConversaClienteLayout > .CabecalhoConversaCliente {
+    flex: 0 0 auto;
+    float: none;
+}
+
+.ConversaClienteChat {
+    flex: 1 1 auto;
+    min-height: 320px;
+    width: 100%;
+}
+
+/* bloco do chat (matrix/salaDebate: iframe + tela de espera) ocupa a largura toda
+   e a altura que sobra do link "abrir em janela inteira" */
+.ConversaClienteChat .SalaMatrix {
+    display: block;
+    width: 100% !important;
+    height: calc(100% - 48px) !important;
+    border: 1px solid #dfe7ea;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .ConversaClienteLayout {
+        gap: 8px;
+        min-height: 640px;
+    }
+}

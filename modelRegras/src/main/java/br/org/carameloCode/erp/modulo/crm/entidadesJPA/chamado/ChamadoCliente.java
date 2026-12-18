@@ -158,6 +158,10 @@ public class ChamadoCliente extends EntidadeSimplesORM implements ComoTemStatus 
     @Temporal(TemporalType.TIMESTAMP)
     private Date dataHoraUltimaInteracao;
 
+    @InfoCampo(tipo = FabTipoAtributoObjeto.VERDADEIRO_FALSO)
+    @Transient
+    private boolean ecaminharMensagemWhatzap;
+
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(name = "chamado_dadoComplementar",
             joinColumns = @JoinColumn(name = "chamado_id"),

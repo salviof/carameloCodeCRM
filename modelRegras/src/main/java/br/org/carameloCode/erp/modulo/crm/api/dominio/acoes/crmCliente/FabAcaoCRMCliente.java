@@ -89,6 +89,8 @@ public enum FabAcaoCRMCliente implements ComoFabricaDeAcoesPersistencia {
     DASHBOARD_CTR_INSATISFEITO,
     @InfoTipoAcaoGestaoEntidade(entidade = UsuarioCrmCliente.class, precisaPermissao = true)
     CONVERSA_MB,
+    @InfoTipoAcaoFormulario(icone = "fa fa-comments-o", nomeAcao = "Enviar Mensagem")
+    CONVERSA_FRM_ESCOLHA_ATENDIMENTO,
     @InfoTipoAcaoFormulario(icone = "fa fa-comments-o", nomeAcao = "Atendimento ao cliente")
     CONVERSA_FRM_CHAT,
     @InfoTipoAcaoFormulario(icone = "fa fa-comments-o", nomeAcao = "Consultor de novos serviços")

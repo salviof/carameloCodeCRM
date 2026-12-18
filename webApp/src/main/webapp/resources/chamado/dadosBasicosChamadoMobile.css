@@ -1,0 +1,409 @@
+/* === crc-dados-basicos-chamado-mobile ===
+   Componente chamado/dadosBasicosChamadoMobile.xhtml (cabeçalho do
+   chamado no celular). Versão desktop: dadosBasicosChamado.xhtml, com
+   estilos em chamado.css.
+
+   Estrutura:
+     __topo    faixa verde-azulada: voltar | título | ações rápidas
+     __faixa   card branco sobreposto: status | abertura (meio a meio)
+     __painel  "mais opções": abre por cima do chat (--aberto) */
+
+/* ---------- Raiz ---------- */
+.crc-dados-basicos-chamado-mobile {
+    --crc-dbcm-cor: #00737a;
+    --crc-dbcm-cor-escura: #00555b;
+    --crc-dbcm-cor-suave: #d9f1f0;
+    --crc-dbcm-texto: #1f2d2e;
+    --crc-dbcm-texto-suave: #5d6b6c;
+
+    position: relative;
+    z-index: 20;               /* acima do chat, abaixo da migalha (100) e da topbar */
+    width: 100%;
+    box-sizing: border-box;
+    padding-bottom: 10px;
+    background: var(--chamado-cabecalho-fundo, transparent);
+    clear: both;
+    float: none;
+}
+.crc-dados-basicos-chamado-mobile--fixo {
+    position: -webkit-sticky;
+    position: sticky;
+    top: calc(var(--altura-topbar, 80px) + var(--altura-migalha-pao, 0px));
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__form {
+    margin: 0;
+}
+
+/* ---------- Topo ---------- */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__topo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px 34px;   /* espaço inferior para a faixa sobrepor */
+    border-radius: 18px 18px 0 0;
+    background: linear-gradient(135deg, #00555b 0%, #00737a 55%, #0d8d8f 100%);
+    color: #fff;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__voltar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 20px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__titulos {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__titulo {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__subtitulo {
+    margin-top: 2px;
+    font-size: 14px;
+    opacity: .85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Ações rápidas: botões redondos pequenos, só ícone */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acoes {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao.ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .4) !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, .14) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+    font-size: 15px;
+    cursor: pointer;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao.ui-button .ui-icon,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao.ui-button .ui-button-icon-left {
+    position: static;
+    margin: 0;
+    color: #fff !important;
+    font-size: 15px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao.ui-button .ui-button-text {
+    display: none;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao.ui-button.ui-state-hover,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__acao:hover {
+    background: rgba(255, 255, 255, .28) !important;
+}
+.crc-dados-basicos-chamado-mobile.crc-dados-basicos-chamado-mobile--aberto .crc-dados-basicos-chamado-mobile__mais {
+    background: #fff !important;
+    color: var(--crc-dbcm-cor) !important;
+}
+
+/* ---------- Faixa: status | abertura (duas colunas iguais) ---------- */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__faixa {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    margin: -22px 0 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 40, 45, .12);
+    color: var(--crc-dbcm-texto);
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--crc-dbcm-cor-suave);
+    color: var(--crc-dbcm-cor-escura);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__status > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 1px solid #e3e8e8;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info-icone {
+    color: var(--crc-dbcm-texto);
+    font-size: 18px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info-rotulo {
+    color: var(--crc-dbcm-texto-suave);
+    font-size: 12px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info-valor {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Painel "mais opções" (sobre o chat) ---------- */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__painel {
+    position: absolute;
+    top: calc(100% - 4px);
+    left: 0;
+    right: 0;
+    max-height: 70vh;
+    max-height: 70svh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 12px 14px 16px;
+    border-radius: 16px;
+    background: #fff;
+    /* sombra larga escurece o chat atrás do painel */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .2), 0 0 0 100vmax rgba(0, 0, 0, .28);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+}
+.crc-dados-basicos-chamado-mobile.crc-dados-basicos-chamado-mobile--aberto .crc-dados-basicos-chamado-mobile__painel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity .18s ease, transform .18s ease;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__painel-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__painel-titulo {
+    color: var(--crc-dbcm-texto);
+    font-size: 16px;
+    font-weight: 700;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__fechar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f0f3f3;
+    color: var(--crc-dbcm-texto);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* Opções com ícone + descrição (largura total, alvo de toque de 48px) */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao.ui-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid #e3e8e8 !important;
+    border-radius: 12px !important;
+    background: #f7f9f9 !important;
+    box-shadow: none !important;
+    color: var(--crc-dbcm-texto) !important;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao > i:first-child,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao.ui-button .ui-icon,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao.ui-button .ui-button-icon-left {
+    position: static;
+    width: 20px;
+    margin: 0;
+    color: var(--crc-dbcm-cor) !important;
+    font-size: 16px;
+    text-align: center;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao.ui-button .ui-button-text {
+    padding: 0;
+    color: var(--crc-dbcm-texto) !important;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao.ui-button.ui-state-hover,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__opcao:hover {
+    background: var(--crc-dbcm-cor-suave) !important;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__chevron {
+    margin-left: auto;
+    color: var(--crc-dbcm-texto-suave);
+    font-size: 12px;
+    transition: transform .18s ease;
+}
+.crc-dados-basicos-chamado-mobile.crc-dados-basicos-chamado-mobile--eventos .crc-dados-basicos-chamado-mobile__chevron {
+    transform: rotate(180deg);
+}
+
+/* ---------- Eventos ---------- */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__eventos {
+    display: none;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #f7f9f9;
+}
+.crc-dados-basicos-chamado-mobile.crc-dados-basicos-chamado-mobile--eventos .crc-dados-basicos-chamado-mobile__eventos {
+    display: block;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__evento {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e6ebeb;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__evento:last-child {
+    border-bottom: 0;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__evento-avatar {
+    flex: 0 0 auto;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__evento-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__evento-descricao {
+    color: var(--crc-dbcm-texto);
+    font-size: 14px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__evento-data,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__vazio {
+    color: var(--crc-dbcm-texto-suave);
+    font-size: 12px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__vazio {
+    display: block;
+    padding: 10px 0;
+}
+
+/* ---------- Descrição (p:textEditor readonly) ---------- */
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__descricao {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e6ebeb;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__secao-titulo {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--crc-dbcm-texto-suave);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__editor,
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__editor .ql-container {
+    border: 0 !important;
+    background: transparent !important;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__editor .ql-toolbar {
+    display: none !important;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__editor .ql-container {
+    font-family: inherit;
+    font-size: 15px;
+}
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__editor .ql-editor {
+    padding: 0;
+    color: var(--crc-dbcm-texto);
+    line-height: 1.55;
+}
+
+/* ---------- Telas bem estreitas ---------- */
+@media (max-width: 380px) {
+    .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__titulo {
+        font-size: 18px;
+    }
+    .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__faixa {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+    .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__status {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+    .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info-icone {
+        display: none;
+    }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__painel,
+    .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__chevron {
+        transition: none;
+    }
+}

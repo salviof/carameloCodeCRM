@@ -501,8 +501,9 @@ a.AbrirLinkWhatsappCliente-link,
     width: 100%;
 }
 
-/* iframe ocupa a largura toda e a altura que sobra do link "abrir em janela inteira" */
-.ConversaClienteChat iframe {
+/* bloco do chat (matrix/salaDebate: iframe + tela de espera) ocupa a largura toda
+   e a altura que sobra do link "abrir em janela inteira" */
+.ConversaClienteChat .SalaMatrix {
     display: block;
     width: 100% !important;
     height: calc(100% - 48px) !important;

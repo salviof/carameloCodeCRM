@@ -4,7 +4,7 @@
     xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm"
     xmlns:SBInput="http://xmlns.jcp.org/jsf/composite/SBComp/composite/input"
     xmlns:pe="http://primefaces.org/ui/extensions"
-    xmlns:RC="http://xmlns.jcp.org/jsf/composite/rocketChat"
+    xmlns:SBMatrix="http://xmlns.jcp.org/jsf/composite/matrix"
     xmlns:SBComp="http://xmlns.jcp.org/jsf/composite/SBComp"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     xmlns:SBAcao="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
@@ -31,9 +31,13 @@
 
         <h:panelGroup styleClass="Container9" layout="block" id="dadosDoChamado"  rendered="#{!pgMeusChamadosAtd.chamado.status.modoRascunho}">
 
+            <!-- cabeçalho do chamado: versão mobile e versão desktop -->
+            <SBChamado:dadosBasicosChamadoMobile
+                chamado="#{pgMeusChamadosAtd.entidadeSelecionada}"
+                rendered="#{sessaoAtualSBWP.telaUsuario.umMobile}" />
             <SBChamado:dadosBasicosChamado
                 chamado="#{pgMeusChamadosAtd.entidadeSelecionada}"
-                />
+                rendered="#{!sessaoAtualSBWP.telaUsuario.umMobile}" />
 
 
 
@@ -44,8 +48,8 @@
                         <b>    Interação via Chat recepção e envio de anexo</b>
                     </f:facet>
 
-                    <RC:salaDebate
-                        rendered="#{pgMeusChamadosAtd.canalDoChamado !=null}"
+                    <SBMatrix:salaDebate
+                        rendered="#{pgMeusChamadosAtd.canalDoChamado!=null or servicoChatView.salaPendente}"
                         canal="#{pgMeusChamadosAtd.canalDoChamado}" altura="400px"
                         textoBotaoNovo="Abrir canal de interação"
                         />

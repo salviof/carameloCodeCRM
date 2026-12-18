@@ -58,6 +58,11 @@ public class AcoesClienteContato_ChamadoMbGestao implements Serializable {
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMCliente.CHAMADO_CTR_ABRIR_CHAMADO");
 	}
 
+	public ComoAcaoControllerEntidade getChamadoCtrReAbrirChamado() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMCliente.CHAMADO_CTR_RE_ABRIR_CHAMADO");
+	}
+
 	public ComoAcaoControllerEntidade getChamadoCtrCancelar() {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMCliente.CHAMADO_CTR_CANCELAR");

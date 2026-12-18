@@ -41,4 +41,9 @@ public class AcoesAdminCrm_ParametroMsgWtzapMbGestao implements Serializable {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.PARAMETRO_MSG_WTZAP_CTR_SALVAR_MERGE");
 	}
+
+	public ComoAcaoControllerEntidade getParametroMsgWtzapCtrRemover() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.PARAMETRO_MSG_WTZAP_CTR_REMOVER");
+	}
 }

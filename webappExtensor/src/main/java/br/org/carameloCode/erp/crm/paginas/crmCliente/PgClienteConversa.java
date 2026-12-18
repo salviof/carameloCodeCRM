@@ -5,6 +5,7 @@
 package br.org.carameloCode.erp.crm.paginas.crmCliente;
 
 import br.org.carameloCode.erp.crm.paginas.servico.ServicoChatView;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.InfoAcaoCRMCliente;
@@ -37,9 +38,51 @@ public class PgClienteConversa extends MB_paginaCadastroEntidades<UsuarioCrmClie
     @Inject
     private ServicoChatView servicoMatrix;
 
+    /**
+     * Atendentes do cliente (mesma origem de PgReservasCliente): o
+     * representante comercial é o usuarioResponsavel da pessoa, e o gestor
+     * de sucesso é o usuarioAtendimento.
+     */
+    private UsuarioCRM usrRepComercial;
+    private UsuarioCRM usrGestaoSucesso;
+    private boolean temRepresentanteComercial;
+    private boolean temGestorDeSucesso;
+
     @PostConstruct
     public void inicio() {
         setEntidadeSelecionada(UtilSBPersistencia.loadEntidade(SBCore.getUsuarioLogado(), getEMPagina()));
+        carregarAtendentes();
+    }
+
+    private void carregarAtendentes() {
+        UsuarioCrmCliente usuarioLogado = getEntidadeSelecionada();
+        if (usuarioLogado == null || usuarioLogado.getRepresentanteLegal() == null) {
+            return;
+        }
+        if (usuarioLogado.getRepresentanteLegal().getUsuarioResponsavel() != null) {
+            usrRepComercial = UtilSBPersistencia.loadEntidade((UsuarioCRM) usuarioLogado.getRepresentanteLegal().getUsuarioResponsavel(), getEMPagina());
+        }
+        if (usuarioLogado.getRepresentanteLegal().getUsuarioAtendimento() != null) {
+            usrGestaoSucesso = UtilSBPersistencia.loadEntidade((UsuarioCRM) usuarioLogado.getRepresentanteLegal().getUsuarioAtendimento(), getEMPagina());
+        }
+        temRepresentanteComercial = usrRepComercial != null;
+        temGestorDeSucesso = usrGestaoSucesso != null;
+    }
+
+    public UsuarioCRM getUsrRepComercial() {
+        return usrRepComercial;
+    }
+
+    public UsuarioCRM getUsrGestaoSucesso() {
+        return usrGestaoSucesso;
+    }
+
+    public boolean isTemRepresentanteComercial() {
+        return temRepresentanteComercial;
+    }
+
+    public boolean isTemGestorDeSucesso() {
+        return temGestorDeSucesso;
     }
 
     public ComoChatSalaBean getCanalVendas() {

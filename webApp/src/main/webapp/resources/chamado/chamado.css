@@ -1478,7 +1478,7 @@
     flex-wrap: nowrap;
 }
 
-/* sala do chat (rocketChat/salaDebate, estiloContainer) e o bloco interno:
+/* sala do chat (matrix/salaDebate, estiloContainer) e o bloco interno:
    o componente põe altura inline; aqui quem manda é o flex */
 .ChamadoClienteChatSala,
 .ChamadoClienteChatSala > .OrganizadorContainer {
@@ -1493,7 +1493,7 @@
     flex: 0 0 auto;
 }
 
-.ChamadoClienteChat iframe {
+.ChamadoClienteChat .SalaMatrix {
     display: block;
     width: 100% !important;
     flex: 1 1 auto !important;

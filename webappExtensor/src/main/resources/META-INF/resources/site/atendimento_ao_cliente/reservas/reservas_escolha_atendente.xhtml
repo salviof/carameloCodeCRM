@@ -23,9 +23,11 @@
                 <!-- Container dos Cards -->
                 <div class="container-cards">
                     <!-- Card Gestor de Sucesso -->
-                    <div class="card-profissional" rendered="#{pgReservasCliente.usrGestaoSucesso != null}">
+                    <!-- h:panelGroup: rendered em <div> puro não tem efeito -->
+                    <h:panelGroup layout="block" styleClass="card-profissional" rendered="#{pgReservasCliente.usrGestaoSucesso != null}">
                         <SBCRM:usuarioAtendimentoCard
                             usuario="#{pgReservasCliente.usrGestaoSucesso}"
+                            urlDestino="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ReservasMbGestao.reservasFrmEscolherTipoDeReserva, pgReservasCliente.usrGestaoSucesso)}"
                             metodo="#{pgReservasCliente.setUsrAtendenteSelecionado(pgReservasCliente.usrGestaoSucesso)}"
                             funcaoUsuario="GESTOR DE SUCESSO" >
                             <f:facet name="descricao">
@@ -37,12 +39,13 @@
                                 </div>
                             </f:facet>
                         </SBCRM:usuarioAtendimentoCard>
-                    </div>
+                    </h:panelGroup>
 
                     <!-- Card Consultor de Negócios -->
                     <div class="card-profissional">
                         <SBCRM:usuarioAtendimentoCard
                             usuario="#{pgReservasCliente.usrRepComercial}"
+                            urlDestino="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ReservasMbGestao.reservasFrmEscolherTipoDeReserva, pgReservasCliente.usrRepComercial)}"
                             funcaoUsuario="CONSULTOR DE NEGÓCIOS">
                             <f:facet name="descricao">
                                 <div class="descricao-card">
@@ -78,9 +81,11 @@
                 <!-- Container dos Cards -->
                 <div class="container-cards">
                     <!-- Card Gestor de Sucesso -->
-                    <div class="card-profissional" rendered="#{pgReservasCliente.usrGestaoSucesso != null}">
+                    <!-- h:panelGroup: rendered em <div> puro não tem efeito -->
+                    <h:panelGroup layout="block" styleClass="card-profissional" rendered="#{pgReservasCliente.usrGestaoSucesso != null}">
                         <SBCRM:usuarioAtendimentoCard
                             usuario="#{pgReservasCliente.usrGestaoSucesso}"
+                            urlDestino="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ReservasMbGestao.reservasFrmEscolherTipoDeReserva, pgReservasCliente.usrGestaoSucesso)}"
                             metodo="#{pgReservasCliente.setUsrAtendenteSelecionado(pgReservasCliente.usrGestaoSucesso)}"
                             funcaoUsuario="GESTOR DE SUCESSO" >
                             <f:facet name="descricao">
@@ -92,12 +97,13 @@
                                 </div>
                             </f:facet>
                         </SBCRM:usuarioAtendimentoCard>
-                    </div>
+                    </h:panelGroup>
 
                     <!-- Card Consultor de Negócios -->
                     <div class="card-profissional">
                         <SBCRM:usuarioAtendimentoCard
                             usuario="#{pgReservasCliente.usrRepComercial}"
+                            urlDestino="#{pgUtilAcoes.getUrlAcao(acoesClienteContato_ReservasMbGestao.reservasFrmEscolherTipoDeReserva, pgReservasCliente.usrRepComercial)}"
                             funcaoUsuario="CONSULTOR DE NEGÓCIOS">
                             <f:facet name="descricao">
                                 <div class="descricao-card">

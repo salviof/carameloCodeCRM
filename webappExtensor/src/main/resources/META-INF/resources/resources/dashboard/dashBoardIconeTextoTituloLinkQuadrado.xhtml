@@ -1,0 +1,104 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+    <!-- Card de atalho "quadrado": mesmos dados do
+         dashBoardIconeTextoTituloLink, em outro formato de exibição.
+         Estilos: seção crc-card-atalho em dashboard.css -->
+
+    <!-- INTERFACE -->
+    <cc:interface>
+        <cc:attribute name="titulo" />
+        <cc:attribute name="icone" default="fa-newspaper-o" />
+        <!-- Paleta: 1 verde | 2 lima | 3 roxo | 4 laranja | 5 azul | 6 vermelho -->
+        <cc:attribute name="codigoestilo" default="1" />
+        <!-- Mantido só por compatibilidade com as chamadas antigas: sem efeito visual -->
+        <cc:attribute name="intensidade" default="1" />
+        <!-- Maior que 0: contador redondo no canto (acima de 99 mostra "99+") -->
+        <cc:attribute name="valor" default="0" />
+        <!-- Descrição abaixo do título. Vazio: não renderiza -->
+        <cc:attribute name="texto" default="" />
+        <cc:attribute name="url" default="#" />
+        <!-- Pílula no canto superior direito (ex.: "Amanhã às 10:00") -->
+        <cc:attribute name="etiqueta" default="" />
+        <cc:attribute name="iconeEtiqueta" default="fa-clock-o" />
+        <!-- Com valor zerado, mostra um "+" discreto no canto. O destino continua sendo a url -->
+        <cc:attribute name="exibirBotaoNovoCasoZero" default="false" />
+        <!-- Card visível, em cinza, sem clique, com carimbo (textoIndisponivel) -->
+        <cc:attribute name="indisponivel" default="false" />
+        <cc:attribute name="textoIndisponivel" default="Disponível para clientes" />
+    </cc:interface>
+
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+
+        <h:outputStylesheet name="dashboard.css" library="dashboard" />
+
+        <h:panelGroup layout="block"
+                      styleClass="crc-card-atalho crc-card-atalho-estilo-#{cc.attrs.codigoestilo} #{cc.attrs.indisponivel ? 'crc-card-atalho-indisponivel' : ''}">
+
+            <!-- disabled: o p:link vira um span sem href (sem clique).
+                 bloquearArea: o link agora está dentro do wrapper crc-,
+                 então sobe dois níveis para bloquear o mesmo container
+                 que o componente antigo bloqueava. -->
+            <p:link href="#{cc.attrs.url}"
+                    disabled="#{cc.attrs.indisponivel}"
+                    styleClass="crc-card-atalho-link"
+                    onclick="#{cc.attrs.indisponivel ? '' : 'bloquearArea(this.parentElement.parentElement.id)'}">
+
+                <div class="crc-card-atalho-card"
+                     pt:data-card-titulo="#{cc.attrs.titulo}"
+                     pt:data-card-valor="#{empty cc.attrs.valor ? 0 : cc.attrs.valor}">
+
+                    <ui:fragment rendered="#{cc.attrs.indisponivel}">
+                        <span class="crc-card-atalho-carimbo">#{cc.attrs.textoIndisponivel}</span>
+                    </ui:fragment>
+
+                    <!-- Topo: ícone à esquerda, canto (etiqueta / contador / novo) à direita -->
+                    <div class="crc-card-atalho-topo">
+                        <span class="crc-card-atalho-icone">
+                            <i class="fa #{cc.attrs.icone}"></i>
+                        </span>
+
+                        <ui:fragment rendered="#{not cc.attrs.indisponivel and (not empty cc.attrs.etiqueta or (not empty cc.attrs.valor and cc.attrs.valor gt 0) or (cc.attrs.exibirBotaoNovoCasoZero and (empty cc.attrs.valor or cc.attrs.valor le 0)))}">
+                            <span class="crc-card-atalho-canto">
+
+                                <ui:fragment rendered="#{not empty cc.attrs.etiqueta}">
+                                    <span class="crc-card-atalho-etiqueta">
+                                        <i class="fa #{cc.attrs.iconeEtiqueta}"></i>
+                                        <span>#{cc.attrs.etiqueta}</span>
+                                    </span>
+                                </ui:fragment>
+
+                                <ui:fragment rendered="#{not empty cc.attrs.valor and cc.attrs.valor gt 0}">
+                                    <span class="crc-card-atalho-contador">#{cc.attrs.valor gt 99 ? '99+' : cc.attrs.valor}</span>
+                                </ui:fragment>
+
+                                <ui:fragment rendered="#{cc.attrs.exibirBotaoNovoCasoZero and (empty cc.attrs.valor or cc.attrs.valor le 0)}">
+                                    <span class="crc-card-atalho-novo" title="Clique para criar um novo registro">
+                                        <i class="fa fa-plus"></i>
+                                    </span>
+                                </ui:fragment>
+                            </span>
+                        </ui:fragment>
+                    </div>
+
+                    <span class="crc-card-atalho-titulo">#{cc.attrs.titulo}</span>
+
+                    <ui:fragment rendered="#{not empty cc.attrs.texto}">
+                        <span class="crc-card-atalho-texto">#{cc.attrs.texto}</span>
+                    </ui:fragment>
+
+                    <!-- margin-top:auto empurra a seta para o rodapé -->
+                    <span class="crc-card-atalho-seta">
+                        <i class="fa fa-long-arrow-right"></i>
+                    </span>
+                </div>
+            </p:link>
+        </h:panelGroup>
+
+    </cc:implementation>
+</ui:composition>

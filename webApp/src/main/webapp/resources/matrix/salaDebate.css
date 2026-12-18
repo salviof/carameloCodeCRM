@@ -1,0 +1,138 @@
+/* ==========================================================================
+   SalaMatrix — componente matrix/salaDebate
+   Bloco do iframe do kiosk (Element) com a tela de espera por cima, até o
+   kiosk avisar que a sala está pronta (salaDebate.js).
+   O bloco recebe largura e altura inline (atributo "altura" do componente);
+   telas que controlam a altura por flex sobrescrevem .SalaMatrix.
+   ========================================================================== */
+
+.SalaMatrix {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    min-height: 200px;
+    background-color: #ffffff;
+}
+
+.SalaMatrix > .SalaMatrix-iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background-color: #ffffff;
+}
+
+/* ---------------------------------------------------------- tela de espera */
+
+.SalaMatrix-espera {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: linear-gradient(160deg, #fdf8f1 0%, #f4ede3 100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.SalaMatrix--carregando > .SalaMatrix-espera {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.4s ease, visibility 0s;
+}
+
+.SalaMatrix-espera-conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 420px;
+    text-align: center;
+}
+
+.SalaMatrix-espera-indicador {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 4px solid rgba(196, 132, 63, 0.2);
+    border-top-color: #c4843f;
+    animation: SalaMatrixGirar 0.9s linear infinite;
+}
+
+.SalaMatrix-espera-titulo {
+    font-size: 18px;
+    font-weight: 600;
+    color: #3d3a36;
+}
+
+.SalaMatrix-espera-frase {
+    min-height: 1.5em;
+    font-size: 15px;
+    color: #7a7066;
+    font-style: italic;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.SalaMatrix-espera-frase--saindo {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+/* ------------------------------------------------------------------ falha */
+
+.SalaMatrix-espera-falha {
+    display: none;
+    font-size: 15px;
+    color: #9b3b2f;
+}
+
+.SalaMatrix-espera-tentarNovamente {
+    display: block;
+    margin-top: 8px;
+    font-weight: 600;
+    color: #c4843f;
+}
+
+.SalaMatrix--falha .SalaMatrix-espera-falha {
+    display: block;
+}
+
+.SalaMatrix--falha .SalaMatrix-espera-indicador,
+.SalaMatrix--falha .SalaMatrix-espera-titulo,
+.SalaMatrix--falha .SalaMatrix-espera-frase {
+    display: none;
+}
+
+@keyframes SalaMatrixGirar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .SalaMatrix-espera-indicador {
+        animation-duration: 2.5s;
+    }
+    .SalaMatrix-espera-frase {
+        transition: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .SalaMatrix-espera-titulo {
+        font-size: 16px;
+    }
+    .SalaMatrix-espera-frase {
+        font-size: 14px;
+    }
+}
