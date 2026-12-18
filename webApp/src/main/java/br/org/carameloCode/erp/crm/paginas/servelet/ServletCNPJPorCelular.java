@@ -162,6 +162,10 @@ public class ServletCNPJPorCelular extends HttpServlet {
                     List<ChamadoCliente> chamados = ctProspecto.getProspecto().getChamadosAbertos();
                     JsonArrayBuilder chamadosJson = Json.createArrayBuilder();
                     for (ChamadoCliente chamado : chamados) {
+                        if (!chamado.isEmEstadoAtendimento()) {
+                            // aguardando atendimento ainda não tem sala de chat disponível
+                            continue;
+                        }
                         JsonObjectBuilder chamadoJson = Json.createObjectBuilder();
                         if (!chamado.getCPinst(CPChamadoCliente.salamatrix).isVazio()) {
                             chamadoJson.add("codigoSalaAtendimento", (String) chamado.getCPinst(CPChamadoCliente.salamatrix).getValor());

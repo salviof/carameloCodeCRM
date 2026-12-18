@@ -1446,20 +1446,24 @@
    abaixo dele, para o campo de digitação do chat nunca ficar escondido:
    - --chamado-cliente-topo: onde o bloco começa (medido pelo
      chamadoClienteChat.js; o padrão é só a barra do topo);
+   - --chamado-cliente-abaixo: o que a página tem depois do bloco
+     (padding da área de conteúdo, rodapé do template), também medido
+     pelo chamadoClienteChat.js. Sem ele a página rola e sobra uma faixa
+     vazia embaixo do chat;
    - 100svh: altura com as barras do navegador VISÍVEIS (no iPhone o
      100vh inclui a área sob a barra inferior do Safari);
    - safe-area-inset-bottom: indicador/barra inferior do iPhone;
    - --chamado-cliente-margem: folga extra embaixo.
    O cabeçalho fica com a altura dele e o chat preenche o resto. */
 .ChamadoClienteVisualizar {
-    --chamado-cliente-margem: 16px;
+    --chamado-cliente-margem: 0px;
     --chamado-cabecalho-fundo: aliceblue; /* mesmo fundo da tela */
     box-sizing: border-box;
     flex-direction: column;
     flex-wrap: nowrap;
     justify-content: flex-start;
-    height: calc(100vh - var(--chamado-cliente-topo, var(--altura-topbar, 80px)) - var(--chamado-cliente-margem) - env(safe-area-inset-bottom, 0px));
-    height: calc(100svh - var(--chamado-cliente-topo, var(--altura-topbar, 80px)) - var(--chamado-cliente-margem) - env(safe-area-inset-bottom, 0px));
+    height: calc(100vh - var(--chamado-cliente-topo, var(--altura-topbar, 80px)) - var(--chamado-cliente-abaixo, 16px) - var(--chamado-cliente-margem) - env(safe-area-inset-bottom, 0px));
+    height: calc(100svh - var(--chamado-cliente-topo, var(--altura-topbar, 80px)) - var(--chamado-cliente-abaixo, 16px) - var(--chamado-cliente-margem) - env(safe-area-inset-bottom, 0px));
     min-height: 380px;
 }
 
@@ -1491,6 +1495,20 @@
 
 .ChamadoClienteChatSala > .OrganizadorContainer > * {
     flex: 0 0 auto;
+}
+
+/* link "abrir em janela inteira" do componente: discreto, sem separador */
+.ChamadoClienteChatSala > .OrganizadorContainer > .ui-separator {
+    display: none;
+}
+
+.ChamadoClienteChatSala > .OrganizadorContainer > .Container12 {
+    height: auto !important;
+    padding: 4px 8px;
+    box-sizing: border-box;
+    text-align: right;
+    font-size: 12px;
+    line-height: 16px;
 }
 
 .ChamadoClienteChat .SalaMatrix {

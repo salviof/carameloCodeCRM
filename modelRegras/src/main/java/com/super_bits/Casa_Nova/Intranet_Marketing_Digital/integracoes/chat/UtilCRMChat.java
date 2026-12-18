@@ -182,6 +182,42 @@ public class UtilCRMChat {
         return usuariosAtendentes;
     }
 
+    private static void adicionarUsuarioSemRepetir(List<UsuarioCRM> pLista, UsuarioCRM pUsuario) {
+        if (pUsuario == null || pUsuario.isUmUsuarioDoCliente()) {
+            return;
+        }
+        for (UsuarioCRM usr : pLista) {
+            if (usr != null && usr.getId() != null && usr.getId().equals(pUsuario.getId())) {
+                return;
+            }
+        }
+        pLista.add(pUsuario);
+    }
+
+    /**
+     * Usuários que moderam a sala do chamado (convidar, expulsar e banir):
+     * o atendente responsável pelo chamado e o usuário de atendimento do
+     * cliente. O usuário administrativo do chat continua dono da sala.
+     */
+    public static List<UsuarioCRM> gerarModeradoresSalaChamado(ChamadoCliente pChamado) {
+        List<UsuarioCRM> moderadores = new ArrayList<>();
+        if (pChamado == null || pChamado.getId() == null) {
+            return moderadores;
+        }
+        EntityManager em = UtilSBPersistencia.getEntyManagerPadraoNovo();
+        try {
+            ChamadoCliente chamado = UtilSBPersistencia.loadEntidade(pChamado, em);
+            adicionarUsuarioSemRepetir(moderadores, chamado.getAtendenteResponsavel());
+            Pessoa pessoa = UtilSBPersistencia.loadEntidade(chamado.getPessoa(), em);
+            if (pessoa != null) {
+                adicionarUsuarioSemRepetir(moderadores, (UsuarioCRM) pessoa.getCPinst(CPPessoa.usuarioatendimento).getValor());
+            }
+        } finally {
+            UtilSBPersistencia.fecharEM(em);
+        }
+        return moderadores;
+    }
+
     public static List<UsuarioCrmCliente> gerarListasUsuariosContatos(ChamadoCliente pChamdo) throws ErroConexaoServicoChat, ErroRegraDeNEgocioChat {
         List<UsuarioCrmCliente> usuariosExternosCLiante = new ArrayList<>();
         UsuarioCrmCliente usuario = pChamdo.getUsuarioCliente();
@@ -207,19 +243,15 @@ public class UtilCRMChat {
             }
 
             for (UsuarioCRM usr : chamado.getAtendentesConvidados()) {
-                usuarioInternoAtendimento.add(usr);
+                adicionarUsuarioSemRepetir(usuarioInternoAtendimento, usr);
             }
-            if (chamado.getAtendenteResponsavel() != null) {
-                usuarioInternoAtendimento.add(chamado.getAtendenteResponsavel());
-            }
+            adicionarUsuarioSemRepetir(usuarioInternoAtendimento, chamado.getAtendenteResponsavel());
 
+            // O usuário de atendimento do cliente sempre participa da sala do
+            // chamado (e é moderador dela, ver gerarModeradoresSalaChamado).
             Pessoa pessoa = UtilSBPersistencia.loadEntidade(pChamado.getPessoa(), em);
-            if (usuarioInternoAtendimento.isEmpty()) {
-                UsuarioCRM atendimento = (UsuarioCRM) pessoa.getCPinst(CPPessoa.usuarioatendimento).getValor();
-                if (atendimento != null) {
-                    usuarioInternoAtendimento.add(atendimento);
-                }
-            }
+            UsuarioCRM atendimento = (UsuarioCRM) pessoa.getCPinst(CPPessoa.usuarioatendimento).getValor();
+            adicionarUsuarioSemRepetir(usuarioInternoAtendimento, atendimento);
             if (usuarioInternoAtendimento.isEmpty()) {
                 UsuarioCRM captadorLead = (UsuarioCRM) pessoa.getCPinst(CPPessoa.usuarioresponsavel).getValor();
                 usuarioInternoAtendimento.add(captadorLead);
@@ -252,6 +284,16 @@ public class UtilCRMChat {
 
     private static ComoChatSalaBean gerarSala(Pessoa pPessoa, FabTipoSalaMatrix tipoSala, String nomePersonalizado, ComoEntidadeSimples pObjetoVinculado,
             List<UsuarioCRM> pUsuarioAtendimento, List<UsuarioCRM> pUsuariosExternosCLiente) throws ErroConexaoServicoChat, ErroRegraDeNEgocioChat {
+        return gerarSala(pPessoa, tipoSala, nomePersonalizado, pObjetoVinculado, pUsuarioAtendimento, pUsuariosExternosCLiente, null);
+    }
+
+    /**
+     * @param pModeradores quando informado, estes usuários recebem poder de
+     * moderação (nível 50) e o admin do chat continua dono; quando nulo, vale a
+     * regra antiga (gestor da pessoa via salaTornarMembroAdmin).
+     */
+    private static ComoChatSalaBean gerarSala(Pessoa pPessoa, FabTipoSalaMatrix tipoSala, String nomePersonalizado, ComoEntidadeSimples pObjetoVinculado,
+            List<UsuarioCRM> pUsuarioAtendimento, List<UsuarioCRM> pUsuariosExternosCLiente, List<UsuarioCRM> pModeradores) throws ErroConexaoServicoChat, ErroRegraDeNEgocioChat {
 
         List<ComoUsuarioChat> usuariosMatrixExternosCLiente = new ArrayList<>();
         List<ComoUsuarioChat> usuariosMatrixAtendimento = new ArrayList<>();
@@ -309,7 +351,7 @@ public class UtilCRMChat {
         usuariosSala.addAll(pUsuarioAtendimento);
 
         if (sala != null) {
-            new Thread(new AssincAddUserRespCanalIntranet(sala, usuarioGestao, usuariosSala)).start();
+            new Thread(new AssincAddUserRespCanalIntranet(sala, usuarioGestao, usuariosSala, pModeradores)).start();
             return sala;
         }
 
@@ -344,7 +386,7 @@ public class UtilCRMChat {
         //Usuario Atendimento
         //Usuario REsponsavel
         sala = chatService.getSalaCriandoSeNaoExistir(salaIdealizada, salaIdealizada.getApelido());
-        new Thread(new AssincAddUserRespCanalIntranet(sala, usuarioGestao, usuariosSala)).start();
+        new Thread(new AssincAddUserRespCanalIntranet(sala, usuarioGestao, usuariosSala, pModeradores)).start();
 
         return sala;
     }
@@ -384,7 +426,8 @@ public class UtilCRMChat {
                     FabTipoSalaMatrix.MATRIX_CHAT_ATENDIMENTO_CHAMADO,
                     nomePErsonalizado,
                     chamado,
-                    usuariosAtendimento, (List) usuariosExternosCLiente);
+                    usuariosAtendimento, (List) usuariosExternosCLiente,
+                    gerarModeradoresSalaChamado(chamado));
 
             UtilSBPersistencia.executaSQL("update " + ChamadoCliente.class.getSimpleName() + " set salaMatrix='" + chat.getApelido() + "' where id = " + chamado.getId());
             return chat;

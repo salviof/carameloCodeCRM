@@ -28,12 +28,22 @@ public class AssincAddUserRespCanalIntranet extends Thread implements Runnable {
     private final UsuarioCRM usuarioGestor;
     private final List<UsuarioCRM> novaLista;
     private final List<ComoUsuarioChat> listaUsuarioChat = new ArrayList<>();
+    private final List<UsuarioCRM> moderadores;
 
     public AssincAddUserRespCanalIntranet(ComoChatSalaBean pCanal, UsuarioCRM pUsuarioGestor, List<UsuarioCRM> pListaUsuarios) {
+        this(pCanal, pUsuarioGestor, pListaUsuarios, null);
+    }
+
+    /**
+     * @param pModeradores quando não nulo, define os moderadores da sala (nível
+     * 50, admin do chat continua dono) no lugar do gestor único.
+     */
+    public AssincAddUserRespCanalIntranet(ComoChatSalaBean pCanal, UsuarioCRM pUsuarioGestor, List<UsuarioCRM> pListaUsuarios, List<UsuarioCRM> pModeradores) {
 
         sala = pCanal;
         novaLista = pListaUsuarios;
         usuarioGestor = pUsuarioGestor;
+        moderadores = pModeradores;
 
     }
 
@@ -76,8 +86,32 @@ public class AssincAddUserRespCanalIntranet extends Thread implements Runnable {
 
     }
 
+    private void definirModeradores() {
+        List<String> codigos = new ArrayList<>();
+        for (UsuarioCRM usuario : moderadores) {
+            if (usuario == null || usuario.isUmUsuarioDoCliente()) {
+                continue;
+            }
+            try {
+                ComoUsuarioChat usuarioChat = UtilCRMChat.gerarUsuarioAtendimento(usuario);
+                if (usuarioChat != null && usuarioChat.getCodigoUsuario() != null) {
+                    codigos.add(usuarioChat.getCodigoUsuario());
+                }
+            } catch (ErroConexaoServicoChat | ErroRegraDeNEgocioChat ex) {
+                SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha obtendo usuário moderador " + usuario.getEmail(), ex);
+            }
+        }
+        try {
+            if (!UtilCRMChat.chatService.salaDefinirModeradores(sala, codigos)) {
+                SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha definindo moderadores da sala " + sala.getCodigoChat(), null);
+            }
+        } catch (ErroConexaoServicoChat ex) {
+            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha definindo moderadores da sala " + sala.getCodigoChat(), ex);
+        }
+    }
+
     private void tornardono() {
-        if (usuarioGestor != null || !usuarioGestor.isUmUsuarioDoCliente()) {
+        if (usuarioGestor != null && !usuarioGestor.isUmUsuarioDoCliente()) {
             ComoUsuarioChat usuarioChat;
             try {
                 usuarioChat = UtilCRMChat.gerarUsuarioAtendimento(usuarioGestor);
@@ -93,7 +127,9 @@ public class AssincAddUserRespCanalIntranet extends Thread implements Runnable {
     public void run() {
 
         adicionarAdicionarUsuarios();
-        if (usuarioGestor != null) {
+        if (moderadores != null) {
+            definirModeradores();
+        } else if (usuarioGestor != null) {
             tornardono();
         }
 

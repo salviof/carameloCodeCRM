@@ -7,7 +7,7 @@
     xmlns:SBCRM="http://xmlns.jcp.org/jsf/composite/crm">
     <!-- Cabeçalho do chamado para celular. Versão desktop: dadosBasicosChamado.xhtml.
          Topo com título e ações rápidas (notificar, encerrar, mais opções);
-         faixa com status, abertura e número; "mais opções" abre um painel
+         faixa com status e abertura, meio a meio; "mais opções" abre um painel
          por cima do chat com as ações descritas, eventos e a descrição.
          Estilos: chamado/dadosBasicosChamadoMobile.css -->
 
@@ -75,7 +75,7 @@
                     </div>
                 </div>
 
-                <!-- ===== Faixa: status | abertura | número ===== -->
+                <!-- ===== Faixa: status | abertura (meio a meio) ===== -->
                 <div class="crc-dados-basicos-chamado-mobile__faixa">
                     <span class="crc-dados-basicos-chamado-mobile__status">
                         <ui:fragment rendered="#{not empty cc.attrs.chamado.status.icone}">
@@ -87,16 +87,10 @@
                         <i class="fa fa-calendar-o crc-dados-basicos-chamado-mobile__info-icone"></i>
                         <span class="crc-dados-basicos-chamado-mobile__info-textos">
                             <span class="crc-dados-basicos-chamado-mobile__info-rotulo">Abertura</span>
-                            <span class="crc-dados-basicos-chamado-mobile__info-valor">#{pgUtil.gerarDataHoraTextoResumido(cc.attrs.chamado.dataHoraCriacao)}</span>
+                            <span class="crc-dados-basicos-chamado-mobile__info-valor">#{pgUtil.gerarDataHoraResumido(cc.attrs.chamado.dataHoraCriacao)}</span>
                         </span>
                     </span>
-                    <span class="crc-dados-basicos-chamado-mobile__info crc-dados-basicos-chamado-mobile__info--numero">
-                        <i class="fa fa-hashtag crc-dados-basicos-chamado-mobile__info-icone"></i>
-                        <span class="crc-dados-basicos-chamado-mobile__info-textos">
-                            <span class="crc-dados-basicos-chamado-mobile__info-rotulo">Nº</span>
-                            <span class="crc-dados-basicos-chamado-mobile__info-valor">#{cc.attrs.chamado.id}</span>
-                        </span>
-                    </span>
+
                 </div>
 
                 <!-- ===== Painel "mais opções": abre por cima do chat ===== -->

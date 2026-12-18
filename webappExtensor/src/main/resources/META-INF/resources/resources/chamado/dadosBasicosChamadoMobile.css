@@ -5,7 +5,7 @@
 
    Estrutura:
      __topo    faixa verde-azulada: voltar | título | ações rápidas
-     __faixa   card branco sobreposto: status | abertura | número
+     __faixa   card branco sobreposto: status | abertura (meio a meio)
      __painel  "mais opções": abre por cima do chat (--aberto) */
 
 /* ---------- Raiz ---------- */
@@ -127,10 +127,11 @@
     color: var(--crc-dbcm-cor) !important;
 }
 
-/* ---------- Faixa: status | abertura | número ---------- */
+/* ---------- Faixa: status | abertura (duas colunas iguais) ---------- */
 .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__faixa {
     position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     gap: 12px;
     margin: -22px 0 0;
@@ -141,11 +142,12 @@
     color: var(--crc-dbcm-texto);
 }
 .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__status {
-    flex: 0 1 auto;
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     min-width: 0;
+    box-sizing: border-box;
     padding: 8px 12px;
     border-radius: 12px;
     background: var(--crc-dbcm-cor-suave);
@@ -158,14 +160,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__status > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
-}
-.crc-dados-basicos-chamado-mobile .crc-dados-basicos-chamado-mobile__info--numero {
-    margin-left: auto;
     padding-left: 12px;
     border-left: 1px solid #e3e8e8;
 }
@@ -187,6 +191,8 @@
     font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* ---------- Painel "mais opções" (sobre o chat) ---------- */
