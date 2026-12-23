@@ -298,7 +298,7 @@ public class ModuloCRMAdmin extends ControllerAbstratoSBPersistencia {
             public void regraDeNegocio() throws ErroRegraDeNegocio {
 
                 atualizarEntidade(pUsuarioCRM);
-
+                setProximoFormulario(FabAcaoCrmAdmin.CADASTRO_USUARIO_FRM_LISTAR.getRegistro().getComoFormulario());
             }
         }.dispararMensagens();
 

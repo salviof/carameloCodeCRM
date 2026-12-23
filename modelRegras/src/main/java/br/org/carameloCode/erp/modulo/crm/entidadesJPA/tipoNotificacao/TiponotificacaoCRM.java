@@ -4,6 +4,7 @@ import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.T
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.TipoMensagemMktWhatsApp;
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.ItfEntidadeExtensivelMultiplasSequencias;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampoValidadorLogico;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoObjetoSB;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.FabTipoAtributoObjeto;
 import javax.persistence.Entity;
@@ -19,6 +20,7 @@ public class TiponotificacaoCRM extends TipoNotificacao implements ComoTipoComun
 
     @ManyToOne(targetEntity = TipoMensagemMktWhatsApp.class)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA, label = "Mensagem Whatsapp")
+    @InfoCampoValidadorLogico()
     private TipoMensagemMktWhatsApp tipoMensagem;
 
     @Override

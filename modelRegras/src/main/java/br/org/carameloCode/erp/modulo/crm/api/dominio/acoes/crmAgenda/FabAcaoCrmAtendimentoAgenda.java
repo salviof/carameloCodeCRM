@@ -51,6 +51,10 @@ public enum FabAcaoCrmAtendimentoAgenda implements ComoFabricaDeAcoesPersistenci
     MINHA_AGENDA_CTR_SALVAR_RESERVA_MERGE,
     @InfoTipoAcaoFormulario(icone = "fa fa-video-camera ", nomeAcao = "Definir url da reunião")
     MINHA_AGENDA_FRM_DEFINIR_URL_REUNIAO,
+    @InfoTipoAcaoFormulario(icone = "fa fa-clock-o", nomeAcao = "Alterar horário")
+    MINHA_AGENDA_FRM_ALTERAR_HORARIO,
+    @InfoTipoAcaoController(icone = "fa fa-clock-o", nomeAcao = "Salvar novo horário")
+    MINHA_AGENDA_CTR_ALTERAR_HORARIO,
     @InfoTipoAcaoController(icone = "fa fa-ban", nomeAcao = "Remover agendamento")
     MINHA_AGENDA_CTR_REMOVER,
     @InfoTipoAcaoController(icone = "fa fa-share-alt  ", nomeAcao = "Enviar Lik Conferência online")

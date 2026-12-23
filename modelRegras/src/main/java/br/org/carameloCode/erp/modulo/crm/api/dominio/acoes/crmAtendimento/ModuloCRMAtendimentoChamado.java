@@ -8,14 +8,10 @@ import br.org.coletivoJava.fw.api.erp.chat.ERPChat;
 import br.org.coletivoJava.fw.api.erp.chat.ErroConexaoServicoChat;
 import br.org.coletivoJava.fw.api.erp.chat.ErroRegraDeNEgocioChat;
 import br.org.coletivoJava.fw.api.erp.chat.ItfErpChatService;
-import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
-import br.org.carameloCode.erp.modulo.crm.api.email.ErroEnvioEmail;
-import br.org.coletivoJava.integracoes.amazonSMS.FabIntegracaoSMS;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.chat.UtilCRMChat;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.EventoChamado;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.FabStatusChamado;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
 
@@ -31,21 +27,17 @@ import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCDataHora;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCListasObjeto;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
-import com.super_bits.modulosSB.SBCore.integracao.libRestClient.WS.conexaoWebServiceClient.ItfRespostaWebServiceSimples;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfRespostaAcaoDoSistema;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.permissoes.token.ItfTokenAcessoDinamico;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.persistence.EntityManager;
-import br.org.carameloCode.erp.modulo.crm.api.model.contatoprospecto.CPContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.api.model.pessoa.CPPessoa;
-import br.org.carameloCode.erp.modulo.crm.api.model.usuariocrmcliente.CPUsuarioCrmCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.grupo.FabGruposCRMCaramelo;
@@ -206,8 +198,6 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
 
     @InfoAcaoCRMAtendimento(acao = FabAcaoCRMAtendimento.MEUS_CHAMADOS_CTR_NOTIFICAR_CLIENTE)
     public static ItfRespostaAcaoDoSistema chamadoNotificarCliente(final ChamadoCliente pChamado) {
-        chamadoGerarCodigoAcesso(pChamado);
-
         return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pChamado), pChamado) {
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
@@ -222,69 +212,21 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 if (usuarioResponsalvel instanceof UsuarioCrmCliente) {
                     throw new ErroRegraDeNegocio("Sem permissão para notificar o cliente");
                 }
-                ConsultaDinamicaDeEntidade consultaToken = new ConsultaDinamicaDeEntidade(TokenAcessoDinamico.class, getEMResposta());
-                consultaToken.addcondicaoCampoIgualA("slugAcaoFormulario", FabAcaoCRMCliente.CHAMADO_FRM_VISUALIZAR.getRegistro().getNomeUnico());
-                consultaToken.addcondicaoCampoIgualA("codigoEntidade", String.valueOf(chamado.getId()));
-                TokenAcessoDinamico ultimoToken = null;
-                List<TokenAcessoDinamico> tokens = consultaToken.resultadoRegistros();
-                if (!tokens.isEmpty()) {
-                    UtilCRCListasObjeto.ordernarPorCampoReverso(tokens, "dataHoraCriacao");
-                    ultimoToken = tokens.get(0);
+                // O link do texto é gerado com o e-mail deste usuário
+                if (chamado.getUsuarioCliente() == null) {
+                    throw new ErroRegraDeNegocio("O chamado não tem um usuário cliente definido");
                 }
-                if (ultimoToken == null) {
-                    throw new ErroRegraDeNegocio("Nenhum token de acesso foi definido, gere um novo token e tente novamente");
+                int notificacoesAgendadas = ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_SOLICITAR_INTERACAO, chamado,
+                        ServicoNotificacao.getUsuariosClienteDoChamado(chamado));
+                if (notificacoesAgendadas == 0) {
+                    throw new ErroRegraDeNegocio("Não foi possível notificar o cliente do chamado");
                 }
-                chamado.getCliente().getCPinst(CPUsuarioCrmCliente.contatoclientevinculado).getValor();
-                String url = SBCore.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoPaginasDoSistema.PAGINA_NATIVA_TOKEN_DINAMICO_MB, ultimoToken);
 
-                url = url.replace("crm.", "atendimento.");
-                if (chamado.isNotificarViaEmail()) {
-
-                    String textoEmail = "Olá, " + chamado.getUsuarioCliente().getNome() + " atualizei o seu chamado, você pode usar <a href=\"" + url + "\" > ESTE LINK</a> para acessar informações sobre o chamado, obrigado. <br/>";
-
-                    List<ContatoProspecto> contatos = new ArrayList();
-                    contatos.add(chamado.getCliente().getContatoClienteVinculado());
-                    try {
-                        for (ContatoProspecto ct : contatos) {
-                            ERPCrm.CARAMELO_CODE_EXTENCAO.getImplementacaoDoContexto().enviarEMailAplicandoModeloAssinatura(chamado.getAtendenteResponsavel(), ct, "Atualização sobre :" + chamado.getTitulo(), textoEmail);
-                        }
-
-                    } catch (ErroEnvioEmail ex) {
-                        throw new ErroRegraDeNegocio("Falha enviando e-mail para cliente");
-                    } catch (Throwable t) {
-                        throw new ErroRegraDeNegocio("Falha enviando e-mail para cliente");
-                    }
-                }
-                String telefone;
-                if (chamado.isNotificarViaSMS()) {
-                    String textoSMS = "Olá " + chamado.getUsuarioCliente().getNome() + " atualizei o seu chamdo acesse rápido pelo link " + url;
-                    telefone = (String) chamado.getCliente().getContatoClienteVinculado().getCampoInstanciadoByNomeOuAnotacao(CPContatoProspecto.celularformatointernacional).getValor();
-                    if (UtilCRCStringValidador.isNuloOuEmbranco(telefone)) {
-                        chamado.setNotificarViaSMS(false);
-                    } else {
-                        ItfRespostaWebServiceSimples resposta = FabIntegracaoSMS.ENVIAR_MENSAGEM.getAcao(telefone, textoSMS).getResposta();
-                        String respostaStr = resposta.getRespostaTexto();
-                        if (!resposta.isSucesso()) {
-                            throw new ErroRegraDeNegocio("Falha enviando SMS para " + telefone + " - Erro:" + respostaStr);
-                        }
-                    }
-                }
                 EventoChamado novoEvento = new EventoChamado();
                 novoEvento.setChamado(chamado);
                 novoEvento.setDataHora(new Date());
-                StringBuilder fraseEvento = new StringBuilder();
-                fraseEvento.append(usuarioResponsalvel.getNome()).append(" notificou  " + chamado.getCliente().getContatoClienteVinculado().getNome());
-                if (chamado.isNotificarViaSMS() && chamado.isNotificarViaEmail()) {
-                    fraseEvento.append(" via SMS (" + chamado.getCliente().getContatoClienteVinculado().getCelular() + ") e e-mail (" + chamado.getCliente().getContatoClienteVinculado().getEmail() + ")");
-                } else {
-                    if (chamado.isNotificarViaEmail()) {
-                        fraseEvento.append(" via e-mail (" + chamado.getCliente().getContatoVinculado().getEmail() + ")");
-                    } else {
-                        fraseEvento.append(" via SMS (" + chamado.getCliente().getContatoClienteVinculado().getTelefone() + ")");
-                    }
-                }
                 novoEvento.setAgente(usuarioResponsalvel);
-                novoEvento.setDescricao(fraseEvento.toString());
+                novoEvento.setDescricao(usuarioResponsalvel.getNome() + " notificou " + chamado.getUsuarioCliente().getNome());
                 atualizarEntidade(novoEvento);
 
             }
@@ -339,6 +281,33 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                     throw new ErroRegraDeNegocio("Falha criando chamado:" + ex.getMessage());
                 }
 
+            }
+        }.getResposta();
+    }
+
+    /**
+     * Alterna o encaminhamento das mensagens do chamado para o WhatsApp do
+     * cliente (padrão: ativo). O estado é entregue ao serviço de integração
+     * Matrix + WhatsApp pelo ServletCNPJPorCelular.
+     */
+    @InfoAcaoCRMAtendimento(acao = FabAcaoCRMAtendimento.MEUS_CHAMADOS_CTR_ATIVAR_DESATIVAR_ENCAMINHAMENTO)
+    public static ItfRespostaAcaoDoSistema chamadoAtivarDesativarEncaminhamento(final ChamadoCliente pChamado) {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pChamado), pChamado) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                if (pChamado.getId() == null) {
+                    throw new ErroRegraDeNegocio("Salve o chamado antes de alterar o encaminhamento para o WhatsApp");
+                }
+                ChamadoCliente chamado = loadEntidade(pChamado);
+                boolean encaminhar = !chamado.isEcaminharMensagemWhatzap();
+                chamado.setEcaminharMensagemWhatzap(encaminhar);
+                setRetorno(atualizarEntidade(chamado));
+                if (encaminhar) {
+                    addAviso("Encaminhamento para o WhatsApp ativado: as mensagens do chamado voltam a ser enviadas ao cliente pelo WhatsApp");
+                } else {
+                    addAlerta("Encaminhamento para o WhatsApp desativado: as mensagens do chamado não serão enviadas ao cliente pelo WhatsApp");
+                }
+                setProximoFormulario(FabAcaoCRMAtendimento.MEUS_CHAMADOS_FRM_CHAMADOS_ATENDER.getRegistro().getComoFormulario());
             }
         }.getResposta();
     }
@@ -422,7 +391,8 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 chamado.getAtendentesConvidados().size();
 
                 if (!aguardandoAtendimento && usuarioAntigo != null) {
-                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, chamado, usuarioAntigo);
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, chamado,
+                            ServicoNotificacao.getEquipeAvisadaDaTransferencia(chamado, usuarioAntigo, usuario));
                     ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE, chamado, usuario);
                 }
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_EM_ATENDIMENTO, chamado,
@@ -445,8 +415,6 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 try {
                     em = UtilSBPersistencia.getEMPadraoNovo();
                     ChamadoCliente chamadoNotificacao = UtilSBPersistencia.loadEntidade(pChamado, em);
-
-                    ServicoNotificacao.notificarChamadoCliente(FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_FINALIZADO, chamadoNotificacao);
 
                     try {
                         //
@@ -530,6 +498,8 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 novoEvento.setAgente((UsuarioCRM) SBCore.getUsuarioLogado());
                 novoEvento.setDescricao("Chamado Finalizado");
                 atualizarEntidade(novoEvento);
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_FINALIZADO, chamado,
+                        ServicoNotificacao.getUsuariosClienteDoChamado(chamado));
                 setProximoFormulario(FabAcaoCRMCliente.CHAMADO_FRM_LISTAR.getRegistro().getComoFormulario());
 
             }
@@ -605,10 +575,12 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 atualizarEntidade(novoEvento);
 
                 if (usuarioAntigo != null) {
-                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, chamado, usuarioAntigo);
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO, chamado,
+                            ServicoNotificacao.getEquipeAvisadaDaTransferencia(chamado, usuarioAntigo, usuarioNovo));
                     ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_VOCE, chamado, usuarioNovo);
                 } else {
-                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamado, usuarioNovo);
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO, chamado,
+                            ServicoNotificacao.getEquipeDoChamado(chamado));
                 }
                 ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO, chamado,
                         ServicoNotificacao.getUsuariosClienteDoChamado(chamado));

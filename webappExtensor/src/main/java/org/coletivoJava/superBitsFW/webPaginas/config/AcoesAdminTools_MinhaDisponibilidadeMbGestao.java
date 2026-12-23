@@ -24,6 +24,11 @@ public class AcoesAdminTools_MinhaDisponibilidadeMbGestao
 				.getAcaoDoSistemaByNomeUnico("FabAcaoAgendaMentoPublico.MINHA_DISPONIBILIDADE_FRM_LISTAR_MINAS_DISPONIBILIDADES");
 	}
 
+	public ItfAcaoFormularioEntidade getMinhaDisponibilidadeFrmListarMinasDisponibilidadesAtivas() {
+		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoAgendaMentoPublico.MINHA_DISPONIBILIDADE_FRM_LISTAR_MINAS_DISPONIBILIDADES_ATIVAS");
+	}
+
 	public ItfAcaoFormularioEntidade getMinhaDisponibilidadeFrmListarTodas() {
 		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoAgendaMentoPublico.MINHA_DISPONIBILIDADE_FRM_LISTAR_TODAS");

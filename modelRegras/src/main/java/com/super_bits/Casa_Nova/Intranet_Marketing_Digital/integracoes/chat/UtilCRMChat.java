@@ -439,6 +439,19 @@ public class UtilCRMChat {
 
     }
 
+    /**
+     * Publica uma mensagem na sala do chamado com o usuário admin do chat,
+     * criando a sala se ela ainda não existir.
+     */
+    public static void enviarMensagemAdminSalaChamado(ChamadoCliente pChamado, String pMensagem) throws ErroConexaoServicoChat, ErroRegraDeNEgocioChat {
+        ComoChatSalaBean sala = gerarSalaChamado(pChamado);
+        // sem código de mensagem, o serviço gera um único (o Matrix descarta código repetido)
+        String codigoEvento = chatService.salaEnviarMesagem(sala, chatService.getUsuarioAdmin(), null, pMensagem);
+        if (codigoEvento == null) {
+            throw new ErroConexaoServicoChat("A mensagem não foi enviada na sala do chamado " + pChamado.getId());
+        }
+    }
+
     public synchronized static ComoChatSalaBean gerarSalaDebate(Pessoa pPessoa) throws ErroConexaoServicoChat, ErroRegraDeNEgocioChat {
 
         EntityManager em = UtilSBPersistencia.getEMPadraoNovo();

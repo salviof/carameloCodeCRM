@@ -5,8 +5,8 @@ import javax.enterprise.context.ApplicationScoped;
 import java.io.Serializable;
 import com.super_bits.modulosSB.SBCore.UtilGeral.MapaAcoesSistema;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.permissoes.ItfAcaoFormulario;
-import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.permissoes.ItfAcaoFormularioEntidade;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.acoes.ComoAcaoControllerEntidade;
+import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.permissoes.ItfAcaoFormularioEntidade;
 
 @Named
 @ApplicationScoped
@@ -15,6 +15,11 @@ public class AcoesAtendimentoCrm_MeusChamadosMbGestao implements Serializable {
 	public ItfAcaoFormulario getMeusChamadosMbGestao() {
 		return (ItfAcaoFormulario) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMAtendimento.MEUS_CHAMADOS_MB_GESTAO");
+	}
+
+	public ComoAcaoControllerEntidade getMeusChamadosCtrAtivarDesativarEncaminhamento() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMAtendimento.MEUS_CHAMADOS_CTR_ATIVAR_DESATIVAR_ENCAMINHAMENTO");
 	}
 
 	public ItfAcaoFormularioEntidade getMeusChamadosFrmNovo() {

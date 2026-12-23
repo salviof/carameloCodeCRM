@@ -80,7 +80,9 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
     @InfoObjetoDaFabrica(id = 1000026, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: solicitação de orçamento atendida")
     NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA,
     @InfoObjetoDaFabrica(id = 1000027, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: novo responsável pelo chamado")
-    NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO;
+    NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO,
+    @InfoObjetoDaFabrica(id = 1000028, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: arquivo solicitado enviado pelo cliente")
+    NOTIFICACAO_SOLICITACAO_CLIENTE_ARQUIVO_ENVIO;
 
     @Override
     public ComoTipoComunicCRM getRegistro() {
@@ -108,6 +110,8 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 ((TiponotificacaoCRM) tipoCRM).setAssunto("[atendenteResponsavel.nome] solicita sua interação, sobre o chamado [id]");
                 ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("Entre em contato <a href='[linkUrlAcessoCliente]' > neste link </a>:  referente ao chamado [id], sobre  [tipoChamado.nome] ");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ChamadoCliente.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
                 break;
             case NOTIFICACAO_RESPONSAVEIS_CHAMADO_ABERTO:
                 ((TiponotificacaoCRM) tipoCRM).setAssunto("Atendimento chamado [id] para [pessoa.nome], foi iniciado");
@@ -128,34 +132,36 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 break;
             case NOTIFICAR_CLIENTE_AGENDA_REUNIAO_ALTERACAO_HORARIO:
                 ((TiponotificacaoCRM) tipoCRM).setAssunto("O Horário da reunião foi alterado");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("O horário da reunião foi alterado");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("Olá, [atendidoResponsavel.nome]. O horário da reunião sobre <i>'[tipoAgendamento.nome]'</i> com [atendenteResponsavel.nome] foi alterado para [inicioReservaAtendente].");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
                 break;
             case NOTIFICAR_CLIENTE_AGENDA_REUNIAO_LINK_REUNIAO:
                 ((TiponotificacaoCRM) tipoCRM).setAssunto("Segue o link para reunião");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("Segue o link para reunião [linkConferencia]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("A reunião agendada com [atendenteResponsavel.nome] iniciou, segue o link para acesso: [linkConferencia]");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaSMS(true);
                 break;
             case NOTIFICAR_ATENDENTE_CLIENTE_MARCOU_NA_AGENDA:
-                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], agendou uma reunião com você!");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], agendou uma reunião com você, dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], agendou uma reunião com [atendenteResponsavel.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], agendou uma reunião com [atendenteResponsavel.nome], dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ChamadoCliente.class.getSimpleName());
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
                 break;
             case NOTIFICAR_ATENDENTE_CLIENTE_CONFIRMOU_AGENDA:
-                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], confirmou  a reunião com você!");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], confirmou a reunião, dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], confirmou a reunião com [atendenteResponsavel.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], confirmou a reunião com [atendenteResponsavel.nome], dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
 
                 break;
             case NOTIFICAR_ATENDENTE_CLIENTE_CANCELOU:
-                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], CANCELOU  a reunião com você!");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], CANCELOU a reunião, dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], CANCELOU a reunião com [atendenteResponsavel.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], CANCELOU a reunião com [atendenteResponsavel.nome], dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
                 break;
             case NOTIFICAR_ATENDENTE_LEAD_MARCOU_CONSULTORIA:
-                ((TiponotificacaoCRM) tipoCRM).setAssunto("Novo Lead: [pessoaRelacionada], agendou uma reunião com você!");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], agendou uma reunião com você, na sua agenda pública dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("Novo Lead: [pessoaRelacionada], agendou uma reunião com [atendenteResponsavel.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], da empresa [pessoaRelacionada], agendou uma reunião com [atendenteResponsavel.nome], pela agenda pública, dia [inicioReservaAtendente], sobre [tipoAgendamento.nome] ");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ReservaHorarioCRM.class.getSimpleName());
                 break;
             case NOTIFICACAO_RESPONSAVEIS_CHAMADO_TRANSFERIDO_PARA_OUTRO:
@@ -172,6 +178,7 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 ((TiponotificacaoCRM) tipoCRM).setAssunto("[usuarioCliente.nome] fechou o chamado  [id]");
                 ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[usuarioCliente.nome] fechou o chamado [id], '[titulo]', descrição: [descricao] você pode reabrir-lo pelo link:  [link:FabAcaoCRMAtendimento.MEUS_CHAMADOS_FRM_CHAMADOS_ATENDER]");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ChamadoCliente.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
                 break;
             case NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO:
                 //String conteudo = pSolicitacao.getUsuarioSolicitante().getNome() + " solicita um arquivo em " + pSolicitacao.getCategoriaArqEquipe().getNome()
@@ -228,12 +235,12 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 break;
             case NOTIFICACAO_SOLICITACAO_EQUIPE_CHAMADO:
                 ((TipoNtfrCRMUsrToUsr) tipoCRM).setAssunto("[usuarioSolicitante.nome] solicita atendimento do chamado [chamado.id]");
-                ((TipoNtfrCRMUsrToUsr) tipoCRM).setConteudoHTML("Olá, [contatoPessoa.nome], [usuarioSolicitante.nome] Solicita sua interação em relação ao chamado [chamado.resumoDescricao], \" <blockquote>\n"
+                ((TipoNtfrCRMUsrToUsr) tipoCRM).setConteudoHTML("Olá, [usuarioSolicitado.nome], [usuarioSolicitante.nome] Solicita sua interação em relação ao chamado [chamado.resumoDescricao], \" <blockquote>\n"
                         + "  <p>[observacao]</p>\n" + "</blockquote> </p>"
                         + "para interagir com o chamado acesse: [link:FabAcaoCRMAtendimento.MEUS_CHAMADOS_FRM_CHAMADOS_DEFINIR_ATENDIMENTO]"
                         + ""
                         + "");
-                ((TipoNtfrCRMUsrToUsr) tipoCRM).setNomeEntidadeReferencia(SolicitacaoArquivoCliente.class.getSimpleName());
+                ((TipoNtfrCRMUsrToUsr) tipoCRM).setNomeEntidadeReferencia(SolicitacaoChamado.class.getSimpleName());
                 ((TipoNtfrCRMUsrToUsr) tipoCRM).setNotificarViaMenu(true);
                 ((TipoNtfrCRMUsrToUsr) tipoCRM).setNotificarViaTelaDeBLoqueio(true);
                 ((TipoNtfrCRMUsrToUsr) tipoCRM).setNotificarViaSMS(true);
@@ -285,8 +292,8 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
                 break;
             case NOTIFICAR_SOLICITACAO_CONFIRMADA_CLIENTE:
-                ((TiponotificacaoCRM) tipoCRM).setAssunto("[pessoaRelacionada], confirmou  a reunião com você!");
-                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[atendidoResponsavel.nome], sobre [pessoaRelacionada], respondeu [descricaoConfirmacao] , sobre [observação]");
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[contatoPessoa.nome], respondeu!");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[contatoPessoa.nome], de [pessoa.nome], respondeu: [descricaoConfirmacao], sobre: [observacao]");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(SolicitacaoConfirmacaoCliente.class.getSimpleName());
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
@@ -317,6 +324,15 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                         + "O assunto do chamado é: <h3>[descricao]</h3>");
                 ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(ChamadoCliente.class.getSimpleName());
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
+                break;
+            case NOTIFICACAO_SOLICITACAO_CLIENTE_ARQUIVO_ENVIO:
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[contatoPessoa.nome] enviou o arquivo solicitado de [pessoa.nomeCurto]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[contatoPessoa.nome] atendeu a sua solicitação e enviou um arquivo em [categoriaArqCliente.nome], de [pessoa.nome]."
+                        + " <p> Acesse a pasta em: [link:FabAcaoCRMAtendimento.DOCUMENTOS_PESSOA_FRM_LISTAR_PASTAS_CLIENTE] </p>");
+                ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(SolicitacaoArquivoCliente.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
                 break;
 
@@ -358,6 +374,7 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 return SolicitacaoArquivoEquipe.class.getSimpleName();
 
             case NOTIFICACAO_SOLICITACAO_ARQUIVO_DA_EQUIPE_AO_CLIENTE:
+            case NOTIFICACAO_SOLICITACAO_CLIENTE_ARQUIVO_ENVIO:
                 return SolicitacaoArquivoCliente.class.getSimpleName();
 
             case NOTIFICACAO_SOLICITACAO_CONFIRMACAO_AO_CLIENTE:

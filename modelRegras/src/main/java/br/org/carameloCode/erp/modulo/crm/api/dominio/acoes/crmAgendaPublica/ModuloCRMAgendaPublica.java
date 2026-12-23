@@ -26,12 +26,8 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNo
 import static br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_MARCOU_NA_AGENDA;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRMLead;
-import br.org.carameloCode.erp.modulo.notificacao.api.ERPNotificacoes;
-import br.org.carameloCode.erp.modulo.notificacao.api.ErroGerandoNotificacao;
 import br.org.carameloCode.erp.modulo.notificacao.api.FabAcaoNotificacaoPadraoSB;
-import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.notificacao.NotificacaoSB;
 import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.notificacao.NotificacaoUsrParaUsr;
-import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.TipoNotificacao;
 import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.TipoNotificacaoUsrComUsr;
 import com.google.common.collect.Lists;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.regras_de_negocio_e_controller.intranetMarketingDigital.controller.ServicoNotificacao;
@@ -141,29 +137,14 @@ public class ModuloCRMAgendaPublica extends ControllerAbstratoSBPersistencia {
     @InfoAcaoaAcessoAnonimoCRM(acao = FabAcaoAcessoAnonimoIntranet.RESERVA_PUBLICA_CTR_CANCELAR)
     public static ItfRespostaAcaoDoSistema reservaPubHorarioCancelar(ReservaHorarioCRM pReserva) {
 
-        final String nomeCliente;
-        final String tipoChamado;
-        if (pReserva.getPessoaRelacionada() == null) {
-            nomeCliente = "Cliente indefinodo";
-            tipoChamado = "Tipo Agenda indefinida";
-        } else {
-            nomeCliente = pReserva.getPessoaRelacionada().getNome();
-            tipoChamado = pReserva.getTipoAgendamento().getNome();
-        }
-
         return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pReserva), pReserva) {
             @Override
             public void executarAcoesFinais() throws ErroEmBancoDeDados {
                 super.executarAcoesFinais();
-                try {
-                    if (isSucesso()) {
-                        MapaHorariosDisponiveis.removerReservaAtendente((ReservaHorario) getRetorno());
-                        ServicoNotificacao.notificarReservaAtendente(FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_CANCELOU, pReserva);
-                    }
-                } catch (Throwable t) {
-
+                // Sem retorno quando a reserva confirmada apenas voltou para agendada
+                if (isSucesso() && getRetorno() instanceof ReservaHorario) {
+                    MapaHorariosDisponiveis.removerReservaAtendente((ReservaHorario) getRetorno());
                 }
-
             }
 
             @Override
@@ -179,6 +160,8 @@ public class ModuloCRMAgendaPublica extends ControllerAbstratoSBPersistencia {
                     reserva.setStatus((StatusReserva) FabStatusReservaHorario.AGENDADO.getRegistro());
                 } else {
                     setRetorno(reserva);
+                    ServicoNotificacao.notificarAntesDeRemover(this, FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_CANCELOU, reserva,
+                            ServicoNotificacao.getEquipeDaReserva(reserva));
                     removerEntidade(reserva);
                     setProximoFormulario(FabAcaoAcessoAnonimoIntranet.RESERVA_PUBLICA_FRM_LISTAR_HORARIOS.getRegistro().getComoFormulario());
                 }
@@ -196,12 +179,9 @@ public class ModuloCRMAgendaPublica extends ControllerAbstratoSBPersistencia {
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 ReservaHorario reserva = loadEntidade(pReserva);
                 reserva.setStatus(FabStatusReservaHorario.CONFIRMADO.getRegistro());
-                try {
-                    ServicoNotificacao.notificarReservaAtendente(FabTipoNotificacao.NOTIFICAR_SOLICITACAO_CONFIRMADA_CLIENTE, pReserva);
-                } catch (Throwable t) {
-
-                }
-                atualizarEntidade(reserva);
+                ReservaHorario reservaConfirmada = atualizarEntidade(reserva);
+                ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_CONFIRMOU_AGENDA, reservaConfirmada,
+                        ServicoNotificacao.getEquipeDaReserva(reservaConfirmada));
             }
         }.getResposta();
 
@@ -210,6 +190,7 @@ public class ModuloCRMAgendaPublica extends ControllerAbstratoSBPersistencia {
     @InfoAcaoaAcessoAnonimoCRM(acao = FabAcaoAcessoAnonimoIntranet.RESERVA_PUBLICA_CTR_RESERVAR)
     public static ItfRespostaAcaoDoSistema reservaPublicaReservar(ReservaHorarioCRM pReserva) {
 
+        final boolean[] leadNovo = {false};
         ItfRespostaAcaoDoSistema respCadastroContato = new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pReserva), pReserva) {
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
@@ -282,6 +263,7 @@ public class ModuloCRMAgendaPublica extends ControllerAbstratoSBPersistencia {
 
                 }
                 if (pessoa.getId() == null) {
+                    leadNovo[0] = true;
                     ItfRespostaAcaoDoSistema respostaCadastroNovoProsp = ModuloCRMAtendimento.prospectoSalvar(pessoa);
                     setRetorno(respostaCadastroNovoProsp.getRetorno());
                     if (!respostaCadastroNovoProsp.isSucesso()) {
@@ -311,29 +293,12 @@ public class ModuloCRMAgendaPublica extends ControllerAbstratoSBPersistencia {
                     setRetorno(reserva);
                     setProximoFormulario(FabAcaoAcessoAnonimoIntranet.RESERVA_PUBLICA_FRM_RESERVA_CONCLUIDA.getRegistro().getComoFormulario());
 
-                    NotificacaoSB notificacaoAtendente;
-                    try {
-
-                        notificacaoAtendente = ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                                .gerarNotificacao((TipoNotificacao) FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_MARCOU_NA_AGENDA.getRegistro(getEm()),
-                                        reserva.getAtendenteResponsavel(),
-                                        reserva);
-                        adicionarNotificacoesSucesso(notificacaoAtendente);
-
-                    } catch (ErroGerandoNotificacao ex) {
-                        addAviso("Falha registrando notificação do atendente");
-                    }
-                    NotificacaoSB notificacaoCliente;
-                    try {
-
-                        notificacaoCliente = ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                                .gerarNotificacao((TipoNotificacao) FabTipoNotificacao.NOTIFICAR_CLIENTE_AGENDA_REUNIAO.getRegistro(getEm()),
-                                        reserva.getAtendidoResponsavel(),
-                                        reserva);
-                        adicionarNotificacoesSucesso(notificacaoCliente);
-                    } catch (ErroGerandoNotificacao ex) {
-                        addAviso("Falha registrando notificações");
-                    }
+                    ServicoNotificacao.notificar(this, leadNovo[0]
+                            ? FabTipoNotificacao.NOTIFICAR_ATENDENTE_LEAD_MARCOU_CONSULTORIA
+                            : FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_MARCOU_NA_AGENDA,
+                            reserva, ServicoNotificacao.getEquipeDaReserva(reserva));
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICAR_CLIENTE_AGENDA_REUNIAO, reserva,
+                            ServicoNotificacao.getUsuariosClienteDaReserva(reserva));
 
                 }
             }.getResposta();

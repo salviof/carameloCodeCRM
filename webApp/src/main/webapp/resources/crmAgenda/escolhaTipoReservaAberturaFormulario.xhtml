@@ -26,7 +26,8 @@
     <!-- IMPLEMENTATION -->
     <cc:implementation>
         <h:outputStylesheet name="agenda.css" library="crmAgenda"/>
-        <p:staticMessage severity="info" summary="Atenção" detail="Nenhum Tipo de atendimento disponível para #{cc.attrs.atendente}. Verifique as disponibilidades" />
+        <p:staticMessage severity="info" summary="Atenção" detail="Selecione o tipo de reserva" rendered="#{not empty cc.attrs.tiposDisponiveis}" />
+        <p:staticMessage severity="info" summary="Atenção" detail="Nenhum Tipo de reserva disponível para #{cc.attrs.atendente}. Verifique as disponibilidades" rendered="#{empty cc.attrs.tiposDisponiveis}" />
         <h:panelGroup styleClass="Container12 OrganizadorContainer" layout="block">
             <c:forEach items="#{cc.attrs.tiposDisponiveis}"
                        var="tipoAgenda"

@@ -1,0 +1,199 @@
+/* === crc-disponibilidade-lista === */
+/* Grade opcional para a tela que lista os cards: várias colunas no desktop, uma no mobile */
+.crc-disponibilidade-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+}
+
+/* === crc-disponibilidade === */
+.crc-disponibilidade {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e2e5ea;
+    border-radius: 10px;
+    color: #2f3742;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.crc-disponibilidade--inativa {
+    background: #f7f8f9;
+}
+
+.crc-disponibilidade--clicavel {
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.crc-disponibilidade--clicavel:hover {
+    border-color: #b4bdc9;
+    box-shadow: 0 3px 10px rgba(30, 41, 59, .1);
+}
+
+.crc-disponibilidade__link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+
+.crc-disponibilidade__link:focus-visible {
+    outline: 2px solid #2563a8;
+    outline-offset: 2px;
+}
+
+.crc-disponibilidade__texto-acessivel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.crc-disponibilidade__cabecalho,
+.crc-disponibilidade__tipo-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+
+.crc-disponibilidade__horario {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.crc-disponibilidade__situacao,
+.crc-disponibilidade__modalidade {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.crc-disponibilidade__situacao {
+    background: #e3f4e8;
+    color: #1d6b37;
+}
+
+.crc-disponibilidade--inativa .crc-disponibilidade__situacao {
+    background: #e6e8eb;
+    color: #555e6a;
+}
+
+.crc-disponibilidade__periodo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    color: #5a6472;
+}
+
+.crc-disponibilidade__dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.crc-disponibilidade__dia {
+    position: relative;
+    padding: 5px 0;
+    border: 1px dashed #d5dae1;
+    border-radius: 6px;
+    color: #6b7480;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.crc-disponibilidade__dia--ativo {
+    background: #e3f4e8;
+    border: 1px solid #a9d8b8;
+    color: #1d6b37;
+    font-weight: 600;
+}
+
+.crc-disponibilidade--inativa .crc-disponibilidade__dia--ativo {
+    background: #e6e8eb;
+    border-color: #c5cad1;
+    color: #555e6a;
+}
+
+.crc-disponibilidade__tipo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid #e9ecf0;
+}
+
+.crc-disponibilidade__tipo:last-child {
+    padding-bottom: 0;
+}
+
+.crc-disponibilidade__tipo-nome {
+    font-weight: 600;
+}
+
+.crc-disponibilidade__modalidade {
+    background: #e5effa;
+    color: #1f568f;
+}
+
+.crc-disponibilidade__modalidade--presencial {
+    background: #fbeedd;
+    color: #8a4f0c;
+}
+
+.crc-disponibilidade__detalhes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    color: #5a6472;
+    font-size: 13px;
+}
+
+.crc-disponibilidade__detalhe strong {
+    color: #2f3742;
+    font-weight: 600;
+}
+
+.crc-disponibilidade__filtro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.crc-disponibilidade__filtro-titulo {
+    flex-basis: 100%;
+    color: #5a6472;
+}
+
+.crc-disponibilidade__etiqueta {
+    padding: 2px 8px;
+    background: #f0f2f5;
+    border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crc-disponibilidade--clicavel {
+        transition: none;
+    }
+}

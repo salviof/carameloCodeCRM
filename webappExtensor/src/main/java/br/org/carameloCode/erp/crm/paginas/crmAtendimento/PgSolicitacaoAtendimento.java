@@ -46,6 +46,7 @@ import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.consultaDinamica.ConsultaDinamicaDeEntidade;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.CarameloCode;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.acoes.ComoAcaoDoSistema;
+import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.permissoes.ItfAcaoFormulario;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.permissoes.ItfAcaoFormularioEntidade;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -120,6 +121,17 @@ public class PgSolicitacaoAtendimento extends MB_paginaCadastroEntidades<Solicit
     public void inicio() {
         definirPArametros();
         definirAcoesDisponiveis();
+    }
+
+    @Override
+    protected void autoExecAlterarFormulario(ItfAcaoFormulario pAcao, boolean pAlterouEntidadeSelecionada) {
+        if (pAcao.getEnumAcaoDoSistema().equals(FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO)) {
+            if (getEntidadeSelecionada().getUsuarioSolicitado() != null && getEntidadeSelecionada().getUsuarioSolicitado().equals(CarameloCode.getUsuarioLogado())) {
+                pAcao = FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro().getComoFormulario();
+                setAcaoSelecionada(FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro().getComoFormulario());
+            }
+        }
+        super.autoExecAlterarFormulario(pAcao, pAlterouEntidadeSelecionada); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
     }
 
     public void definirAcoesDisponiveis() {

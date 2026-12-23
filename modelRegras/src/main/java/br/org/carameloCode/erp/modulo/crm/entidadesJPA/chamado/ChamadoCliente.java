@@ -159,8 +159,7 @@ public class ChamadoCliente extends EntidadeSimplesORM implements ComoTemStatus 
     private Date dataHoraUltimaInteracao;
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.VERDADEIRO_FALSO)
-    @Transient
-    private boolean ecaminharMensagemWhatzap;
+    private boolean ecaminharMensagemWhatzap = true;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(name = "chamado_dadoComplementar",
@@ -325,6 +324,14 @@ public class ChamadoCliente extends EntidadeSimplesORM implements ComoTemStatus 
 
     public void setNotificarViaEmail(boolean notificarViaEmail) {
         this.notificarViaEmail = notificarViaEmail;
+    }
+
+    public boolean isEcaminharMensagemWhatzap() {
+        return ecaminharMensagemWhatzap;
+    }
+
+    public void setEcaminharMensagemWhatzap(boolean ecaminharMensagemWhatzap) {
+        this.ecaminharMensagemWhatzap = ecaminharMensagemWhatzap;
     }
 
     public SatisfacaoChamado getSatisfacao() {

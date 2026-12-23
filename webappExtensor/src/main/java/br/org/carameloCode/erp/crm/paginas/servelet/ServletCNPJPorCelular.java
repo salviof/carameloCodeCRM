@@ -173,6 +173,8 @@ public class ServletCNPJPorCelular extends HttpServlet {
                         chamadoJson.add("descricao", UtilCRCHtmlFormat.gerarMarkdownDeWhatsapp(chamado.getDescricao()));
                         chamadoJson.add("id", chamado.getId());
                         chamadoJson.add("status", chamado.getStatus().getStatusEnum().toString());
+                        // false = o atendente desativou o envio das mensagens do chamado para o WhatsApp
+                        chamadoJson.add("encaminharMensagemWhatsapp", chamado.isEcaminharMensagemWhatzap());
                         if (chamado.getAtendenteResponsavel() != null) {
                             chamadoJson.add("atendenteResponsavel", chamado.getAtendenteResponsavel().getEmail());
                         }

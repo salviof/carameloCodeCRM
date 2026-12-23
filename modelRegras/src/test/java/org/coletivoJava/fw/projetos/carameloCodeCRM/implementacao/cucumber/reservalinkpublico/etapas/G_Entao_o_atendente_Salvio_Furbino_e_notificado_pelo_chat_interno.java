@@ -16,7 +16,7 @@ public class G_Entao_o_atendente_Salvio_Furbino_e_notificado_pelo_chat_interno {
 
         boolean ntfRegistrado = CarameloCode.getServicoComunicacao()
                 .getArmazenamento()
-                .isNotificacaoExiste(FabTipoNotificacao.NOTIFICAR_ATENDENTE_CLIENTE_MARCOU_NA_AGENDA.getRegistro(),
+                .isNotificacaoExiste(FabTipoNotificacao.NOTIFICAR_ATENDENTE_LEAD_MARCOU_CONSULTORIA.getRegistro(),
                         usuario, FluxoAgendaPublicaReserva.RESERVA);
         Assert.assertTrue("Notificação não foi encontrada", ntfRegistrado);
     }

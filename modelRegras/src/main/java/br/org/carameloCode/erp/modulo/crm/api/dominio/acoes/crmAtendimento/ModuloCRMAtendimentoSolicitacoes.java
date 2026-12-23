@@ -19,12 +19,8 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoCo
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoOrcamento;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao;
 import br.org.carameloCode.erp.modulo.notificacao.api.ERPNotificacoes;
-import br.org.carameloCode.erp.modulo.notificacao.api.ErroGerandoNotificacao;
-import br.org.carameloCode.erp.modulo.notificacao.api.FabAcaoNotificacaoPadraoSB;
 import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.notificacao.NotificacaoSB;
-import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.notificacao.NotificacaoUsrParaUsr;
-import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.TipoNotificacao;
-import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.TipoNotificacaoUsrComUsr;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.regras_de_negocio_e_controller.intranetMarketingDigital.controller.ServicoNotificacao;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
 import com.super_bits.modulosSB.Persistencia.dao.ControllerAbstratoSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.ErroEmBancoDeDados;
@@ -35,9 +31,11 @@ import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringGerador;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfRespostaAcaoDoSistema;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
+import com.super_bits.modulosSB.SBCore.modulos.comunicacao.ERPTipoCanalComunicacao;
+import org.coletivojava.fw.api.tratamentoErros.FabErro;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
 import com.super_bits.modulosSB.SBCore.modulos.comunicacao.ComoDialogo;
 import com.super_bits.modulosSB.SBCore.modulos.comunicacao.FabStatusComunicacao;
-import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
 import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 
 /**
@@ -73,16 +71,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                     String url = CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.MEUS_ORCAMENTOS_FRM_EDITAR, ((SolicitacaoOrcamento) pSOlicitacao).getOrcamento());
                     setUrlDestinoSucesso(url);
 
-                    NotificacaoSB notificacao;
-                    try {
-                        notificacao = ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto().gerarNotificacao((TipoNotificacao) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA.getRegistro(getEm()),
-                                pSOlicitacao.getUsuarioSolicitante(), solicitacao);
-
-                    } catch (ErroGerandoNotificacao ex) {
-                        throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                    }
+                    ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA, solicitacao,
+                            CarameloCode.getUsuarioLogado(), pSOlicitacao.getUsuarioSolicitante());
                     solicitacao = atualizarEntidade(solicitacao);
-                    adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
 
                 }
 
@@ -143,21 +134,10 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 pSOlicitacao.setFoiRecebida(false);
                 SolicitacaoChamado solicitacaoChamado = atualizarEntidade(pSOlicitacao);
 
-                NotificacaoSB notificacao;
-                try {
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_CHAMADO, solicitacaoChamado,
+                        solicitacaoChamado.getUsuarioSolicitante(), solicitacaoChamado.getUsuarioSolicitado());
+                solicitacaoChamado.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
 
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_CHAMADO.getRegistro(getEm()),
-                                    solicitacaoChamado.getUsuarioSolicitante(),
-                                    solicitacaoChamado.getUsuarioSolicitado(),
-                                    solicitacaoChamado);
-                    solicitacaoChamado.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
 
             }
@@ -196,21 +176,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 if (solicitacaoCriada.getId() == null) {
                     throw new ErroRegraDeNegocio("Falha criando solicitação");
                 }
-                NotificacaoSB notificacao;
-                try {
-                    TipoNotificacaoUsrComUsr tipoNotificacao = (TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ATUALIZACAO_ARQUIVO.getRegistro(getEm());
-                    System.out.println(tipoNotificacao.getNomeEntidadeReferencia());
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios(tipoNotificacao,
-                                    pSolicitacao.getUsuarioSolicitante(),
-                                    pSolicitacao.getUsuarioSolicitado(),
-                                    solicitacaoCriada);
-
-                    solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ATUALIZACAO_ARQUIVO, solicitacaoCriada,
+                        pSolicitacao.getUsuarioSolicitante(), pSolicitacao.getUsuarioSolicitado());
+                solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
             }
         }.getResposta();
@@ -235,15 +203,8 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
 
                 SolicitArqAtualizacaoEqp solicitacao = loadEntidade(pSOlicitacao);
 
-                NotificacaoSB notificacao;
-                try {
-                    notificacao = ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto().gerarNotificacao((TipoNotificacao) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ENVIO_ATUALIZACAO_ARQUIVO.getRegistro(getEm()),
-                            pSOlicitacao.getUsuarioSolicitante(), solicitacao);
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ENVIO_ATUALIZACAO_ARQUIVO, solicitacao,
+                        CarameloCode.getUsuarioLogado(), pSOlicitacao.getUsuarioSolicitante());
 
                 solicitacao.setFoiFinalizada(true);
                 solicitacao.setFoiAtendida(true);
@@ -281,15 +242,8 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 SolicitacaoArquivoEquipe solicitacao = loadEntidade(pSOlicitacao);
 
-                NotificacaoSB notificacao;
-                try {
-                    notificacao = ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto().gerarNotificacao((TipoNotificacao) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO_ENVIO.getRegistro(getEm()),
-                            pSOlicitacao.getUsuarioSolicitante(), solicitacao);
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO_ENVIO, solicitacao,
+                        CarameloCode.getUsuarioLogado(), pSOlicitacao.getUsuarioSolicitante());
 
                 solicitacao.setFoiFinalizada(true);
                 solicitacao.setFoiAtendida(true);
@@ -333,21 +287,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 pSolicitacao.setUsuarioSolicitado(ct.getUsuarioVinculado());
                 SolicitacaoConfirmacaoCliente solicitacaoCriada = atualizarEntidade(pSolicitacao);
                 setRetorno(solicitacaoCriada);
-                NotificacaoSB notificacao;
-                try {
-
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_CONFIRMACAO_AO_CLIENTE.getRegistro(getEm()),
-                                    pSolicitacao.getUsuarioSolicitante(),
-                                    pSolicitacao.getUsuarioSolicitado(),
-                                    solicitacaoCriada);
-
-                    solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_CONFIRMACAO_AO_CLIENTE, solicitacaoCriada,
+                        pSolicitacao.getUsuarioSolicitante(), pSolicitacao.getUsuarioSolicitado());
+                solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_CLIENTE, CarameloCode.getUsuarioLogado()));
             }
         }.getResposta();
@@ -372,21 +314,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 pSolicitacao.setUsuarioSolicitado(ct.getUsuarioVinculado());
                 SolicitacaoArquivoCliente solicitacaoCriada = atualizarEntidade(pSolicitacao);
                 setRetorno(solicitacaoCriada);
-                NotificacaoSB notificacao;
-                try {
-
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_ARQUIVO_DA_EQUIPE_AO_CLIENTE.getRegistro(getEm()),
-                                    pSolicitacao.getUsuarioSolicitante(),
-                                    pSolicitacao.getUsuarioSolicitado(),
-                                    solicitacaoCriada);
-
-                    solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_ARQUIVO_DA_EQUIPE_AO_CLIENTE, solicitacaoCriada,
+                        pSolicitacao.getUsuarioSolicitante(), pSolicitacao.getUsuarioSolicitado());
+                solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_CLIENTE, CarameloCode.getUsuarioLogado()));
             }
         }.getResposta();
@@ -433,20 +363,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 if (solicitacaoCriada.getId() == null) {
                     throw new ErroRegraDeNegocio("Falha criando solicitação");
                 }
-                NotificacaoUsrParaUsr notificacao;
-                try {
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO.getRegistro(getEm()),
-                                    pSolicitacao.getUsuarioSolicitante(),
-                                    pSolicitacao.getUsuarioSolicitado(),
-                                    (ComoEntidadeSimples) getRetorno());
-
-                    solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_EQUIPE_ARQUIVO, solicitacaoCriada,
+                        pSolicitacao.getUsuarioSolicitante(), pSolicitacao.getUsuarioSolicitado());
+                solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
             }
         }.getResposta();
@@ -493,20 +412,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 if (solicitacaoCriada.getId() == null) {
                     throw new ErroRegraDeNegocio("Falha criando solicitação");
                 }
-                NotificacaoUsrParaUsr notificacao;
-                try {
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_ORCAMENTO.getRegistro(getEm()),
-                                    pSolicitacao.getUsuarioSolicitante(),
-                                    pSolicitacao.getUsuarioSolicitado(),
-                                    (ComoEntidadeSimples) getRetorno());
-
-                    solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_ORCAMENTO, solicitacaoCriada,
+                        pSolicitacao.getUsuarioSolicitante(), pSolicitacao.getUsuarioSolicitado());
+                solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
             }
         }.getResposta();
@@ -601,21 +509,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 SolicitacaoConfirmacaoEquipe solicitacaoCriada = atualizarEntidade(pSolicitacao);
                 addAviso("A solicitação foi enviada para " + pSolicitacao.getUsuarioSolicitado().getNome());
 
-                NotificacaoSB notificacao;
-                try {
-
-                    notificacao = (NotificacaoUsrParaUsr) ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto()
-                            .gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_CONFIRMACAO_A_EQUIPE.getRegistro(getEm()),
-                                    pSolicitacao.getUsuarioSolicitante(),
-                                    pSolicitacao.getUsuarioSolicitado(),
-                                    solicitacaoCriada);
-
-                    solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
+                NotificacaoSB notificacao = ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICACAO_SOLICITACAO_CONFIRMACAO_A_EQUIPE, solicitacaoCriada,
+                        pSolicitacao.getUsuarioSolicitante(), pSolicitacao.getUsuarioSolicitado());
+                solicitacaoCriada.setCodigoSelo(notificacao.getCodigoSeloComunicacao());
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
 
             }
@@ -648,16 +544,9 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 pSOlicitacao.setStatus(FabStatusSolicitacao.FINALIZADO.getRegistro());
                 SolicitacaoConfirmacaoEquipe solicitacao = atualizarEntidade(pSOlicitacao);
 
-                NotificacaoSB notificacao;
-                try {
-                    notificacao = ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto().gerarNotificacao((TipoNotificacao) FabTipoNotificacao.NOTIFICAR_SOLICITACAO_CONFIRMADA_EQUIPE.getRegistro(getEm()),
-                            pSOlicitacao.getUsuarioSolicitante(), solicitacao);
-
-                } catch (ErroGerandoNotificacao ex) {
-                    throw new ErroRegraDeNegocio("Falha gerando regra de negocio");
-                }
+                ServicoNotificacao.notificarObrigatorio(this, FabTipoNotificacao.NOTIFICAR_SOLICITACAO_CONFIRMADA_EQUIPE, solicitacao,
+                        CarameloCode.getUsuarioLogado(), pSOlicitacao.getUsuarioSolicitante());
                 solicitacao = atualizarEntidade(solicitacao);
-                adicionarGatilhoExecucaoFinalComSucesso(FabAcaoNotificacaoPadraoSB.NOTIFICACAO_CTR_REGISTRAR_NOTIFICACAO, notificacao);
                 dialogo = CarameloCode.getServicoComunicacao().getArmazenamento().getDialogoAtivoByCodigoSelo(solicitacao.getCodigoSelo());
 
                 NotificacaoSB ntf = (NotificacaoSB) solicitacao.getCPinst(CPSolicitacao.notificacao).getValor();
@@ -666,6 +555,54 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
                 }
                 setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
 
+            }
+        }.getResposta();
+
+    }
+
+    @InfoAcaoCRMAtendimento(acao = FabAcaoCRMAtendimento.SOLICITACAO_CTR_CANCELAR)
+    public static ItfRespostaAcaoDoSistema solicitacaoCancelar(Solicitacao pSolicitacao) {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pSolicitacao), pSolicitacao) {
+            // sem inicializador: a regraDeNegocio roda dentro do construtor da superclasse
+            private String codigoSelo;
+
+            @Override
+            public void executarAcoesFinais() throws ErroEmBancoDeDados {
+                super.executarAcoesFinais();
+                if (isSucesso() && codigoSelo != null) {
+                    // Sem isso, quem recebeu o pedido continuaria com um aviso sobre uma solicitação que não existe mais
+                    try {
+                        CarameloCode.getServicoComunicacao().getArmazenamento().removerDialogoAtivo(codigoSelo);
+                        ERPNotificacoes.NOTIFICACAO_PADRAO.getImplementacaoDoContexto().registrarReciboLeitura(ERPTipoCanalComunicacao.INTRANET_MENU,
+                                codigoSelo, UtilCRCStringGerador.getStringRandomicaUUID());
+                    } catch (Throwable t) {
+                        SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha encerrando a notificação da solicitação cancelada " + codigoSelo, t);
+                    }
+                }
+            }
+
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                Solicitacao solicitacao = loadEntidade(pSolicitacao);
+                if (solicitacao == null) {
+                    throw new ErroRegraDeNegocio("A solicitação não foi encontrada");
+                }
+                if (solicitacao.isFoiFinalizada()) {
+                    throw new ErroRegraDeNegocio("A solicitação já foi finalizada e não pode ser cancelada");
+                }
+                codigoSelo = solicitacao.getCodigoSelo();
+                boolean pedidoAoCliente = solicitacao.getUsuarioSolicitado() instanceof UsuarioCrmCliente;
+
+                // A atividade vinculada é mantida, só perde a referência que impediria a exclusão
+                getEMResposta().createQuery("update AtividadeCRM a set a.solicitacao = null where a.solicitacao.id = :id")
+                        .setParameter("id", solicitacao.getId()).executeUpdate();
+
+                if (!removerEntidade(solicitacao)) {
+                    throw new ErroRegraDeNegocio("Não foi possível excluir a solicitação");
+                }
+                setUrlDestinoSucesso(CarameloCode.getServicoVisualizacao().getEndrRemotoFormulario(
+                        pedidoAoCliente ? FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_CLIENTE
+                                : FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MEUS_PEDIDOS_ABERTOS_EQUIPE, CarameloCode.getUsuarioLogado()));
             }
         }.getResposta();
 

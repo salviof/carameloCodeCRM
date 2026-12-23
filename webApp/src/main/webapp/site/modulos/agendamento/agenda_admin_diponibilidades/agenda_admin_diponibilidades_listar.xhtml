@@ -1,8 +1,32 @@
 <ui:composition
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+    xmlns:crmAgenda="http://xmlns.jcp.org/jsf/composite/crmAgenda"
     template="#{layoutsPaginas.formularioListarGenerico.xhtmlVinculado}" >
     <ui:define name="conteudo" >
-        <ui:include src="/site/modelo/listagemGenerica.xhtml" />
+        <h:form id="formularioListaDisponibilidade">
+
+            <h:panelGroup layout="block" styleClass="mb-3"
+                          rendered="#{pgAgendaDispColaboradores.colaboradorSelecionado != null}">
+                <i class="fa-solid fa-user" aria-hidden="true"/>
+                Atendente: <strong>#{pgAgendaDispColaboradores.colaboradorSelecionado.nome}</strong>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="crc-disponibilidade-lista"
+                          rendered="#{not empty pgAgendaDispColaboradores.entidadesListadas}">
+                <c:forEach items="#{pgAgendaDispColaboradores.entidadesListadas}" var="disp" >
+                    <crmAgenda:disponibilidade disponibilidade="#{disp}"
+                                               urlDestino="#{pgUtilAcoes.getUrlAcao(acoesAdminTools_AgendaAdminDiponibilidadesMbGestao.agendaAdminDiponibilidadesFrmEditarDisponibilidade, disp)}"/>
+                </c:forEach>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="text-muted text-center p-4"
+                          rendered="#{empty pgAgendaDispColaboradores.entidadesListadas}">
+                Nenhuma disponibilidade cadastrada.
+            </h:panelGroup>
+
+        </h:form>
     </ui:define>
 </ui:composition>

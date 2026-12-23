@@ -33,7 +33,7 @@ public class ValorLogicoMetadadoAtendenteReservasAtivas
 
                 ConsultaDinamicaDeEntidade consulta = new ConsultaDinamicaDeEntidade(ReservaHorario.class, em);
                 consulta.addCondicaoManyToOneIgualA(CPReservaHorario.atendenteresponsavel, getMetadado().getUsuario());
-                consulta.addCondicaoDataHoraMaiorOuIgualA(CPReservaHorario.inicioreservaatendente, UtilCRCDataHora.decrementarDias(new Date(), 1));
+                consulta.addCondicaoDataHoraMaiorOuIgualA(CPReservaHorario.inicioreservaatendente, UtilCRCDataHora.decrementaMinutos(new Date(), 180));
                 consulta.addCondicaoManyToOneContemNoIntervalo(CPReservaHorario.status,
                         Lists.newArrayList(FabStatusReservaHorario.AGENDADO.getRegistro(), FabStatusReservaHorario.CONFIRMADO.getRegistro())
                 );

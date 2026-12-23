@@ -44,6 +44,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHoraPresenc
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHoraRemotoVideo;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHorarioCRM;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCGravatar;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.FabTipoAtributoObjeto;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import com.super_bits.modulosSB.webPaginas.JSFManagedBeans.declarados.Paginas.PgAcessoViaTokenDinamico;
 import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
@@ -107,7 +108,9 @@ public class PgMinhasReservas
 
     public List<TipoAgendamentoAtdmPublico> getTiposReserva() {
         if (tiposReserva == null || tiposReserva.isEmpty()) {
-            tiposReserva = UtilSBPersistencia.getListaTodos(TipoAgendamentoAtdmPublico.class, getEMPagina());
+            ConsultaDinamicaDeEntidade novaConsulta = new ConsultaDinamicaDeEntidade(TipoAgendamentoAtdmPublico.class, getEMPagina());
+            novaConsulta.addCondicaoPositivo("ativo");
+            tiposReserva = novaConsulta.gerarResultados();
         }
         return tiposReserva;
     }

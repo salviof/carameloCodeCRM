@@ -1884,7 +1884,9 @@ public class ModuloCRMAtendimento extends ControllerAbstratoSBPersistencia {
                     }
                 }
                 String codigoOrigemMensagemWhatsapp = FabConfigApiWhatsapp.CODIGO_USUARIO.getValorParametroSistema();
-                if (pMensagem.getTelefone() != null && pMensagem.getTelefone().getCodigoApiWhatsapp() != null || !pMensagem.getTelefone().getCodigoApiWhatsapp().isEmpty()) {
+                // sem telefone de origem na mensagem (ou sem código da API), usa o telefone padrão do sistema
+                if (pMensagem.getTelefone() != null
+                        && !UtilCRCStringValidador.isNuloOuEmbranco(pMensagem.getTelefone().getCodigoApiWhatsapp())) {
                     codigoOrigemMensagemWhatsapp = pMensagem.getTelefone().getCodigoApiWhatsapp();
                 }
 
@@ -1896,7 +1898,24 @@ public class ModuloCRMAtendimento extends ControllerAbstratoSBPersistencia {
                     throw new ErroRegraDeNegocio("Falha enviando Whatsapp para " + telefone + " - Erro:" + respostaStr);
                 } else {
                     mensagemAtualizada.setEnviado(true);
-                    addAviso("Mensagem enviada com sucesso para " + telefone);
+                    // recibo = id da mensagem na API do WhatsApp (wamid), devolvido em messages[0].id;
+                    // é o id que volta nos status (entregue/lida) do webhook
+                    String recibo = null;
+                    try {
+                        JsonObject respostaJson = resposta.getRespostaComoObjetoJson();
+                        JsonArray mensagensEnviadas = respostaJson == null ? null : respostaJson.getJsonArray("messages");
+                        if (mensagensEnviadas != null && !mensagensEnviadas.isEmpty()) {
+                            recibo = mensagensEnviadas.getJsonObject(0).getString("id", null);
+                        }
+                    } catch (RuntimeException ex) {
+                        recibo = null;
+                    }
+                    if (UtilCRCStringValidador.isNuloOuEmbranco(recibo)) {
+                        addAviso("Mensagem enviada para " + telefone + ", mas a API não informou o código do recibo: " + respostaStr);
+                    } else {
+                        mensagemAtualizada.setReciboEnvio(recibo);
+                        addAviso("Mensagem enviada com sucesso para " + telefone);
+                    }
                 }
                 setProximoFormulario(FabAcaoCrmAtendimentoAgenda.MENSAGEM_MKT_FRM_ENVIO_SUCESSO.getRegistro().getComoFormulario());
             }

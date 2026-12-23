@@ -38,6 +38,10 @@ public class PgAgendaDispColaboradores extends MB_paginaCadastroEntidades<Dispon
 
     }
 
+    public UsuarioCRM getColaboradorSelecionado() {
+        return (UsuarioCRM) getParametroInstanciado(prColaborador).getValor();
+    }
+
     @Override
     protected void listarDados(boolean mostrarInativos) {
         ConsultaDinamicaDeEntidade novaConsulta = new ConsultaDinamicaDeEntidade(DisponibilidadeAtdmtPublico.class, getEMPagina());

@@ -5,42 +5,43 @@
     xmlns:h="http://xmlns.jcp.org/jsf/html"
     xmlns:p="http://primefaces.org/ui"
     template="#{layoutsPaginas.formularioListarGenerico.xhtmlVinculado}"
-    xmlns:f="http://xmlns.jcp.org/jsf/core">
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:SBPaginaAtual="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
+    xmlns:crmAgenda="http://xmlns.jcp.org/jsf/composite/crmAgenda"
+    xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
     <ui:define name="conteudo">
+
+
+
+
         <h:form id="formularioListaDisponibilidade">
-            <p:dataTable id="listaDisponibilidades" var="disponibilidade"
-                         value="#{pgMinhasDisponibilidadesPublicas.entidadesListadas}"
-                         rowKey="#{disponibilidade.id}"
 
-                         selection="#{pgMinhasDisponibilidadesPublicas.entidadeSelecionada}"
-                         selectionMode="single">
-                <p:ajax
-                    event="rowSelect" listener="#{pgMinhasDisponibilidadesPublicas.editarEntidade()}"
-                    onstart="bloquearArea('#{pgUtil.gerarCaminhoCompletoID('listaDisponibilidades')}')"
-                    update="@form"
-                    >
-                    <f:setPropertyActionListener target="#{pgMinhasDisponibilidadesPublicas.acaoSelecionada}" value="#{acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmEditar}" />
-                </p:ajax>
+            <!-- Alterna entre todas e somente as ativas: aparece só o botão da listagem que não está aberta -->
+            <h:panelGroup layout="block" styleClass="mb-3">
+                <SBPaginaAtual:botaoAcaoPersonalizada
+                    label="Ver somente ativas"
+                    rendered="#{pgMinhasDisponibilidadesPublicas.acaoSelecionada ne acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades}"
+                    acao="#{acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades}"/>
+                <SBPaginaAtual:botaoAcaoPersonalizada
+                    label="Ver todas"
+                    rendered="#{pgMinhasDisponibilidadesPublicas.acaoSelecionada ne acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades}}"
+                    acao="#{acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades}"/>
+            </h:panelGroup>
 
-                <p:column headerText="Codigo" style="align-content: center; text-align: center">
-                    <h:outputText value="#{disponibilidade.id}" />
-                </p:column>
-                <p:column headerText="Dias da semana">
-                    <h:outputText value="#{disponibilidade.diasDaSemana}" />
-                </p:column>
-                <p:column headerText="Horário inicial">
-                    <h:outputText value="#{disponibilidade.horarioInicio}" />
-                </p:column>
-                <p:column headerText="Horário final">
-                    <h:outputText value="#{disponibilidade.horarioFim}" />
-                </p:column>
-                <p:column headerText="Dia Inicial">
-                    <h:outputText value="#{disponibilidade.diaInicial}" />
-                </p:column>
-                <p:column headerText="Dia Final">
-                    <h:outputText value="#{disponibilidade.diaFinal}" />
-                </p:column>
-            </p:dataTable>
+
+            <h:panelGroup layout="block" styleClass="crc-disponibilidade-lista"
+                          rendered="#{not empty pgMinhasDisponibilidadesPublicas.entidadesListadas}">
+                <c:forEach items="#{pgMinhasDisponibilidadesPublicas.entidadesListadas}" var="disp" >
+                    <crmAgenda:disponibilidade disponibilidade="#{disp}"
+                                               urlDestino="#{pgUtilAcoes.getUrlAcao(acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmEditar, disp)}"/>
+                </c:forEach>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="text-muted text-center p-4"
+                          rendered="#{empty pgMinhasDisponibilidadesPublicas.entidadesListadas}">
+                Nenhuma disponibilidade cadastrada.
+            </h:panelGroup>
+
         </h:form>
     </ui:define>
 

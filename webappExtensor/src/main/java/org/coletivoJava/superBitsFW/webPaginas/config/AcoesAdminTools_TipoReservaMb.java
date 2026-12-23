@@ -51,4 +51,14 @@ public class AcoesAdminTools_TipoReservaMb implements Serializable {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoAgendaMentoPublico.TIPO_RESERVA_CTR_SALVAR_MERGE");
 	}
+
+	public ComoAcaoControllerEntidade getTipoReservaCtrAlterarStatus() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoAgendaMentoPublico.TIPO_RESERVA_CTR_ALTERAR_STATUS");
+	}
+
+	public ComoAcaoControllerEntidade getTipoReservaCtrExcluir() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoAgendaMentoPublico.TIPO_RESERVA_CTR_EXCLUIR");
+	}
 }

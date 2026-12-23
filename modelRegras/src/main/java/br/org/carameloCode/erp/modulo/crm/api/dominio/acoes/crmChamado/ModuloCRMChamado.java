@@ -13,6 +13,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuari
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.FabAcaoCRMAtendimento;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.InfoAcaoCRMCliente;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.regras_de_negocio_e_controller.intranetMarketingDigital.controller.ServicoNotificacao;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
 import com.super_bits.modulosSB.Persistencia.dao.ControllerAbstratoSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.consultaDinamica.ConsultaDinamicaDeEntidade;
@@ -23,7 +24,6 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import br.org.carameloCode.erp.modulo.crm.api.model.chamadocliente.CPChamadoCliente;
-import br.org.carameloCode.erp.modulo.crm.api.model.pessoa.CPPessoa;
 
 /**
  *
@@ -42,27 +42,22 @@ public class ModuloCRMChamado extends ControllerAbstratoSBPersistencia {
                 List<ChamadoCliente> chamados = novaConsutla.gerarResultados();
 
                 for (ChamadoCliente chamado : chamados) {
-                    UsuarioCRM atendimento = (UsuarioCRM) chamado.getPessoa().getCPinst(CPPessoa.usuarioatendimento).getValor();
-
-                    if (atendimento == null) {
-                        atendimento = (UsuarioCRM) chamado.getPessoa().getCPinst(CPPessoa.usuarioresponsavel).getValor();
-                    }
-                    if (chamado.getPessoa().getUsuariosResponsaveis().size() == 1) {
-                        atendimento = chamado.getPessoa().getUsuarioResponsavel();
-                    }
-
-                    if (atendimento == null) {
+                    List<UsuarioCRM> equipe = ServicoNotificacao.getEquipeDoChamado(chamado);
+                    if (equipe.isEmpty()) {
                         String emailAdmin = FabConfigErpCRM.EMAIL_USUARIO_AMDIN.getValorParametroSistema();
                         try {
-                            atendimento = (UsuarioCRM) SBCore.getServicoPermissao().getUsuarioByEmail(emailAdmin);
+                            UsuarioCRM admin = (UsuarioCRM) SBCore.getServicoPermissao().getUsuarioByEmail(emailAdmin);
+                            if (admin != null) {
+                                equipe.add(admin);
+                            }
                         } catch (Throwable t) {
 
                         }
                     }
-                    if (atendimento != null) {
+                    if (!equipe.isEmpty()) {
                         String url = SBCore.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.MEUS_CHAMADOS_FRM_CHAMADOS_DEFINIR_ATENDIMENTO, chamado);
-                        url = url.replace("https://atendimento.", "htpps://crm.");
-                        if (atendimento != null) {
+                        url = url.replace("https://atendimento.", "https://crm.");
+                        for (UsuarioCRM atendimento : equipe) {
                             try {
                                 ERPChat.MATRIX_ORG.getImplementacaoDoContexto().enviarDirect(atendimento.getCodigoMatrix(),
                                         chamado.getUsuarioCliente().getNome() + "O Chamado cod " + chamado.getId() + "criado para" + chamado.getPessoa().getNome() + " AGUARDA ATENDIMENTO, acesse via: " + url);

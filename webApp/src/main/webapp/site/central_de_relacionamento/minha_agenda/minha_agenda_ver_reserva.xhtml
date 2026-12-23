@@ -6,10 +6,13 @@
     template="#{layoutsPaginas.conteudoEmBranco.xhtmlVinculado}"
     xmlns:p="http://primefaces.org/ui"
     xmlns:Scp="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
+    xmlns:SBAcao="http://xmlns.jcp.org/jsf/composite/SBComp/composite/acoesENavegacao"
     xmlns:crm="http://xmlns.jcp.org/jsf/composite/crm">
     <ui:define name="conteudo">
-        <h:outputStylesheet name="minhaagendaAtendimento.css" library="crmAgenda" />
+
+
         <h:panelGroup layout="block" styleClass="formularioDetalhesResevaAtendimento" >
+
             <h:form>
 
                 <!-- Cabeçalho: logo da empresa + resumo da reserva -->
@@ -37,12 +40,17 @@
 
                 <!-- Data / horário + dados do contato -->
                 <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer FDRLinha" >
+
                     <h:panelGroup layout="block" styleClass="Container4 FDRBlocoData" >
                         <div class="data-como-calendario inline-flex size3x">
                             <span class="weekday">#{pgUtilDataHoraFormato.getDiaDaSemana(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}</span>
                             <span class="day">#{pgUtilDataHoraFormato.getDiaDoMes(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}</span>
                             <span class="month">#{pgUtilDataHoraFormato.getMesExtenso(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)} #{pgUtilDataHoraFormato.getAnoResumido(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}</span>
-                            <span class="year">#{pgUtilDataHoraFormato.getHorarioSimples(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}-#{pgUtilDataHoraFormato.getHorarioSimples(pgMinhasReservas.entidadeSelecionada.finalReservaAtendente)}</span>
+                            <span class="year FDRHorario">
+                                <i class="fa-regular fa-clock FDRHorarioIcone" aria-hidden="true"></i>
+                                <span class="FDRHorarioRotulo">das</span> #{pgUtilDataHoraFormato.getHorarioSimples(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}
+                                <span class="FDRHorarioRotulo">até</span> #{pgUtilDataHoraFormato.getHorarioSimples(pgMinhasReservas.entidadeSelecionada.finalReservaAtendente)}
+                            </span>
                         </div>
                     </h:panelGroup>
 
@@ -74,7 +82,7 @@
                 <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer FDRLinha"
                               rendered="#{not empty pgMinhasReservas.entidadeSelecionada.descricao}" >
                     <p:fieldset legend="Descrição" styleClass="FDRFieldset FDRDescricao">
-                        <h:outputText value="#{pgMinhasReservas.entidadeSelecionada.descricao}" />
+                        <h:outputText value="#{pgMinhasReservas.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('descricao').valor}" />
                     </p:fieldset>
                 </h:panelGroup>
 
@@ -92,6 +100,24 @@
                             <h:panelGroup layout="block" styleClass="Container3"
                                           rendered="#{pgMinhasReservas.entidadeSelecionada.tipoAgendamento.umAtendimentoRemoto}" >
                                 <Scp:botaoAcaoPersonalizada acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmDefinirUrlReuniao}" rendered="#{pgMinhasReservas.entidadeSelecionada.tipoAgendamento.umAtendimentoRemoto}" />
+                            </h:panelGroup>
+                            <!-- Reenvia ao cliente o link já definido (mesma ação da tela de definir link) -->
+                            <h:panelGroup layout="block" styleClass="Container3"
+                                          rendered="#{pgMinhasReservas.entidadeSelecionada.tipoAgendamento.umAtendimentoRemoto and not empty pgMinhasReservas.entidadeSelecionada.comoReservaVideoConferencia.linkConferencia}" >
+                                <span class="FDRNotificarCliente" title="Notificar Cliente">
+                                    <SBAcao:botaoDeAcao
+                                        acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaCtrEnviarLinkReuniao}"
+                                        label="Notificar Cliente"
+                                        metodo="#{pgMinhasReservas.executarAcao(pgMinhasReservas.entidadeSelecionada)}"
+                                        armazenamentoAcaoExecutada="#{pgMinhasReservas.acaoSelecionada}"
+                                        tipoVisualizacao="#{layoutsComponenteSB.layoutBotoes.icone}"
+                                        update="#{paginaAtual.infoPagina.comoPaginaEntidade.idAreaExbicaoAcaoSelecionada}"
+                                        javaScriptOncomplete="acoesPosAjax();"
+                                        />
+                                </span>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" styleClass="Container3" >
+                                <Scp:botaoAcaoPersonalizada acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmAlterarHorario}" />
                             </h:panelGroup>
                             <h:panelGroup layout="block" styleClass="Container3" >
                                 <Scp:botaoAcaoPersonalizada acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaCtrRemover}" />

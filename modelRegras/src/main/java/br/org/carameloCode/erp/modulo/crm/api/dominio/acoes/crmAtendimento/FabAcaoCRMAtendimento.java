@@ -65,8 +65,7 @@ public enum FabAcaoCRMAtendimento implements ComoFabricaDeAcoesPersistencia {
     @InfoTipoAcaoGestaoEntidade(nomeAcao = "Execucao de Atividades",
             entidade = AtividadeCRM.class,
             icone = "fa fa-play",
-            precisaPermissao = true
-    )
+            precisaPermissao = true)
     EXECUCAO_ATIVIDADE_MB,
     @InfoTipoAcaoFormulario(nomeAcao = "Nova Atividade", icone = "fa fa-search")
     EXECUCAO_ATIVIDADE_FRM_VER_ATIVIDADE_REALIZADA,
@@ -663,6 +662,8 @@ public enum FabAcaoCRMAtendimento implements ComoFabricaDeAcoesPersistencia {
     MEUS_COMPROMISSOS_FRM_AGENDA_COMPLETA,
     @InfoTipoAcaoGestaoEntidade(nomeAcao = "Meus chamados", icone = "fa fa-life-ring", entidade = ChamadoCliente.class, precisaPermissao = true, utilizarMesmoFormEdicao = false)
     MEUS_CHAMADOS_MB_GESTAO,
+    @InfoTipoAcaoController(nomeAcao = "Ativar/desativar encaminhamento para o WhatsApp", icone = "fa fa-whatsapp")
+    MEUS_CHAMADOS_CTR_ATIVAR_DESATIVAR_ENCAMINHAMENTO,
     @InfoTipoAcaoFormulario(campos = {CPChamadoCliente.pessoa, CPChamadoCliente.resumodescricao, CPChamadoCliente.usuariocliente},
             nomeAcao = "Novo Chamado", estadoFormulario = FabEstadoFormulario.NOVO)
     MEUS_CHAMADOS_FRM_NOVO,
@@ -722,11 +723,13 @@ public enum FabAcaoCRMAtendimento implements ComoFabricaDeAcoesPersistencia {
     SOLICITACAO_CTR_SOLICITAR_ABERTURA_CHAMADO,
     @InfoTipoAcaoController(nomeAcao = "Criar resolução", icone = "fa-solid fa-headset")
     SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO,
+    @InfoTipoAcaoController(nomeAcao = "Cancelar solicitação", icone = "fa-solid fa-ban")
+    SOLICITACAO_CTR_CANCELAR,
     @InfoTipoAcaoFormulario(nomeAcao = "Revisar solicitação", icone = "fa-solid fa-clipboard-check")
     SOLICITACAO_FRM_REVISAR_SOLICITACAO,
     @InfoTipoAcaoFormulario(nomeAcao = "Conceder acesso", campos = "id", icone = "fa-solid fa-key")
     SOLICITACAO_FRM_CONCEDER_ACESSO,
-    @InfoTipoAcaoFormulario(nomeAcao = "Solicitações do Contato", campos = {"id", CPSolicitacao.tiposolicitacao, CPSolicitacao.usuariosolicitante, CPSolicitacao.usuariosolicitado, CPSolicitacao.observacao}, icone = "fa-solid fa-rectangle-list", xhtmlDaAcao = "solicitacoes_pessoa.xhtml")
+    @InfoTipoAcaoFormulario(nomeAcao = "Solicitações do Contato", campos = {"id", CPSolicitacao.tiposolicitacao, CPSolicitacao.status, CPSolicitacao.usuariosolicitante, CPSolicitacao.usuariosolicitado, CPSolicitacao.observacao}, icone = "fa-solid fa-rectangle-list", xhtmlDaAcao = "solicitacoes_pessoa.xhtml")
     SOLICITACAO_FRM_LISTAR_SOLICITACOES_PESSOA,
     @InfoTipoAcaoFormulario(nomeAcao = "Minhas pendências", campos = "id", icone = "fa-solid fa-hourglass-half")
     SOLICITACAO_FRM_LISTAR_MINHAS_PENDENCIAS_ABERTAS,

@@ -2,6 +2,7 @@ package br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
 import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.notificacao.NotificacaoSB;
 import com.google.common.collect.Lists;
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.EntidadeSimplesORM;
@@ -41,6 +42,8 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 import com.super_bits.modulosSB.SBCore.modulos.comunicacao.ComoTipoComunicacao;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoStatus;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoTemStatus;
 
 /**
  *
@@ -50,7 +53,7 @@ import com.super_bits.modulosSB.SBCore.modulos.comunicacao.ComoTipoComunicacao;
 @InfoObjetoSB(tags = "Solicitação", plural = "Solicitacoes", icone = "fa fa-hand-paper-o")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "tipoEntitySoliciatacao")
-public class Solicitacao extends EntidadeSimplesORM implements ComoDialogo {
+public class Solicitacao extends EntidadeSimplesORM implements ComoDialogo, ComoTemStatus {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -487,7 +490,8 @@ public class Solicitacao extends EntidadeSimplesORM implements ComoDialogo {
     }
 
     public StatusSolicitacao getStatus() {
-        return status;
+        return (StatusSolicitacao) getStatusPrincipal();
+        //return status;
     }
 
     public void setStatus(StatusSolicitacao status) {
@@ -532,6 +536,57 @@ public class Solicitacao extends EntidadeSimplesORM implements ComoDialogo {
 
     public SolicitArqAtualizacaoEqp getComoSolicitacaoAtualizacao() {
         return (SolicitArqAtualizacaoEqp) this;
+    }
+
+    /**
+     * @return o status gravado ou, quando ainda não foi definido, o status
+     * correspondente ao tipo da solicitação. Não altera a entidade.
+     */
+    @Override
+    public ComoStatus getStatusPrincipal() {
+        if (status != null) {
+            return status;
+        }
+        if (foiFinalizada) {
+            // Mesma regra de ValorLogicoSolicitacaoStatus: finalizada sem ter sido atendida é recusada
+            return foiAtendida ? FabStatusSolicitacao.FINALIZADO.getRegistro() : FabStatusSolicitacao.RECUSADO.getRegistro();
+        }
+
+        // Pendências do cliente
+        if (this instanceof SolicitacaoArquivoCliente) {
+            return FabStatusSolicitacao.CLIENTE_DEVENDO_ARQUIVO.getRegistro();
+        }
+        if (this instanceof SolicitacaoAtividadeCliente) {
+            return FabStatusSolicitacao.CLIENTE_DEVENDO_ATIVIDADE.getRegistro();
+        }
+        if (this instanceof SolicitacaoConfirmacaoCliente) {
+            return FabStatusSolicitacao.CLIENTE_DEVENDO_CONFIRMACAO.getRegistro();
+        }
+
+        // Pendências da equipe: em algumas o status depende de quem pediu
+        boolean pedidoDoCliente = usuarioSolicitante instanceof UsuarioCrmCliente;
+        if (this instanceof SolicitacaoArquivoEquipe || this instanceof SolicitArqAtualizacaoEqp) {
+            return pedidoDoCliente ? FabStatusSolicitacao.EQUIPE_DEVENDO_ARQUIVO_A_CLIENTE.getRegistro()
+                    : FabStatusSolicitacao.EQUIPE_DEVENDO_ARQUIVO_A_EQUIPE.getRegistro();
+        }
+        if (this instanceof SolicitacaoOrcamento) {
+            return pedidoDoCliente ? FabStatusSolicitacao.EQUIPE_DEVENDO_ORCAMENTO_AO_CLIENTE.getRegistro()
+                    : FabStatusSolicitacao.EQUIPE_DEVENDO_ORCAMENTO_A_EQUIPE.getRegistro();
+        }
+        if (this instanceof SolicitacaoConfirmacaoEquipe) {
+            return pedidoDoCliente ? FabStatusSolicitacao.EQUIPE_DEVENDO_CONFIRMACAO_CLIENTE.getRegistro()
+                    : FabStatusSolicitacao.EQUIPE_DEVENDO_CONFIRMACAO_EQUIPE.getRegistro();
+        }
+        if (this instanceof SolicitacaoAtividadeEquipe) {
+            return FabStatusSolicitacao.EQUIPE_DEVENDO_ATIVIDADE.getRegistro();
+        }
+        if (this instanceof SolicitacaoChamado) {
+            return FabStatusSolicitacao.EQUIPE_DEVENDO_ABERTURA_CHAMADO.getRegistro();
+        }
+        if (this instanceof SolicitacaoAcessoCard) {
+            return FabStatusSolicitacao.EQUIPE_ACESSO_PESSOA.getRegistro();
+        }
+        return null;
     }
 
 }

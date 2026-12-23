@@ -1,0 +1,150 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <!-- INTERFACE -->
+    <cc:interface>
+        <cc:attribute name="disponibilidade" type="br.org.carameloCode.erp.modulo.agenda.entidadesJPA.disponibilidade.DisponibilidadeAtdmtPublico"
+                      required="true"/>
+        <cc:attribute name="urlDestino" type="java.lang.String"
+                      shortDescription="Link aberto ao clicar no card. Sem valor, o card não é clicável"/>
+    </cc:interface>
+
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+        <h:outputStylesheet name="disponibilidade.css" library="crmAgenda"/>
+
+        <h:panelGroup layout="block"
+                      styleClass="crc-disponibilidade #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('ativo').valorComoBoolean ? '' : 'crc-disponibilidade--inativa'} #{empty cc.attrs.urlDestino ? '' : 'crc-disponibilidade--clicavel'}">
+
+            <!-- Link estendido: cobre o card inteiro -->
+            <h:outputLink value="#{cc.attrs.urlDestino}" rendered="#{not empty cc.attrs.urlDestino}"
+                          styleClass="crc-disponibilidade__link">
+                <span class="crc-disponibilidade__texto-acessivel">
+                    Abrir disponibilidade das #{pgUtilDataHoraFormato.getHorarioSimples(cc.attrs.disponibilidade.horarioInicio)}
+                    às #{pgUtilDataHoraFormato.getHorarioSimples(cc.attrs.disponibilidade.horarioFim)}
+                </span>
+            </h:outputLink>
+
+            <!-- Horário e situação -->
+            <div class="crc-disponibilidade__cabecalho">
+                <span class="crc-disponibilidade__horario">
+                    <i class="fa-regular fa-clock" aria-hidden="true"/>
+                    #{pgUtilDataHoraFormato.getHorarioSimples(cc.attrs.disponibilidade.horarioInicio)}
+                    às #{pgUtilDataHoraFormato.getHorarioSimples(cc.attrs.disponibilidade.horarioFim)}
+                </span>
+                <span class="crc-disponibilidade__situacao">
+                    #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('ativo').valorComoBoolean ? 'Ativa' : 'Inativa'}
+                </span>
+            </div>
+
+            <!-- Período de validade -->
+            <div class="crc-disponibilidade__periodo">
+                <i class="fa-regular fa-calendar" aria-hidden="true"/>
+                <span>
+                    #{pgUtilDataHoraFormato.getDiaDoMes(cc.attrs.disponibilidade.diaInicial)}
+                    de #{pgUtilDataHoraFormato.getMesExtenso(cc.attrs.disponibilidade.diaInicial)}
+                    de #{pgUtilDataHoraFormato.getAno(cc.attrs.disponibilidade.diaInicial)}
+                    até
+                    #{pgUtilDataHoraFormato.getDiaDoMes(cc.attrs.disponibilidade.diaFinal)}
+                    de #{pgUtilDataHoraFormato.getMesExtenso(cc.attrs.disponibilidade.diaFinal)}
+                    de #{pgUtilDataHoraFormato.getAno(cc.attrs.disponibilidade.diaFinal)}
+                </span>
+            </div>
+
+            <!-- Dias da semana com atendimento -->
+            <ul class="crc-disponibilidade__dias" aria-label="Dias da semana com atendimento">
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaSegunda').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Seg</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Segunda-feira: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaSegunda').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaTerca').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Ter</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Terça-feira: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaTerca').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaQuarta').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Qua</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Quarta-feira: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaQuarta').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaQuinta').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Qui</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Quinta-feira: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaQuinta').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaSexta').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Sex</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Sexta-feira: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaSexta').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaSabado').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Sáb</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Sábado: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaSabado').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+                <li class="crc-disponibilidade__dia #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaDomingo').valorComoBoolean ? 'crc-disponibilidade__dia--ativo' : ''}">
+                    <span aria-hidden="true">Dom</span>
+                    <span class="crc-disponibilidade__texto-acessivel">Domingo: #{cc.attrs.disponibilidade.getCampoInstanciadoByNomeOuAnotacao('diaSemanaDomingo').valorComoBoolean ? 'com atendimento' : 'sem atendimento'}</span>
+                </li>
+            </ul>
+
+            <!-- Tipos de reserva atendidos -->
+            <h:panelGroup layout="block" styleClass="crc-disponibilidade__tipos"
+                          rendered="#{not empty cc.attrs.disponibilidade.tiposAgendamentosPublicos}">
+                <!-- ui:repeat, e não c:forEach, para o card funcionar dentro de listas (ui:repeat, p:dataView) -->
+                <ui:repeat var="tipoReserva" value="#{cc.attrs.disponibilidade.tiposAgendamentosPublicos}">
+
+                    <!-- Os filtros só existem nas subclasses do CRM -->
+                    <c:set var="metasDoTipo" value="#{tipoReserva.tipoAtendimentoPublico eq 'TipoReservaCRMRemoto' ? tipoReserva.comoTipoRemoto.metaFiltroDisp : (tipoReserva.tipoAtendimentoPublico eq 'TipoReservaCRMLocal' ? tipoReserva.comoTipoPresencial.metaFiltroDisp : null)}"/>
+                    <c:set var="relacionamentosDoTipo" value="#{tipoReserva.tipoAtendimentoPublico eq 'TipoReservaCRMRemoto' ? tipoReserva.comoTipoRemoto.relacionemantoFiltroDisp : (tipoReserva.tipoAtendimentoPublico eq 'TipoReservaCRMLocal' ? tipoReserva.comoTipoPresencial.relacionemantoFiltroDisp : null)}"/>
+
+                    <div class="crc-disponibilidade__tipo">
+                        <div class="crc-disponibilidade__tipo-topo">
+                            <span class="crc-disponibilidade__tipo-nome">#{tipoReserva.nome}</span>
+                            <h:panelGroup styleClass="crc-disponibilidade__modalidade" rendered="#{tipoReserva.umTipoRemoto}">
+                                <i class="fa-solid fa-video" aria-hidden="true"/> Remoto
+                            </h:panelGroup>
+                            <h:panelGroup styleClass="crc-disponibilidade__modalidade crc-disponibilidade__modalidade--presencial"
+                                          rendered="#{tipoReserva.umTipoPresencial}">
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"/> Presencial
+                            </h:panelGroup>
+                        </div>
+
+                        <div class="crc-disponibilidade__detalhes">
+                            <span class="crc-disponibilidade__detalhe">
+                                Duração: <strong>#{tipoReserva.minutosProgramadosAtendimento} min</strong>
+                            </span>
+                            <h:panelGroup styleClass="crc-disponibilidade__detalhe" rendered="#{tipoReserva.minutosAnteriorAReserva gt 0}">
+                                Intervalo: <strong>#{tipoReserva.minutosAnteriorAReserva} min</strong>
+                            </h:panelGroup>
+                            <h:panelGroup styleClass="crc-disponibilidade__detalhe" rendered="#{tipoReserva.minutosParaProximaReserva gt 0}">
+                                Antecedência: <strong>#{tipoReserva.minutosParaProximaReserva} min</strong>
+                            </h:panelGroup>
+                            <h:panelGroup styleClass="crc-disponibilidade__detalhe" rendered="#{tipoReserva.valorReuniao gt 0}">
+                                Valor:
+                                <strong>
+                                    R$ <h:outputText value="#{tipoReserva.valorReuniao}">
+                                        <f:convertNumber pattern="#,##0.00" locale="pt_BR"/>
+                                    </h:outputText>
+                                </strong>
+                            </h:panelGroup>
+                        </div>
+
+                        <h:panelGroup layout="block" styleClass="crc-disponibilidade__filtro" rendered="#{not empty metasDoTipo}">
+                            <span class="crc-disponibilidade__filtro-titulo">Disponível apenas nessas metas:</span>
+                            <ui:repeat var="meta" value="#{metasDoTipo}">
+                                <span class="crc-disponibilidade__etiqueta">#{meta.nome}</span>
+                            </ui:repeat>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" styleClass="crc-disponibilidade__filtro" rendered="#{not empty relacionamentosDoTipo}">
+                            <span class="crc-disponibilidade__filtro-titulo">Disponível apenas nesses relacionamentos:</span>
+                            <ui:repeat var="relacionamento" value="#{relacionamentosDoTipo}">
+                                <span class="crc-disponibilidade__etiqueta">#{relacionamento.nome}</span>
+                            </ui:repeat>
+                        </h:panelGroup>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+        </h:panelGroup>
+    </cc:implementation>
+</ui:composition>

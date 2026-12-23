@@ -60,9 +60,26 @@ public enum FabStatusSolicitacao implements ComoFabricaStatusComPersistencia {
                 case FINALIZADO:
                 case RECUSADO:
                     return acoes;
+                case CLIENTE_DEVENDO_ARQUIVO:
+                case CLIENTE_DEVENDO_ATIVIDADE:
+                case CLIENTE_DEVENDO_CONFIRMACAO:
+                    acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro());
+                    break;
+                case EQUIPE_DEVENDO_ARQUIVO_A_EQUIPE:
+                case EQUIPE_DEVENDO_ARQUIVO_A_CLIENTE:
+                case EQUIPE_DEVENDO_ORCAMENTO_A_EQUIPE:
+                case EQUIPE_DEVENDO_ORCAMENTO_AO_CLIENTE:
+                case EQUIPE_DEVENDO_ATIVIDADE:
+                case EQUIPE_DEVENDO_ABERTURA_CHAMADO:
+                case EQUIPE_ACESSO_PESSOA:
+                case EQUIPE_DEVENDO_CONFIRMACAO_CLIENTE:
+                case EQUIPE_DEVENDO_CONFIRMACAO_EQUIPE:
+                    acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.getRegistro());
+
+                    break;
 
                 default:
-                    acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.getRegistro());
+                    acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_CANCELAR.getRegistro());
                     acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro());
             }
 

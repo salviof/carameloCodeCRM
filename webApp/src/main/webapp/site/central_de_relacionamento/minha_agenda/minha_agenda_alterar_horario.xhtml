@@ -1,0 +1,96 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    template="#{layoutsPaginas.conteudoEmBranco.xhtmlVinculado}"
+    xmlns:Scp="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
+    xmlns:SBInput="http://xmlns.jcp.org/jsf/composite/SBComp/composite/input"
+    xmlns:p="http://primefaces.org/ui">
+    <ui:define name="conteudo">
+        <h:outputStylesheet name="minhaagendaAtendimento.css" library="crmAgenda" />
+        <h:panelGroup layout="block" styleClass="crc-comp-definirUrlReuniao crc-comp-alterarHorario" >
+            <!-- Voltar para a reserva: formulário próprio, para não enviar o horário digitado -->
+            <h:form>
+                <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainerEsquerda FDRBarraTopo" >
+                    <h:panelGroup styleClass="Container3" layout="block" >
+                        <Scp:botaoAcaoPersonalizada acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmVerReserva}" label="Voltar e ver reserva"  />
+                    </h:panelGroup>
+                </h:panelGroup>
+
+            </h:form>
+            <h:form>
+
+                <!-- Cabeçalho: logo da empresa + contato + horário da reserva -->
+                <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer FDRCabecalho" >
+                    <h:panelGroup layout="block" styleClass="Container3 FDRCabecalhoLogo" >
+                        <span class="FDRLinkEmpresa">
+                            <img class="FDRLogoEmpresa" alt=""
+                                 src="#{sessaoAtualSBWP.urlHostDaSessao}/proxyImagem/#{pgMinhasReservas.entidadeSelecionada.atendidoResponsavel.contatoClienteVinculado.prospecto.imgPequena}" />
+                        </span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="Container9 FDRCabecalhoInfo" >
+                        <span class="FDRTipoAgendamento">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            Alterar horário
+                        </span>
+                        <h2 class="FDRTitulo">#{pgMinhasReservas.entidadeSelecionada.atendidoResponsavel.contatoClienteVinculado.nome}</h2>
+                        <span class="FDRSubtitulo">
+                            <i class="fa-regular fa-clock"></i>
+                            #{pgUtilDataHoraFormato.getDiaDaSemana(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)},
+                            #{pgUtilDataHoraFormato.getDiaDoMes(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}
+                            #{pgUtilDataHoraFormato.getMesExtenso(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}
+                            · #{pgUtilDataHoraFormato.getHorarioSimples(pgMinhasReservas.entidadeSelecionada.inicioReservaAtendente)}-#{pgUtilDataHoraFormato.getHorarioSimples(pgMinhasReservas.entidadeSelecionada.finalReservaAtendente)}
+                        </span>
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <!-- Dados do contato que será notificado -->
+                <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer FDRLinha" >
+                    <p:fieldset legend="Quem será notificado" styleClass="FDRFieldset">
+                        <ul class="FDRListaContato">
+                            <li>
+                                <i class="fa-solid fa-envelope"></i>
+                                <span class="FDRRotulo">E-mail</span>
+                                <span class="FDRValor">#{pgMinhasReservas.entidadeSelecionada.atendidoResponsavel.email}</span>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-mobile-screen"></i>
+                                <span class="FDRRotulo">Celular</span>
+                                <span class="FDRValor">#{pgMinhasReservas.entidadeSelecionada.atendidoResponsavel.contatoClienteVinculado.celularFormatoInternacional}</span>
+                            </li>
+                        </ul>
+                    </p:fieldset>
+                </h:panelGroup>
+
+                <!-- Novo horário + gravação -->
+                <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer FDRLinha" >
+                    <p:fieldset legend="Novo horário" styleClass="FDRFieldset">
+                        <!-- desabilitarEdicao="false": na entidade os dois campos são somente leitura -->
+                        <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer" >
+                            <h:panelGroup layout="block" styleClass="Container5" >
+                                <SBInput:input registro="#{pgMinhasReservas.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('inicioReservaAtendente')}"
+                                               desabilitarEdicao="false"
+                                               idAtualizarOnChange="@this"
+                                               layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" styleClass="Container5" >
+                                <SBInput:input registro="#{pgMinhasReservas.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('finalReservaAtendente')}"
+                                               desabilitarEdicao="false"
+                                               idAtualizarOnChange="@this"
+                                               layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                            </h:panelGroup>
+                        </h:panelGroup>
+                        <span class="crc-comp-alterarHorario__ajuda">O cliente recebe uma notificação com o novo horário.</span>
+                        <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainerDireita FDRAcoes" >
+                            <h:panelGroup styleClass="Container3" layout="block">
+                                <Scp:botaoAcaoPersonalizada acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaCtrAlterarHorario}" classeEstilo="botaoVerde" />
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </p:fieldset>
+                </h:panelGroup>
+
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

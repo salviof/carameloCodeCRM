@@ -102,6 +102,29 @@
                             </h:panelGroup>
                         </h:panelGroup>
 
+                        <!-- Encaminhamento das mensagens do chamado para o WhatsApp do cliente
+                             (padrão: ativo; o serviço de integração lê pelo ServletCNPJPorCelular) -->
+                        <h:panelGroup layout="block" styleClass="ChamadoAvancadoItem">
+                            <h:panelGroup layout="block" styleClass="ChamadoAvancadoRotulo">
+                                <i class="fa fa-whatsapp ChamadoAvancadoRotuloIcone" />
+                                WhatsApp
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" styleClass="ChamadoAvancadoValor ChamadoAvancadoValorAcoes">
+                                <h:panelGroup layout="block">
+                                    <h:outputText value="#{cc.attrs.chamado.ecaminharMensagemWhatzap ? 'Encaminhando' : 'Não encaminha'}" />
+                                    <p:commandButton icon="#{cc.attrs.chamado.ecaminharMensagemWhatzap ? 'fa fa-pause' : 'fa fa-play'}"
+                                                     title="#{cc.attrs.chamado.ecaminharMensagemWhatzap ? 'Desativar o encaminhamento para o WhatsApp' : 'Ativar o encaminhamento para o WhatsApp'}"
+                                                     process="@this"
+                                                     update="@form"
+                                                     action="#{paginaAtual.infoPagina.executarAcaoSelecionada()}">
+                                        <f:setPropertyActionListener
+                                            target="#{paginaAtual.infoPagina.comoFormularioWeb.acaoSelecionada}"
+                                            value="#{acoesAtendimentoCrm_MeusChamadosMbGestao.meusChamadosCtrAtivarDesativarEncaminhamento}" />
+                                    </p:commandButton>
+                                </h:panelGroup>
+                            </h:panelGroup>
+                        </h:panelGroup>
+
                         <h:panelGroup layout="block" styleClass="ChamadoAvancadoItem"
                                       rendered="#{cc.attrs.chamado.atendenteResponsavel!=null}">
                             <h:panelGroup layout="block" styleClass="ChamadoAvancadoRotulo">

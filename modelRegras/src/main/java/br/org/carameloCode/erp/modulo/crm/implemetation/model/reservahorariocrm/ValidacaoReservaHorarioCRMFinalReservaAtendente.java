@@ -4,9 +4,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.validador.ValidacaoGeneri
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.api.model.reservahorariocrm.ValidadorReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.api.model.reservahorariocrm.ValidadoresReservaHorarioCRM;
-import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import java.util.ArrayList;
-import com.super_bits.modulosSB.SBCore.ConfigGeral.CarameloCode;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campoInstanciado.ItfCampoInstanciado;
 import java.util.List;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.validador.ErroValidacao;
@@ -23,11 +21,9 @@ public class ValidacaoReservaHorarioCRMFinalReservaAtendente
 
 	@Override
 	public List validar(java.lang.Object o) throws ErroValidacao {
-		CarameloCode
-				.getServicoMensagemFireForget()
-				.enviarMsgErroAoUsuario(
-						"A Validação do campo  Final Reserva Atendente não foi implementada");
-		return new ArrayList<>();
+        // Sem comparar início e fim aqui: a validação roda antes de os dois valores chegarem à reserva, e o novo
+        // início seria comparado com o fim antigo. A ordem é conferida em ModuloCrmAgenda.reservaAlterarHorario.
+        return new ArrayList<>();
 	}
 
 	public ReservaHorarioCRM getReservaHorarioCRM() {

@@ -352,6 +352,23 @@
     align-items: flex-start;
 }
 
+/* Horário dentro do calendário: menor que o padrão do agenda.css */
+.formularioDetalhesResevaAtendimento .FDRBlocoData .data-como-calendario .FDRHorario {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.formularioDetalhesResevaAtendimento .FDRBlocoData .data-como-calendario .FDRHorarioRotulo {
+    font-size: 0.75rem;
+    font-weight: normal;
+}
+
+.formularioDetalhesResevaAtendimento .FDRBlocoData .data-como-calendario .FDRHorarioIcone {
+    font-size: 0.85rem;
+    margin-right: 0.15rem;
+}
+
 /* ----- Fieldsets ----- */
 
 .formularioDetalhesResevaAtendimento .FDRFieldset.ui-fieldset,
@@ -469,6 +486,11 @@
     gap: 0.5rem;
 }
 
+/* Botão "Notificar Cliente": troca o ícone da ação (compartilhar) por um megafone */
+.formularioDetalhesResevaAtendimento .FDRNotificarCliente .fa-share-alt::before {
+    content: "\f0a1";
+}
+
 /* ----- Responsivo ----- */
 
 @media (max-width: 768px) {
@@ -502,4 +524,12 @@
 
 .crc-comp-definirUrlReuniao .FDRAcoes {
     margin-top: 0.5rem;
+}
+
+/* === crc-comp-alterarHorario ===
+   minha_agenda_alterar_horario.xhtml; herda o visual de crc-comp-definirUrlReuniao */
+
+.crc-comp-alterarHorario__ajuda {
+    color: var(--magenda-texto-suave);
+    font-size: 0.9rem;
 }

@@ -56,6 +56,10 @@ var CarameloSalaMatrix = window.CarameloSalaMatrix || (function () {
     function encerrar(inst) {
         pararConsulta(inst);
         pararFrases(inst);
+        if (inst.observadorTamanho) {
+            inst.observadorTamanho.disconnect();
+            inst.observadorTamanho = null;
+        }
     }
 
     /* remove instâncias cujo bloco saiu da página (atualização ajax) */
@@ -115,6 +119,70 @@ var CarameloSalaMatrix = window.CarameloSalaMatrix || (function () {
         inst.timerFrases = null;
     }
 
+    // ---------------------------------------------------- tamanho do iframe
+
+    /* O iframe preenche o bloco por CSS (absolute + 100%), mas no WebView do
+       Android (ex.: navegador interno do WhatsApp) a janela do documento do
+       iframe fica com o tamanho que tinha ao ser criado: o bloco cresce, a
+       caixa do iframe acompanha, e o Element continua desenhado só na faixa
+       de cima (faixa branca embaixo). Com largura e altura explícitas em px,
+       cada mudança vira um redimensionamento real do frame. */
+    function ajustarTamanhoIframe(inst, forcar) {
+        var iframe = inst.iframe;
+        if (!iframe || !noDocumento(inst)) {
+            return;
+        }
+        var largura = inst.raiz.clientWidth;
+        var altura = inst.raiz.clientHeight;
+        if (!largura || !altura) {
+            return;   // bloco oculto (aba fechada, display:none): mede quando aparecer
+        }
+        if (!forcar && largura === inst.larguraIframe && altura === inst.alturaIframe) {
+            return;
+        }
+        inst.larguraIframe = largura;
+        inst.alturaIframe = altura;
+        iframe.style.width = largura + "px";
+        if (!forcar) {
+            iframe.style.height = altura + "px";
+            return;
+        }
+        /* mesmo tamanho não gera redimensionamento do frame: passa um quadro
+           com 1px a menos (o navegador só repassa ao frame o tamanho que chega
+           a ser desenhado) e volta à medida do bloco */
+        iframe.style.height = Math.max(0, altura - 1) + "px";
+        var quadro = window.requestAnimationFrame || function (f) {
+            return setTimeout(f, 16);
+        };
+        quadro(function () {
+            quadro(function () {
+                if (inst.alturaIframe === altura) {
+                    iframe.style.height = altura + "px";
+                }
+            });
+        });
+    }
+
+    function acompanharTamanho(inst) {
+        var ajustar = function () {
+            ajustarTamanhoIframe(inst, false);
+        };
+        if (window.ResizeObserver) {
+            inst.observadorTamanho = new ResizeObserver(function () {
+                if (!noDocumento(inst)) {
+                    inst.observadorTamanho.disconnect();
+                    return;
+                }
+                ajustar();
+            });
+            inst.observadorTamanho.observe(inst.raiz);
+        } else {
+            window.addEventListener("resize", ajustar);
+            window.addEventListener("orientationchange", ajustar);
+        }
+        ajustar();
+    }
+
     // ---------------------------------------------------------------- estados
 
     function mostrarEspera(inst) {
@@ -128,6 +196,8 @@ var CarameloSalaMatrix = window.CarameloSalaMatrix || (function () {
         inst.raiz.classList.remove(CLASSE_CARREGANDO, CLASSE_FALHA);
         inst.raiz.removeAttribute("aria-busy");
         pararFrases(inst);
+        /* garante que o Element ocupe o bloco inteiro ao aparecer */
+        ajustarTamanhoIframe(inst, true);
     }
 
     function mostrarFalha(inst) {
@@ -280,9 +350,11 @@ var CarameloSalaMatrix = window.CarameloSalaMatrix || (function () {
 
         /* cada carregamento do iframe (inclusive a ida e a volta do SSO) */
         iframe.addEventListener("load", function () {
+            ajustarTamanhoIframe(inst, true);
             consultarAteResponder(inst, PRAZO_SEM_RESPOSTA_APOS_LOAD);
         });
 
+        acompanharTamanho(inst);
         mostrarEspera(inst);
         /* o iframe pode já ter carregado antes deste script */
         consultarAteResponder(inst, PRAZO_SEM_RESPOSTA_INICIAL);

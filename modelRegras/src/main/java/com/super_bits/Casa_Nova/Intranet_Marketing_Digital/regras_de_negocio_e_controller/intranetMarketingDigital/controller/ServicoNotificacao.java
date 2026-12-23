@@ -10,25 +10,25 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.notificacao.api.ERPNotificacoes;
 import br.org.carameloCode.erp.modulo.notificacao.api.ErroGerandoNotificacao;
 import br.org.carameloCode.erp.modulo.notificacao.api.ItfERPNotificacao;
-import br.org.carameloCode.erp.modulo.notificacao.controller.ModuloNotificacao;
+import br.org.carameloCode.erp.modulo.notificacao.api.model.notificacaosb.CPNotificacaoSB;
 import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.notificacao.NotificacaoSB;
 import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.TipoNotificacao;
+import br.org.carameloCode.erp.modulo.notificacao.entidadesJPA.tipoNotificacao.TipoNotificacaoUsrComUsr;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
-import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
-import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfRespostaAcaoDoSistema;
+import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
-import javax.persistence.EntityManager;
+import java.util.Map;
 import org.coletivojava.fw.api.tratamentoErros.FabErro;
 
 /**
@@ -55,21 +55,15 @@ public class ServicoNotificacao {
 
     /**
      * Gera uma notificação do tipo informado para cada destinatário (nulos e
-     * repetidos são ignorados) e agenda o registro para o final da ação.
+     * repetidos são ignorados) e agenda o registro para o final da ação. Nos
+     * tipos entre usuários, o remetente é o usuário logado.
      *
      * @return quantidade de notificações agendadas
      */
     public static int notificar(RespostaComGestaoEMRegraDeNegocioPadrao pResposta, FabTipoNotificacao pTipo,
             ComoEntidadeSimples pEntidade, Collection<? extends ComoUsuario> pDestinatarios) {
 
-        Set<ComoUsuario> destinatarios = new LinkedHashSet<>();
-        if (pDestinatarios != null) {
-            for (ComoUsuario usr : pDestinatarios) {
-                if (usr != null) {
-                    destinatarios.add(usr);
-                }
-            }
-        }
+        Collection<ComoUsuario> destinatarios = getDestinatariosUnicos(pDestinatarios);
         if (destinatarios.isEmpty()) {
             SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Nenhum destinatário encontrado para a notificação " + pTipo, null);
             return 0;
@@ -88,7 +82,7 @@ public class ServicoNotificacao {
         int agendadas = 0;
         for (ComoUsuario usr : destinatarios) {
             try {
-                NotificacaoSB notificacao = NOTIFICACAO_SRV.gerarNotificacao(tipo, usr, pEntidade);
+                NotificacaoSB notificacao = gerar(tipo, SBCore.getUsuarioLogado(), usr, pEntidade);
                 pResposta.adicionarNotificacoesSucesso(notificacao);
                 agendadas++;
             } catch (ErroGerandoNotificacao ex) {
@@ -98,7 +92,83 @@ public class ServicoNotificacao {
         return agendadas;
     }
 
+    /**
+     * Notifica um único usuário, com remetente explícito, nos fluxos em que a
+     * notificação é obrigatória (solicitações): qualquer falha na geração
+     * interrompe a ação.
+     *
+     * @param pRemetente usado apenas nos tipos entre usuários
+     * @return a notificação agendada, para vincular o código selo à entidade
+     */
+    public static NotificacaoSB notificarObrigatorio(RespostaComGestaoEMRegraDeNegocioPadrao pResposta, FabTipoNotificacao pTipo,
+            ComoEntidadeSimples pEntidade, ComoUsuario pRemetente, ComoUsuario pDestinatario) throws ErroRegraDeNegocio {
+        try {
+            NotificacaoSB notificacao = gerar((TipoNotificacao) pTipo.getRegistro(pResposta.getEm()), pRemetente, pDestinatario, pEntidade);
+            pResposta.adicionarNotificacoesSucesso(notificacao);
+            return notificacao;
+        } catch (ErroGerandoNotificacao ex) {
+            throw new ErroRegraDeNegocio("Falha gerando a notificação: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Para ações que excluem a entidade: agenda as notificações como em
+     * {@link #notificar}, mas monta o assunto e o conteúdo na hora. O registro só
+     * acontece depois do commit, quando a entidade já não existe para resolver os
+     * campos do texto. Chame antes de remover a entidade.
+     */
+    public static int notificarAntesDeRemover(RespostaComGestaoEMRegraDeNegocioPadrao pResposta, FabTipoNotificacao pTipo,
+            ComoEntidadeSimples pEntidade, Collection<? extends ComoUsuario> pDestinatarios) {
+        int agendadas = 0;
+        for (ComoUsuario usr : getDestinatariosUnicos(pDestinatarios)) {
+            try {
+                NotificacaoSB notificacao = gerar((TipoNotificacao) pTipo.getRegistro(pResposta.getEm()), SBCore.getUsuarioLogado(), usr, pEntidade);
+                notificacao.getCPinst(CPNotificacaoSB.assunto).getValor();
+                notificacao.getCPinst(CPNotificacaoSB.conteudohtml).getValor();
+                pResposta.adicionarNotificacoesSucesso(notificacao);
+                agendadas++;
+            } catch (Throwable t) {
+                SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha gerando notificação " + pTipo + " para " + usr.getNome(), t);
+                pResposta.addAviso("Falha registrando notificação para " + usr.getNome());
+            }
+        }
+        return agendadas;
+    }
+
+    private static NotificacaoSB gerar(TipoNotificacao pTipo, ComoUsuario pRemetente, ComoUsuario pDestinatario,
+            ComoEntidadeSimples pEntidade) throws ErroGerandoNotificacao {
+        if (pTipo instanceof TipoNotificacaoUsrComUsr) {
+            return NOTIFICACAO_SRV.gerarNotificacaoEntreUsuarios((TipoNotificacaoUsrComUsr) pTipo, pRemetente, pDestinatario, pEntidade);
+        }
+        return NOTIFICACAO_SRV.gerarNotificacao(pTipo, pDestinatario, pEntidade);
+    }
+
+    private static Collection<ComoUsuario> getDestinatariosUnicos(Collection<? extends ComoUsuario> pDestinatarios) {
+        Map<Long, ComoUsuario> destinatarios = new LinkedHashMap<>();
+        if (pDestinatarios != null) {
+            for (ComoUsuario usr : pDestinatarios) {
+                if (usr != null) {
+                    destinatarios.putIfAbsent(usr.getId(), usr);
+                }
+            }
+        }
+        return destinatarios.values();
+    }
+
     // ─── Destinatários ────────────────────────────────────────────────────────
+    /**
+     * Quem acompanha a pessoa, além do atendente do chamado ou da reserva: o
+     * usuário de atendimento ou, na falta dele, o responsável comercial.
+     *
+     * @return o usuário, ou null quando nenhum dos dois está definido
+     */
+    public static UsuarioCRM getUsuarioAcompanhamento(Pessoa pPessoa) {
+        if (pPessoa == null) {
+            return null;
+        }
+        return pPessoa.getUsuarioAtendimento() != null ? pPessoa.getUsuarioAtendimento() : pPessoa.getUsuarioResponsavel();
+    }
+
     /**
      * Usuário cliente que abriu o chamado; quando não houver (chamado aberto
      * pelo atendimento), os usuários vinculados aos contatos da pessoa.
@@ -117,7 +187,8 @@ public class ServicoNotificacao {
     }
 
     /**
-     * Usuários responsáveis pela pessoa do chamado.
+     * Usuários responsáveis pela pessoa do chamado, incluindo sempre
+     * {@link #getUsuarioAcompanhamento}.
      */
     public static List<ComoUsuario> getResponsaveisAtendimentoDaPessoaDoChamado(ChamadoCliente pChamado) {
         List<ComoUsuario> usuarios = new ArrayList<>();
@@ -128,14 +199,62 @@ public class ServicoNotificacao {
         if (pessoa.getUsuariosResponsaveis() != null) {
             usuarios.addAll(pessoa.getUsuariosResponsaveis());
         }
-        if (usuarios.isEmpty()) {
-            if (pessoa.getUsuarioAtendimento() != null) {
-                usuarios.add(pessoa.getUsuarioAtendimento());
-            } else if (pessoa.getUsuarioResponsavel() != null) {
-                usuarios.add(pessoa.getUsuarioResponsavel());
-            }
+        adicionarSeAusente(usuarios, getUsuarioAcompanhamento(pessoa));
+        return usuarios;
+    }
+
+    /**
+     * Equipe do chamado: o atendente responsável e
+     * {@link #getUsuarioAcompanhamento}, quando for outro usuário. Sem nenhum dos
+     * dois, quem cadastrou a pessoa.
+     */
+    public static List<UsuarioCRM> getEquipeDoChamado(ChamadoCliente pChamado) {
+        List<UsuarioCRM> usuarios = new ArrayList<>();
+        if (pChamado == null) {
+            return usuarios;
+        }
+        adicionarSeAusente(usuarios, pChamado.getAtendenteResponsavel());
+        adicionarSeAusente(usuarios, getUsuarioAcompanhamento(pChamado.getPessoa()));
+        if (usuarios.isEmpty() && pChamado.getPessoa() != null) {
+            adicionarSeAusente(usuarios, pChamado.getPessoa().getUsuarioCriou());
         }
         return usuarios;
+    }
+
+    /**
+     * Avisados de que o chamado mudou de atendente: o atendente anterior e
+     * {@link #getUsuarioAcompanhamento}, exceto quem está assumindo, que recebe
+     * a notificação própria.
+     */
+    public static List<UsuarioCRM> getEquipeAvisadaDaTransferencia(ChamadoCliente pChamado, UsuarioCRM pAnterior, UsuarioCRM pNovo) {
+        List<UsuarioCRM> usuarios = new ArrayList<>();
+        adicionarSeAusente(usuarios, pAnterior);
+        adicionarSeAusente(usuarios, getUsuarioAcompanhamento(pChamado.getPessoa()));
+        usuarios.removeIf(usr -> pNovo != null && usr.getId().equals(pNovo.getId()));
+        return usuarios;
+    }
+
+    /**
+     * Equipe da reserva: o atendente responsável e
+     * {@link #getUsuarioAcompanhamento} da pessoa relacionada, quando for outro
+     * usuário.
+     */
+    public static List<ComoUsuario> getEquipeDaReserva(ReservaHorario pReserva) {
+        List<ComoUsuario> usuarios = new ArrayList<>();
+        if (pReserva == null) {
+            return usuarios;
+        }
+        adicionarSeAusente(usuarios, pReserva.getAtendenteResponsavel());
+        if (pReserva instanceof ReservaHorarioCRM) {
+            adicionarSeAusente(usuarios, getUsuarioAcompanhamento(((ReservaHorarioCRM) pReserva).getPessoaRelacionada()));
+        }
+        return usuarios;
+    }
+
+    private static <T extends ComoUsuario> void adicionarSeAusente(List<T> pUsuarios, T pUsuario) {
+        if (pUsuario != null && pUsuarios.stream().noneMatch(usr -> usr.getId().equals(pUsuario.getId()))) {
+            pUsuarios.add(pUsuario);
+        }
     }
 
     /**
@@ -183,73 +302,6 @@ public class ServicoNotificacao {
                 pUsuarios.add(contato.getUsuarioVinculado());
             }
         }
-    }
-
-    // ─── Envio imediato (fluxos legados, fora de uma regraDeNegocio) ──────────
-    public static boolean notificarReservaCliente(FabTipoNotificacao pTipo, ReservaHorarioCRM pReserva) {
-        EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
-        try {
-            ReservaHorarioCRM reserva = UtilSBPersistencia.loadEntidade(pReserva, em);
-            return registrarImediatamente(pTipo, reserva, getUsuariosClienteDaReserva(reserva), em);
-        } catch (Throwable t) {
-            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha notificando cliente da reserva " + pTipo, t);
-            return false;
-        } finally {
-            UtilSBPersistencia.fecharEM(em);
-        }
-    }
-
-    public static boolean notificarReservaAtendente(FabTipoNotificacao pTipo, ReservaHorarioCRM pReserva) {
-        EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
-        try {
-            ReservaHorarioCRM reserva = UtilSBPersistencia.loadEntidade(pReserva, em);
-            List<ComoUsuario> destinatarios = new ArrayList<>();
-            destinatarios.add(reserva.getAtendenteResponsavel());
-            return registrarImediatamente(pTipo, reserva, destinatarios, em);
-        } catch (Throwable t) {
-            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha notificando atendente da reserva " + pTipo, t);
-            return false;
-        } finally {
-            UtilSBPersistencia.fecharEM(em);
-        }
-    }
-
-    public static boolean notificarChamadoCliente(FabTipoNotificacao pTipo, ChamadoCliente pChamado) {
-        EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
-        try {
-            ChamadoCliente chamado = UtilSBPersistencia.loadEntidade(pChamado, em);
-            return registrarImediatamente(pTipo, chamado, getUsuariosClienteDoChamado(chamado), em);
-        } catch (Throwable t) {
-            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha notificando cliente do chamado " + pTipo, t);
-            return false;
-        } finally {
-            UtilSBPersistencia.fecharEM(em);
-        }
-    }
-
-    private static boolean registrarImediatamente(FabTipoNotificacao pTipo, ComoEntidadeSimples pEntidade,
-            List<ComoUsuario> pDestinatarios, EntityManager pEm) throws ErroGerandoNotificacao {
-        if (pEntidade == null) {
-            throw new ErroGerandoNotificacao("Entidade da notificação " + pTipo + " não encontrada");
-        }
-        TipoNotificacao tipo = (TipoNotificacao) pTipo.getRegistro(pEm);
-        if (tipo == null) {
-            throw new ErroGerandoNotificacao("Tipo de notificação " + pTipo + " não encontrado");
-        }
-        boolean notificado = false;
-        Set<ComoUsuario> destinatarios = new LinkedHashSet<>(pDestinatarios);
-        destinatarios.remove(null);
-        for (ComoUsuario usr : destinatarios) {
-            NotificacaoSB notificacao = NOTIFICACAO_SRV.gerarNotificacao(tipo, usr, pEntidade);
-            ItfRespostaAcaoDoSistema resp = ModuloNotificacao.notificacaoRegistrar(notificacao);
-            if (resp.isSucesso()) {
-                notificado = true;
-            } else {
-                SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha registrando notificação " + pTipo + " para " + usr.getNome()
-                        + (resp.getMensagens().isEmpty() ? "" : ": " + resp.getMensagens().get(0).getMenssagem()), null);
-            }
-        }
-        return notificado;
     }
 
 }

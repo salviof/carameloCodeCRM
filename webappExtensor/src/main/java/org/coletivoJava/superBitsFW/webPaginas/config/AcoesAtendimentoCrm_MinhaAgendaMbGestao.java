@@ -67,6 +67,16 @@ public class AcoesAtendimentoCrm_MinhaAgendaMbGestao implements Serializable {
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAtendimentoAgenda.MINHA_AGENDA_FRM_DEFINIR_URL_REUNIAO");
 	}
 
+	public ItfAcaoFormularioEntidade getMinhaAgendaFrmAlterarHorario() {
+		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAtendimentoAgenda.MINHA_AGENDA_FRM_ALTERAR_HORARIO");
+	}
+
+	public ComoAcaoControllerEntidade getMinhaAgendaCtrAlterarHorario() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAtendimentoAgenda.MINHA_AGENDA_CTR_ALTERAR_HORARIO");
+	}
+
 	public ComoAcaoControllerEntidade getMinhaAgendaCtrRemover() {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAtendimentoAgenda.MINHA_AGENDA_CTR_REMOVER");

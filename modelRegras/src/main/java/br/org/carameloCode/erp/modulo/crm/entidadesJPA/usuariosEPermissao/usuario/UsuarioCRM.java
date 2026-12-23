@@ -481,6 +481,7 @@ public class UsuarioCRM extends UsuarioSB implements ComoContatoHumano {
                 return contatoVinculado.getCelularFormatoInternacional();
             }
         }
+
         String tel = UtilCRCStringTelefone.gerarNumeroTelefoneInternacional(getTelefonePrincipal());
         return tel;
     }
