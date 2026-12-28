@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot;
 
 import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
@@ -23,7 +19,7 @@ import javax.persistence.ManyToMany;
 
 @Entity
 @InfoObjetoSB(tags = "Formulario de Pesquisa", plural = "Formulario de Pesquisa", modulo = ERPCrm.NOME_MODULO_ERP)
-public class TipoChatBot extends EntidadeSimplesORM {
+public class TipoPesquisaChatBot extends EntidadeSimplesORM {
 
     @Id
     @InfoCampo(tipo = FabTipoAtributoObjeto.ID)

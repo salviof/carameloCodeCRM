@@ -52,6 +52,13 @@ public class ModuloCRMAtendimentoSolicitacoes extends ControllerAbstratoSBPersis
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 Solicitacao solicitacao = loadEntidade(pSOlicitacao);
                 setProximoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_LISTAR_MINHAS_PENDENCIAS_ABERTAS.getRegistro().getComoFormulario());
+
+                if (!(CarameloCode.getUsuarioLogado() instanceof UsuarioCrmCliente) && solicitacao.getUsuarioSolicitado() != null && !solicitacao.getUsuarioSolicitado().equals(CarameloCode.getUsuarioLogado())) {
+                    addAlerta("Esta tarefa foi solicitada para: " + solicitacao.getUsuarioSolicitado().getNome());
+                    setProximoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro().getComoFormulario());
+                    return;
+                }
+
                 if (solicitacao instanceof SolicitacaoArquivoCliente) {
                     setProximoFormulario(FabAcaoCRMAtendimento.SOLICITACAO_FRM_ENVIAR_ARQUIVO_EQUIPE.getRegistro().getComoFormulario());
                 }

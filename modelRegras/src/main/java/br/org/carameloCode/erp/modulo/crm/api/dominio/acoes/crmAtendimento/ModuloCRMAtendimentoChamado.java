@@ -17,6 +17,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuari
 
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
+import com.super_bits.modulos.SBAcessosModel.ConfigPermissoesAcessoModelAbstrato;
 import com.super_bits.modulos.SBAcessosModel.model.tokens.tokenLoginDinamico.TokenAcessoDinamico;
 import com.super_bits.modulos.SBAcessosModel.view.FabAcaoPaginasDoSistema;
 import com.super_bits.modulosSB.Persistencia.dao.ControllerAbstratoSBPersistencia;
@@ -74,9 +75,10 @@ public class ModuloCRMAtendimentoChamado extends ControllerAbstratoSBPersistenci
                 if (!tokens.isEmpty()) {
                     UtilCRCListasObjeto.ordernarPorCampoReverso(tokens, "dataHoraCriacao");
                     TokenAcessoDinamico ultimoToken = tokens.get(0);
-                    Date agora = new Date();
-                    Date validade = ultimoToken.getValidade();
-                    if (validade.getTime() > agora.getTime()) {
+                    // mesma regra do gerarTokenDinamico: perto de expirar, gera outro
+
+                    long validadeMinima = System.currentTimeMillis() + ConfigPermissoesAcessoModelAbstrato.VALIDADE_MINIMA_REUSO_TOKEN_MS;
+                    if (ultimoToken.getValidade().getTime() >= validadeMinima) {
                         throw new ErroRegraDeNegocio("Já existe um token ativo");
                     }
                 }

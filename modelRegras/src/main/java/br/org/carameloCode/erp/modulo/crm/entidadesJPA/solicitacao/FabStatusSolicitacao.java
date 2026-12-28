@@ -64,6 +64,19 @@ public enum FabStatusSolicitacao implements ComoFabricaStatusComPersistencia {
                 case CLIENTE_DEVENDO_ATIVIDADE:
                 case CLIENTE_DEVENDO_CONFIRMACAO:
                     acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro());
+                    acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_CANCELAR.getRegistro());
+                    switch (this) {
+                        case CLIENTE_DEVENDO_ARQUIVO:
+                            acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_ARQUIVO_CLIENTE.getRegistro());
+                            break;
+                        case CLIENTE_DEVENDO_ATIVIDADE:
+                            // ainda não existe controller que solicite atividade
+                            break;
+                        case CLIENTE_DEVENDO_CONFIRMACAO:
+                            acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_CONFIRMACAO_CLIENTE.getRegistro());
+                            break;
+                    }
+
                     break;
                 case EQUIPE_DEVENDO_ARQUIVO_A_EQUIPE:
                 case EQUIPE_DEVENDO_ARQUIVO_A_CLIENTE:
@@ -75,7 +88,31 @@ public enum FabStatusSolicitacao implements ComoFabricaStatusComPersistencia {
                 case EQUIPE_DEVENDO_CONFIRMACAO_CLIENTE:
                 case EQUIPE_DEVENDO_CONFIRMACAO_EQUIPE:
                     acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.getRegistro());
-
+                    acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_CANCELAR.getRegistro());
+                    switch (this) {
+                        case EQUIPE_DEVENDO_ARQUIVO_A_EQUIPE:
+                        case EQUIPE_DEVENDO_ARQUIVO_A_CLIENTE:
+                            // SolicitArqAtualizacaoEqp usa os mesmos status e troca esta ação em getAcoesDoStatus
+                            acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_ARQUIVO_EQUIPE.getRegistro());
+                            break;
+                        case EQUIPE_DEVENDO_ORCAMENTO_A_EQUIPE:
+                        case EQUIPE_DEVENDO_ORCAMENTO_AO_CLIENTE:
+                            acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICITAR_CRIACAO_ORCAMENTO.getRegistro());
+                            break;
+                        case EQUIPE_DEVENDO_ABERTURA_CHAMADO:
+                            acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICITAR_ABERTURA_CHAMADO.getRegistro());
+                            break;
+                        case EQUIPE_DEVENDO_CONFIRMACAO_CLIENTE:
+                        case EQUIPE_DEVENDO_CONFIRMACAO_EQUIPE:
+                            acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_CONFIRMACAO_EQUIPE.getRegistro());
+                            break;
+                        case EQUIPE_DEVENDO_ATIVIDADE:
+                            // ainda não existe controller que solicite atividade
+                            break;
+                        case EQUIPE_ACESSO_PESSOA:
+                            // SOLICITACAO_CTR_SOLICIATAR_ACESSO_PESSOA recebe a Pessoa e recusa pedido repetido: não serve para reenvio
+                            break;
+                    }
                     break;
 
                 default:

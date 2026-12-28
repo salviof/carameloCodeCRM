@@ -7,7 +7,7 @@ package br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade;
 
 import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.modeloEmail.ModeloEmail;
@@ -251,9 +251,9 @@ public class TipoAtividadeCRM extends EntidadeSimplesORM implements ComoAcaoDoSi
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
     private TipoMensagemMktWhatsApp tipoMensagemWtzap;
 
-    @ManyToOne(targetEntity = TipoChatBot.class)
+    @ManyToOne(targetEntity = TipoPesquisaChatBot.class)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
-    private TipoChatBot tipoChatBot;
+    private TipoPesquisaChatBot tipoChatBot;
 
     @Transient
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA, label = "Tipo RelacionamentoDestino",
@@ -816,11 +816,11 @@ public class TipoAtividadeCRM extends EntidadeSimplesORM implements ComoAcaoDoSi
         this.tipoMensagemWtzap = tipoMensagemWtzap;
     }
 
-    public TipoChatBot getTipoChatBot() {
+    public TipoPesquisaChatBot getTipoChatBot() {
         return tipoChatBot;
     }
 
-    public void setTipoChatBot(TipoChatBot tipoChatBot) {
+    public void setTipoChatBot(TipoPesquisaChatBot tipoChatBot) {
         this.tipoChatBot = tipoChatBot;
     }
 

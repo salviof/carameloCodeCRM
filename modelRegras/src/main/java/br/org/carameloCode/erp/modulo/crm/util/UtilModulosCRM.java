@@ -5,6 +5,7 @@
  */
 package br.org.carameloCode.erp.modulo.crm.util;
 
+import br.org.carameloCode.erp.modulo.agenda.regradeNegocio.adminAgenda.FabAcaoAdminAgenda;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.acessoAnonimo.FabAcaoAcessoAnonimoIntranet;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.convidado.FabAcaoCRMConvidado;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAdmin.FabAcaoCrmAdmin;
@@ -30,6 +31,7 @@ public abstract class UtilModulosCRM {
         return new Class[]{FabAcaoCRMAtendimento.class, FabAcaoCrmAdmin.class,
             FabAcaoCrmAplicacao.class, FabAcaoOrcamento.class,
             //FabAcaoAgencia.class,
+            FabAcaoAdminAgenda.class,
             FabAcaoAgendaMentoPublico.class, FabAcaoAgendamentoPublicoCRMPlugin.class,
             FabAcaoCrmAtendimentoAgenda.class, FabAcaoCRMCliente.class, FabAcaoAcessoAnonimoIntranet.class, FabAcaoCRMConvidado.class,
             FabAcaoNotificacaoPadraoSB.class, FabAcaoCRMIA.class, FabAcaoIAExecucao.class

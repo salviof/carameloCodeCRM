@@ -14,8 +14,8 @@ import com.super_bits.marketing.Util.imapMail.PacoteNovosEmailsImapCliente;
 import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
-import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringsExtrator;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import java.util.List;
 import java.util.Properties;
 import javax.mail.Folder;
@@ -138,10 +138,18 @@ public class UtilCRCEmailImap {
                         break;
                     }
                 }
-                String remetente = UtilCRCStringsExtrator.extrairEmail(mensagemImap.getFrom()[0].toString());
-                UsuarioCRM usuario = (UsuarioCRM) SBCore.getServicoPermissao().getUsuarioByEmail(remetente);
+                String remetente = UtilCRCEmailAvancado.getEmailRemetente(mensagemImap);
+                if (remetente == null) {
+                    continue;
+                }
+                ComoUsuario usuario = SBCore.getServicoPermissao().getUsuarioByEmail(remetente);
                 if (usuario instanceof UsuarioCrmCliente) {
                     pacoteLeitura.getNovasMensagens().add(new ImapDoClienteRecebido((UsuarioCrmCliente) usuario, mensagemImap));
+                } else if (usuario == null
+                        && (UtilCRCEmailAvancado.getContatoPorEmail(remetente, em) != null
+                        //Mensagem na caixa de spam não gera cadastro de contato
+                        || (!pUmaCaixaSpan && UtilCRCEmailAvancado.getPessoaPorDominioEmail(remetente, em) != null))) {
+                    pacoteLeitura.getNovasMensagens().add(new ImapDoClienteRecebido(null, mensagemImap));
                 }
 
             }

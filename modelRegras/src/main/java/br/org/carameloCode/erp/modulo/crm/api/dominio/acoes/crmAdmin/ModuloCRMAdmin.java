@@ -11,7 +11,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoAnexado.A
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoAnexado.CategoriaArquivoEquipe;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoCliente.CategoriaArquivoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.TipoChamado;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.GrupoTipoDadoCrm;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
@@ -1188,7 +1188,7 @@ public class ModuloCRMAdmin extends ControllerAbstratoSBPersistencia {
     }
 
     @InfoAcaoCRMAdmin(acao = FabAcaoCrmAdmin.FORM_CHAT_CTR_SALVAR_MERGE)
-    public static ItfRespostaAcaoDoSistema tipoChatBot(TipoChatBot pChatBot) {
+    public static ItfRespostaAcaoDoSistema tipoChatBot(TipoPesquisaChatBot pChatBot) {
 
         return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaResposta(CategoriaArquivoEquipe.class), pChatBot) {
             @Override

@@ -396,15 +396,16 @@ public class UtilCRMChat {
         //String codigoSala = FabTipoSalaMatrix.MATRIX_CHAT_ATENDIMENTO.getAliasSalaParaUsuario(pUsuario.getRepresentanteLegal());
         EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
 
-        UsuarioCrmCliente usuarioLoad = UtilSBPersistencia.loadEntidade(pUsuario, em);
-
-        List<UsuarioCRM> usuariosExternosCLiante = UtilCRMChat.gerarListasUsuariosContatoPrincipal(pUsuario.getRepresentanteLegal());
-        List<UsuarioCRM> usuariosAtendimento = UtilCRMChat.gerarListasUsuariosAtendimentGrupo(pUsuario.getRepresentanteLegal());
         try {
-            return gerarSala(usuarioLoad.getRepresentanteLegal(),
+            UsuarioCrmCliente usuarioLoad = UtilSBPersistencia.loadEntidade(pUsuario, em);
+            Pessoa pessoa = usuarioLoad.getRepresentanteLegal();
+
+            List<UsuarioCRM> usuariosExternosCLiante = UtilCRMChat.gerarListasUsuariosContatoPrincipal(pessoa);
+            List<UsuarioCRM> usuariosAtendimento = UtilCRMChat.gerarListasUsuariosAtendimentGrupo(pessoa);
+            return gerarSala(pessoa,
                     FabTipoSalaMatrix.WTZAP_ATENDIMENTO,
-                    UtilCRCStringFiltros.getNomeReduzido(pUsuario.getRepresentanteLegal().getNome()),
-                    pUsuario.getRepresentanteLegal(),
+                    UtilCRCStringFiltros.getNomeReduzido(pessoa.getNome()),
+                    pessoa,
                     usuariosAtendimento, usuariosExternosCLiante);
 
         } finally {
@@ -457,11 +458,13 @@ public class UtilCRMChat {
         EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
         try {
             List<UsuarioCRM> usuariosExternosCLiante = new ArrayList<>();
-            List<UsuarioCRM> usuariosAtendimento = UtilCRMChat.gerarListasUsuariosAtendimentGrupo(pPessoa);
+            // pPessoa pertence ao EntityManager da página e este método roda em
+            // outra thread: use só a instância carregada aqui.
             Pessoa pessoa = UtilSBPersistencia.loadEntidade(pPessoa, em);
+            List<UsuarioCRM> usuariosAtendimento = UtilCRMChat.gerarListasUsuariosAtendimentGrupo(pessoa);
 
-            ComoChatSalaBean sala = gerarSala(pessoa, FabTipoSalaMatrix.MATRIX_CHAT_DEBATE_INTERNO_LEAD_CLIENTE, "Int_" + pPessoa.getNome(),
-                    pPessoa, usuariosAtendimento, usuariosExternosCLiante); //
+            ComoChatSalaBean sala = gerarSala(pessoa, FabTipoSalaMatrix.MATRIX_CHAT_DEBATE_INTERNO_LEAD_CLIENTE, "Int_" + pessoa.getNome(),
+                    pessoa, usuariosAtendimento, usuariosExternosCLiante); //
             return sala;
 
         } finally {
@@ -478,10 +481,10 @@ public class UtilCRMChat {
             List<UsuarioCRM> usuariosExternosCLiante = UtilCRMChat.gerarListasUsuariosContatoPrincipal(pessoa);
             List<UsuarioCRM> usuariosAtendimento = UtilCRMChat.gerarListasUsuariosAtendimentGrupo(pessoa);
 
-            String nomeSala = UtilCRCStringSlugs.gerarSlugSimples(pPessoa.getContatoPrincipal().getNome()) + UtilCRCStringSlugs.gerarSlugSimples(pessoa.getNome())
+            String nomeSala = UtilCRCStringSlugs.gerarSlugSimples(pessoa.getContatoPrincipal().getNome()) + UtilCRCStringSlugs.gerarSlugSimples(pessoa.getNome())
                     + UtilCRCStringTelefone.gerarNumeroTelefoneInternacional(pessoa.getContatoPrincipal().getTelefone());
             ComoChatSalaBean sala = gerarSala(pessoa, FabTipoSalaMatrix.WTZAP_ATENDIMENTO, nomeSala,
-                    pPessoa, usuariosAtendimento, usuariosExternosCLiante
+                    pessoa, usuariosAtendimento, usuariosExternosCLiante
             ); //
             return sala;
         } catch (ErroConexaoServicoChat t) {
@@ -511,10 +514,10 @@ public class UtilCRMChat {
                 throw new ErroRegraDeNEgocioChat(pessoa.getNome() + " não tem um consultor responsável");
             }
 
-            String nomeSala = UtilCRCStringSlugs.gerarSlugSimples(pPessoa.getContatoPrincipal().getNome()) + UtilCRCStringSlugs.gerarSlugSimples(pessoa.getNome())
+            String nomeSala = UtilCRCStringSlugs.gerarSlugSimples(pessoa.getContatoPrincipal().getNome()) + UtilCRCStringSlugs.gerarSlugSimples(pessoa.getNome())
                     + UtilCRCStringTelefone.gerarNumeroTelefoneInternacional(pessoa.getContatoPrincipal().getTelefone());
             ComoChatSalaBean sala = gerarSala(pessoa, FabTipoSalaMatrix.WTZAP_VENDAS, nomeSala,
-                    pPessoa, usuariosAtendimento, usuariosExternosCLiante
+                    pessoa, usuariosAtendimento, usuariosExternosCLiante
             ); //
             return sala;
         } catch (ErroConexaoServicoChat t) {

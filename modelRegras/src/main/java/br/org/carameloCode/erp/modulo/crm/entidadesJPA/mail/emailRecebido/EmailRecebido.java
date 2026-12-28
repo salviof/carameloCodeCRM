@@ -89,6 +89,19 @@ public class EmailRecebido extends EmailCrm implements ComoEmailSimples {
     @InfoCampo(tipo = FabTipoAtributoObjeto.VERDADEIRO_FALSO)
     private boolean consideradoSpan;
 
+    /**
+     * UID da mensagem no servidor IMAP: só identifica a mensagem dentro da
+     * {@link #pastaImap}
+     */
+    private Long idImap;
+
+    @InfoCampo(tipo = FabTipoAtributoObjeto.TEXTO_SIMPLES, label = "Pasta IMAP")
+    private String pastaImap;
+
+    @InfoCampo(tipo = FabTipoAtributoObjeto.URL)
+    @InfoCampoValorLogico(nomeCalculo = "Link Webmail")
+    private String linkWebmail;
+
     public EmailRecebido(Message mensagem) throws MessagingException {
 
         super(mensagem.getSubject(),
@@ -102,6 +115,30 @@ public class EmailRecebido extends EmailCrm implements ComoEmailSimples {
     @Deprecated
     public EmailRecebido() {
 
+    }
+
+    public Long getIdImap() {
+        return idImap;
+    }
+
+    public void setIdImap(Long idImap) {
+        this.idImap = idImap;
+    }
+
+    public String getPastaImap() {
+        return pastaImap;
+    }
+
+    public void setPastaImap(String pastaImap) {
+        this.pastaImap = pastaImap;
+    }
+
+    public String getLinkWebmail() {
+        return linkWebmail;
+    }
+
+    public void setLinkWebmail(String linkWebmail) {
+        this.linkWebmail = linkWebmail;
     }
 
     public List<ArquivoAnexadoEmailRecebido> getArquivosRecebidos() {

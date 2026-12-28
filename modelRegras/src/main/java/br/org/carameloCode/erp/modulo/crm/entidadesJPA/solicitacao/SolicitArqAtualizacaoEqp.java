@@ -4,6 +4,10 @@
  */
 package br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao;
 
+import java.util.List;
+import java.util.ArrayList;
+import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.acoes.ComoAcaoDoSistema;
+import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.FabAcaoCRMAtendimento;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoAnexado.ArquivoAnexado;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoObjetoSB;
@@ -45,6 +49,23 @@ public class SolicitArqAtualizacaoEqp extends Solicitacao {
 
     public void setArquivo(ArquivoAnexado arquivo) {
         this.arquivo = arquivo;
+    }
+
+    /**
+     * O status é compartilhado com SolicitacaoArquivoEquipe, mas o pedido de
+     * atualização tem o seu próprio controller de envio.
+     */
+    @Override
+    public List<ComoAcaoDoSistema> getAcoesDoStatus() {
+        List<ComoAcaoDoSistema> acoes = new ArrayList<>();
+        for (ComoAcaoDoSistema acao : super.getAcoesDoStatus()) {
+            if (FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_ARQUIVO_EQUIPE.equals(acao.getEnumAcaoDoSistema())) {
+                acoes.add(FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_ARQ_ATUALIZACAO_EQUIPE.getRegistro());
+            } else {
+                acoes.add(acao);
+            }
+        }
+        return acoes;
     }
 
 }

@@ -105,13 +105,12 @@
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.servico.ServicoOferecido</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.servico.TipoServicoSazonal</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.servico.TipoServicoRecorrente</class>
-    <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoChatBot</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.StatusChatBot</class>
-    <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ChatBot</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.opcaoPersonalizada.OpcaoPersonalizada</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.DadoNaoColetado_Atividade</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.TipoAtividadeCRM</class>
+    <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.TipoAtividadeLogAcao</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.StatusAtividade</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.DadoColetado_Atividade</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCRMEmailRecepcao</class>
@@ -202,6 +201,8 @@
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.instrucao.InstrucaoIA</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.instrucao.TipoInstrucaoPersona</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.ExecucaoIA</class>
+    <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa</class>
+    <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot</class>
     <properties>
       <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL57Dialect"/>
       <property name="hibernate.hbm2ddl.auto" value="create"/>

@@ -34,9 +34,12 @@
 
 
                 <h:panelGroup styleClass="SbBotoesDeEscolha" layout="block"  rendered="#{cc.attrs.tipoAtividade.relacionamentoGerado.getCampoInstanciadoByNomeOuAnotacao('atividadesExecutivas').valor.size()>0}" >
-                    <h:panelGroup layout="block" styleClass="SbAtvQuadLista"  >
+                    <h:panelGroup layout="block" styleClass="SbAtvQuadLista"   >
                         <ui:repeat value="#{cc.attrs.tipoAtividade.relacionamentoGerado.atividadesExecutivas}" var="atividade" varStatus="rec">
-                            <crmAtividade:btAtividadeExecutivaDupla empresa="#{cc.attrs.empresa}" tipoAtividadeExecucao="#{atividade}" tipoAtividadeOrigem="#{cc.attrs.tipoAtividade}" tamanho="#{cc.attrs.tamanho}" />
+                            <crmAtividade:btAtividadeExecutivaDupla empresa="#{cc.attrs.empresa}" tipoAtividadeExecucao="#{atividade}"
+                                                                    rendered="#{!cc.attrs.empresa.relacionamento.atividadesExecutivas.contains(atividade)}"
+                                                                    tipoAtividadeOrigem="#{cc.attrs.tipoAtividade}"
+                                                                    tamanho="#{cc.attrs.tamanho}" />
                         </ui:repeat>
                     </h:panelGroup>
                 </h:panelGroup>

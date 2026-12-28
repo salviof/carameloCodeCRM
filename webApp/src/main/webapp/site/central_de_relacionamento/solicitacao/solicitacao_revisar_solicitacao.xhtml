@@ -3,87 +3,177 @@
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     xmlns:CCRM="http://xmlns.jcp.org/jsf/composite/crm"
-    xmlns:CRCInput="http://xmlns.jcp.org/jsf/composite/SBComp/composite/input"
-    xmlns:SBFormulario="http://xmlns.jcp.org/jsf/composite/SBComp/composite/formulario"
-    xmlns:SBPaginaAtual="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
     template="#{layoutsPaginas.formularioAcaoAtualDaEntidade.xhtmlVinculado}"
     xmlns:p="http://primefaces.org/ui"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
-    xmlns:h="http://xmlns.jcp.org/jsf/html">
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
     <ui:define name="conteudo">
+        <h:outputStylesheet name="solicitacao/solicitacao_revisar_solicitacao.css" library="css" />
+        <c:set var="solicitacao" value="#{pgSolicitacaoAtendimento.entidadeSelecionada}" />
 
+        <h:panelGroup layout="block" styleClass="Container12 RevisarSolicitacao">
 
-        <p:fieldset legend="Relatório " styleClass="Container12" >
-            <f:facet name="legend" >
-                <CRCInput:input
-                    registro="#{pgSolicitacaoAtendimento.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('tipoSolicitacao')}"
-                    desabilitarEdicao="true"
-                    layout ="#{layoutsComponenteSB.layoutCampo.resumido}"
-                    />
-            </f:facet>
-
-            <h:panelGroup layout="block" styleClass="Container12"  >
-
-
-
-                <h:panelGroup layout="block" styleClass="Container6" >
-                    <CCRM:avatar somenteLeitura="true" usuario="#{pgSolicitacaoAtendimento.entidadeSelecionada.usuarioSolicitante}" />
-                    <CRCInput:input
-                        label="Usuaŕio solicitante"
-                        registro="#{pgSolicitacaoAtendimento.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('usuarioSolicitante')}"
-                        desabilitarEdicao="true"
-                        layout ="#{layoutsComponenteSB.layoutCampo.superior}"
-                        />
-                </h:panelGroup>
-                <h:panelGroup layout="block" styleClass="Container6" >
-                    <CCRM:avatar somenteLeitura="true" usuario="#{pgSolicitacaoAtendimento.entidadeSelecionada.usuarioSolicitado}" />
-                    <CRCInput:input
-                        label="Usuaŕio Solicitado:"
-                        registro="#{pgSolicitacaoAtendimento.entidadeSelecionada.getCampoInstanciadoByNomeOuAnotacao('usuarioSolicitado')}"
-                        desabilitarEdicao="true"
-                        layout ="#{layoutsComponenteSB.layoutCampo.superior}"
-                        />
-                </h:panelGroup>
-
-
-
-                <h:panelGroup layout="block" styleClass="Container12" >
-
-                    <p:staticMessage summary="#{pgSolicitacaoAtendimento.entidadeSelecionada.assunto}" severity="info" detail="#{pgSolicitacaoAtendimento.entidadeSelecionada.mensagem}" />
-
-
-                </h:panelGroup>
-
-
-
-
-                <h:panelGroup styleClass="Container12 OrganizadorContainer" layout="block" >
-                    <h:panelGroup layout="block" styleClass="Container6" >
-                        <p:fieldset legend="Detalhes da solicitação" >
-
-
-                        </p:fieldset>
+            <!-- Cabeçalho: tipo, cliente e status -->
+            <h:panelGroup layout="block" styleClass="RevisarSolicitacaoCabecalho">
+                <i class="#{solicitacao.tipoSolicitacao.icone} RevisarSolicitacaoCabecalhoIcone"></i>
+                <h:panelGroup layout="block" styleClass="RevisarSolicitacaoCabecalhoTextos">
+                    <span class="RevisarSolicitacaoTitulo">#{solicitacao.tipoSolicitacao.nome}</span>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoCliente" rendered="#{solicitacao.pessoa != null}">
+                        Cliente:
+                        <h:outputLink value="#{infoWebApp.getUrlDaAcao(acoesAtendimentoCrm_ProspectoMbGerenciar.prospectoFrmOpcoesDoProspecto, solicitacao.pessoa)}">
+                            #{solicitacao.pessoa.nome}
+                        </h:outputLink>
                     </h:panelGroup>
-                    <h:panelGroup layout="block" styleClass="Container6" >
-                        <p:fieldset legend="Dados de notificação" >
-                            #{pgSolicitacaoAtendimento.entidadeSelecionada}
-
-                        </p:fieldset>
-                    </h:panelGroup>
-
                 </h:panelGroup>
-
-
+                <h:panelGroup layout="block" styleClass="RevisarSolicitacaoSelos">
+                    <h:panelGroup styleClass="RevisarSolicitacaoSelo #{solicitacao.foiFinalizada ? (solicitacao.foiAtendida ? 'SeloConcluido' : 'SeloRecusado') : 'SeloPendente'}"
+                                  rendered="#{solicitacao.status != null}">
+                        <i class="#{solicitacao.status.icone}"></i> #{solicitacao.status.nome}
+                    </h:panelGroup>
+                    <!-- tempoAceitavelResposta zera quando a data limite já passou -->
+                    <h:panelGroup styleClass="RevisarSolicitacaoSelo SeloRecusado"
+                                  rendered="#{!solicitacao.foiFinalizada and solicitacao.dataHoraDataProgramada != null and solicitacao.tempoAceitavelResposta == 0}">
+                        <i class="fa fa-clock-o"></i> Prazo vencido
+                    </h:panelGroup>
+                </h:panelGroup>
             </h:panelGroup>
-        </p:fieldset>
 
+            <!-- Quem pediu e para quem -->
+            <h:panelGroup layout="block" styleClass="RevisarSolicitacaoEnvolvidos">
+                <h:panelGroup layout="block" styleClass="RevisarSolicitacaoPessoa">
+                    <CCRM:avatar somenteLeitura="true" usuario="#{solicitacao.usuarioSolicitante}" altura="56" />
+                    <div class="RevisarSolicitacaoPessoaTextos">
+                        <span class="RevisarSolicitacaoRotulo">Solicitado por</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.usuarioSolicitante.nome}</span>
+                    </div>
+                </h:panelGroup>
+                <i class="fa fa-long-arrow-right RevisarSolicitacaoSeta"></i>
+                <h:panelGroup layout="block" styleClass="RevisarSolicitacaoPessoa">
+                    <CCRM:avatar somenteLeitura="true" usuario="#{solicitacao.usuarioSolicitado}" altura="56" />
+                    <div class="RevisarSolicitacaoPessoaTextos">
+                        <span class="RevisarSolicitacaoRotulo">Responsável por atender</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.usuarioSolicitado.nome}</span>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
 
+            <!-- Pedido -->
+            <h:panelGroup layout="block" styleClass="RevisarSolicitacaoPedido">
+                <span class="RevisarSolicitacaoRotulo">O que foi pedido</span>
+                <h:outputText styleClass="RevisarSolicitacaoPedidoTexto" value="#{solicitacao.observacao}"
+                              rendered="#{not empty solicitacao.observacao}" />
+                <h:outputText styleClass="RevisarSolicitacaoVazio" value="Nenhuma observação foi informada."
+                              rendered="#{empty solicitacao.observacao}" />
+            </h:panelGroup>
 
+            <h:panelGroup layout="block" styleClass="RevisarSolicitacaoColunas">
+
+                <!-- Detalhes: os campos específicos dependem da subclasse, por isso o texto
+                     fica dentro de um painel com rendered (o EL só é avaliado se for exibido) -->
+                <h:panelGroup layout="block" styleClass="RevisarSolicitacaoCartao">
+                    <div class="RevisarSolicitacaoCartaoTitulo"><i class="fa fa-list-ul"></i> Detalhes da solicitação</div>
+
+                    <div class="RevisarSolicitacaoLinha">
+                        <span class="RevisarSolicitacaoRotulo">Criada em</span>
+                        <span class="RevisarSolicitacaoValor">#{pgUtilDataHoraFormato.getDataHoraSimplificado(solicitacao.dataHoraSolicitacao)}</span>
+                    </div>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.dataHoraDataProgramada != null}">
+                        <span class="RevisarSolicitacaoRotulo">Data limite</span>
+                        <span class="RevisarSolicitacaoValor">#{pgUtilDataHoraFormato.getDataHoraSimplificado(solicitacao.dataHoraDataProgramada)}</span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.dataUltimaResposta != null}">
+                        <span class="RevisarSolicitacaoRotulo">Última resposta</span>
+                        <span class="RevisarSolicitacaoValor">#{pgUtilDataHoraFormato.getDataHoraSimplificado(solicitacao.dataUltimaResposta)}</span>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.tipoEntitySoliciatacao == 'SolicitacaoArquivoCliente'}">
+                        <span class="RevisarSolicitacaoRotulo">Categoria do arquivo</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.categoriaArqCliente.nome}</span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.tipoEntitySoliciatacao == 'SolicitacaoArquivoEquipe'}">
+                        <span class="RevisarSolicitacaoRotulo">Categoria do arquivo</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.categoriaArqEquipe.nome}</span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.tipoEntitySoliciatacao == 'SolicitArqAtualizacaoEqp'}">
+                        <span class="RevisarSolicitacaoRotulo">Arquivo a atualizar</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.arquivo.nome}</span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.tipoEntitySoliciatacao == 'SolicitacaoOrcamento'}">
+                        <span class="RevisarSolicitacaoRotulo">Orçamento</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.orcamento.nome}</span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{solicitacao.tipoEntitySoliciatacao == 'SolicitacaoChamado'}">
+                        <span class="RevisarSolicitacaoRotulo">Tipo de chamado</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.tipoChamado.nome}</span>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha"
+                                  rendered="#{solicitacao.tipoEntitySoliciatacao == 'SolicitacaoAtividadeEquipe' or solicitacao.tipoEntitySoliciatacao == 'SolicitacaoAtividadeCliente'}">
+                        <span class="RevisarSolicitacaoRotulo">Atividade</span>
+                        <span class="RevisarSolicitacaoValor">#{solicitacao.tipoAtividade.nome}</span>
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <!-- Notificação enviada ao responsável -->
+                <h:panelGroup layout="block" styleClass="RevisarSolicitacaoCartao">
+                    <div class="RevisarSolicitacaoCartaoTitulo"><i class="fa fa-bell-o"></i> Notificação</div>
+
+                    <!-- O valor lógico consulta o banco a cada leitura e preenche solicitacao.notificacao.
+                         O ui:repeat de um único objeto faz essa leitura uma vez só por renderização;
+                         daqui para baixo, use solicitacao.notificacao -->
+                    <h:panelGroup rendered="#{not empty solicitacao.codigoSelo}">
+                        <ui:repeat value="#{solicitacao.getCampoInstanciadoByNomeOuAnotacao('notificacao').valor}" var="notificacao">
+                            <div class="RevisarSolicitacaoLinha">
+                                <span class="RevisarSolicitacaoRotulo">Situação</span>
+                                <span class="RevisarSolicitacaoValor">#{notificacao.status.nome}</span>
+                            </div>
+                            <h:panelGroup layout="block" styleClass="RevisarSolicitacaoLinha" rendered="#{notificacao.dataRegistroNotificacao != null}">
+                                <span class="RevisarSolicitacaoRotulo">Registrada em</span>
+                                <span class="RevisarSolicitacaoValor">#{pgUtilDataHoraFormato.getDataHoraSimplificado(notificacao.dataRegistroNotificacao)}</span>
+                            </h:panelGroup>
+                            <ui:repeat value="#{notificacao.disparos}" var="disparo">
+                                <div class="RevisarSolicitacaoLinha">
+                                    <span class="RevisarSolicitacaoRotulo">#{disparo.tipoTransporte.registro.nome}</span>
+                                    <span class="RevisarSolicitacaoValor">
+                                        <i class="fa #{disparo.foiLido ? 'fa-envelope-open-o' : 'fa-envelope-o'}"></i>
+                                        #{disparo.foiLido ? 'Lida' : (disparo.foiEnviado ? 'Enviada, ainda não lida' : 'Não enviada')}
+                                        <small>#{pgUtilDataHoraFormato.getDataHoraSimplificado(disparo.dataHoraDisparo)}</small>
+                                    </span>
+                                </div>
+                            </ui:repeat>
+                        </ui:repeat>
+                    </h:panelGroup>
+                    <h:outputText styleClass="RevisarSolicitacaoVazio" value="Nenhuma notificação registrada para esta solicitação."
+                                  rendered="#{solicitacao.notificacao == null}" />
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:panelGroup>
     </ui:define>
+
     <ui:define name="botoesDeAcao">
+        <h:panelGroup layout="block" styleClass="RevisarSolicitacaoAcoes">
 
+            <!-- Ações definidas por status em FabStatusSolicitacao.opcoesPorStatus.
+                 Só o cancelamento pede confirmação, porque exclui o registro -->
+            <ui:repeat value="#{pgSolicitacaoAtendimento.acoesDoRegistroSelecionado}" var="acaoStatus">
+                <p:commandButton value="#{acaoStatus.nomeAcao}"
+                                 icon="#{acaoStatus.iconeAcao}"
+                                 styleClass="RevisarSolicitacaoBotao #{acaoStatus.enumAcaoDoSistema.toString()}"
+                                 action="#{pgSolicitacaoAtendimento.executarAcaoSelecionada()}"
+                                 update="#{pgUtil.makeCaminhoCompletoID(pgSolicitacaoAtendimento.idAreaExbicaoAcaoSelecionada)}"
+                                 oncomplete="acoesPosAjax();">
+                    <f:setPropertyActionListener target="#{pgSolicitacaoAtendimento.acaoSelecionada}" value="#{acaoStatus}" />
+                    <p:confirm header="Cancelar solicitação"
+                               message="A solicitação será excluída e o aviso enviado ao responsável será encerrado. Deseja continuar?"
+                               icon="pi pi-exclamation-triangle"
+                               disabled="#{acaoStatus.enumAcaoDoSistema.toString() ne 'SOLICITACAO_CTR_CANCELAR'}" />
+                </p:commandButton>
+            </ui:repeat>
+        </h:panelGroup>
 
-        <SBPaginaAtual:botaoAcaoPersonalizada acao="#{acoesAtendimentoCrm_SolicitacaoMbGestao.solicitacaoCtrSoliciatarArquivoCliente}" />
-
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+            <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+            <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes"/>
+        </p:confirmDialog>
     </ui:define>
 </ui:composition>

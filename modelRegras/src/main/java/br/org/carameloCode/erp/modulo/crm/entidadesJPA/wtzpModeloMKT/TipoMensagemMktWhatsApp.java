@@ -1,5 +1,7 @@
 package br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT;
 
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.pesquisaLead.TipoPesquisaLead;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.telefone.Telefone;
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.EntidadeSimplesORM;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
@@ -52,6 +54,10 @@ public class TipoMensagemMktWhatsApp extends EntidadeSimplesORM {
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.URL)
     private String urlMensagemPreview;
+
+    @ManyToOne
+    @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
+    private TipoPesquisaChatBot tipoPesquisa;
 
     public Telefone getTelefonePadrao() {
         return telefonePadrao;
@@ -116,6 +122,14 @@ public class TipoMensagemMktWhatsApp extends EntidadeSimplesORM {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public TipoPesquisaChatBot getTipoPesquisa() {
+        return tipoPesquisa;
+    }
+
+    public void setTipoPesquisa(TipoPesquisaChatBot tipoPesquisa) {
+        this.tipoPesquisa = tipoPesquisa;
     }
 
 }

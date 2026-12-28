@@ -4,7 +4,7 @@
  */
 package br.org.carameloCode.erp.crm.paginas.crmAdmin;
 
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAdmin.FabAcaoCrmAdmin;
 import com.super_bits.modulosSB.webPaginas.JSFManagedBeans.formularios.MB_paginaCadastroEntidades;
 import com.super_bits.modulosSB.webPaginas.JSFManagedBeans.formularios.reflexao.anotacoes.InfoPagina;
@@ -20,6 +20,6 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAdmin.InfoAcaoCRM
 @InfoAcaoCRMAdmin(acao = FabAcaoCrmAdmin.FORM_CHAT_MB_GESTAO)
 @InfoPagina(nomeCurto = "TipoChatbot", tags = {"Tipo chatbot"})
 @Named
-public class PgTipoChatBot extends MB_paginaCadastroEntidades<TipoChatBot> {
+public class PgTipoChatBot extends MB_paginaCadastroEntidades<TipoPesquisaChatBot> {
 
 }

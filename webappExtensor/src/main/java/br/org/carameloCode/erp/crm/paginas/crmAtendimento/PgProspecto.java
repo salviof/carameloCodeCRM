@@ -25,6 +25,7 @@ import static br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendiment
 import static br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.FabAcaoCRMAtendimento.PROSPECTO_FRM_LISTAR;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.InfoAcaoCRMAtendimento;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.ModuloCRMAtendimento;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.sms.MensagemSMS;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.MensagemMktWhatsapp;
 import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
@@ -95,6 +96,9 @@ public class PgProspecto extends MB_paginaCadastroEntidades<Pessoa> implements I
 
     @InfoParametroURL(nome = "ProspectoPF", tipoParametro = TIPO_PARTE_URL.ENTIDADE, tipoEntidade = Pessoa.class, obrigatorio = false, representaEntidadePrincipalMB = true)
     private ParametroURL prPessoa;
+
+    @InfoParametroURL(nome = "Contato", tipoParametro = TIPO_PARTE_URL.ENTIDADE, tipoEntidade = ContatoProspecto.class, obrigatorio = false, representaEntidadePrincipalMB = false)
+    private ParametroURL prContato;
 
     private MensagemMktWhatsapp mensagemWhatsapp;
     private MensagemSMS mensagemSMS;
@@ -277,6 +281,12 @@ public class PgProspecto extends MB_paginaCadastroEntidades<Pessoa> implements I
         adicionarAcaoDeEntidade(FabAcaoCRMAtendimento.PROSPECTO_FRM_EXCLUIR_EMPRESA);
         adicionarAcaoDeEntidade(FabAcaoCRMAtendimento.PROSPECTO_FRM_EDITAR_DADOS_DINAMICOS);
         adicionarAcaoDeEntidade(FabAcaoCRMAtendimento.PROSPECTO_FRM_TAGS);
+        if (getParametroInstanciado(prContato).isValorDoParametroFoiConfigurado()) {
+            if (getEntidadeSelecionada() == null) {
+                ContatoProspecto cp = (ContatoProspecto) getParametroInstanciado(prContato).getValor();
+                setEntidadeSelecionada(cp.getProspecto());
+            }
+        }
 
         if (getEntidadeSelecionada() != null) {
             if (isAcaoSelecionadaIgualA(FabAcaoCRMAtendimento.PROSPECTO_FRM_EDITAR_ENDERECO_PESSOA_JURIDICA)) {

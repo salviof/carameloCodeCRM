@@ -1,18 +1,16 @@
 package br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento;
 
-import br.org.coletivoJava.fw.api.erp.chat.ERPChat;
 import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
 import br.org.carameloCode.erp.modulo.crm.api.ItfErpCrm;
-import br.org.coletivoJava.fw.erp.implementacao.chat.ChatMatrixOrgimpl;
 import br.org.coletivojava.fw.utils.agendador.UtilSBAgendadorTarefas;
 import com.google.common.collect.Lists;
 import com.sun.mail.imap.IMAPMessage;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.FabStatusAtividade;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.MapaTipoAtividadeAcaoDoSistema;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.TipoAtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoBloqueio.FabTipoBloqueio;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCRMEmailRecepcao;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.FabAtividadeCRMAutoexecucao;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoAnexadoEmail.ArquivoAnexadoEmailRecebido;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoAnexadoEmailEmConteudo.ArquivoAnexadoEmailEmConteudo;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
@@ -26,9 +24,9 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.envioEmail.envioDocu
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.documento.DocumentoAtividadeCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.documento.modelo.ModeloDocumentoTipoAtividade;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.UtilModulosCRM;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.grupo.FabGruposCRMCaramelo;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
 import br.org.carameloCode.erp.modulo.crm.util.UtilGeradorDocumentoCRM;
@@ -37,6 +35,7 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAplicacao.InfoAca
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAplicacao.ModuloCRMAplicacao;
 import static br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.ModuloCRMAtendimento.atividadeConcluir;
 import static br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.ModuloCRMAtendimento.prospectoAtualizarDadosDinamicos;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.regras_de_negocio_e_controller.intranetMarketingDigital.controller.ServicoNotificacao;
 import com.super_bits.marketing.Util.UtilCRCEmailAvancado;
 import com.super_bits.marketing.Util.UtilCRCEmailImap;
 import com.super_bits.marketing.Util.imapMail.ImapDoClienteRecebido;
@@ -55,18 +54,20 @@ import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCEmailObjetos;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringFiltros;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringNomeArquivosEDiretorios;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
-import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringsExtrator;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfResposta;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.ItfRespostaAcaoDoSistema;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.mail.AuthenticationFailedException;
@@ -74,6 +75,7 @@ import javax.mail.Folder;
 import javax.mail.MessagingException;
 import javax.mail.Session;
 import javax.mail.Store;
+import javax.mail.UIDFolder;
 import javax.persistence.EntityManager;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -87,6 +89,8 @@ import org.superBits.utilitario.editorArquivos.util.UtilSBEditorArquivosConverso
  * @author salvio
  */
 public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
+
+    private static final int MINUTOS_LIMITE_AVISO_EMAIL_RECEBIDO = 500;
 
     private final static ItfErpCrm servicoCRM = ERPCrm.CARAMELO_CODE_EXTENCAO.getImplementacaoDoContexto();
 
@@ -556,13 +560,28 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
                     EmailRecebido email = (EmailRecebido) consulta.getPrimeiroRegistro();
                     if (email != null) {
                         setRetorno(email);
+                        if (email.getCaixaPostal() != null && !email.getCaixaPostal().equals(caixaPostal)) {
+                            //Mesma mensagem em outra caixa postal: falta avisar o dono desta
+                            notificarEmailRecebido(this, email, caixaPostal);
+                        }
                         return;
                     }
+                    IMAPMessage message = (IMAPMessage) pMensagem;
+                    String remetente = UtilCRCEmailAvancado.getEmailRemetente(message);
+                    if (remetente == null) {
+                        throw new ErroRegraDeNegocio("Mensagem sem remetente " + codigoemail);
+                    }
+                    //Antes do ControleEmailRecebido: ao inserir um contato, o ListenerContatoProspecto
+                    //apaga os controles do remetente em outra transação, que esperaria por esta
+                    ContatoProspecto contato = localizarOuCadastrarContato(message, remetente);
+                    if (contato == null) {
+                        //Só e-mails de clientes são salvos
+                        return;
+                    }
+
                     ConsultaDinamicaDeEntidade consultaControle = new ConsultaDinamicaDeEntidade(ControleEmailRecebido.class, getEm());
                     consultaControle.addcondicaoCampoIgualA("codigo", codigoemail);
                     ControleEmailRecebido controle = (ControleEmailRecebido) consultaControle.getPrimeiroRegistro();
-                    IMAPMessage message = (IMAPMessage) pMensagem;
-                    String remetente = UtilCRCStringsExtrator.extrairEmail(message.getFrom()[0].toString());
                     if (controle == null) {
 
                         ControleEmailRecebido ct = new ControleEmailRecebido();
@@ -571,29 +590,23 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
                         atualizarEntidade(ct);
                     }
 
-                    //message.getContentType();
-                    List<EmailRecebido> mailarqmazenado = (List) UtilSBPersistencia.getListaRegistrosByHQL("from EmailRecebido where codigoEmailServidor= ?0 ", 1, UtilSBPersistencia.getEntyManagerPadraoNovo(), message.getMessageID());
-                    if (!mailarqmazenado.isEmpty()) {
-                        throw new ErroRegraDeNegocio("O e-mail já foi armazenado anteriormente");
-                    }
-
                     EmailRecebido recebido = new EmailRecebido(message);
                     recebido.setCaixaPostal(caixaPostal);
                     //recebido.setConsideradoSpan(caixaPos);
                     recebido.setCodigoEmailServidor(UtilCRCEmailAvancado.getIdentificadorUnicoImapMessage(message));
                     recebido.setCaixaPostal(caixaPostal);
+                    recebido.setPastaImap(message.getFolder().getFullName());
+                    recebido.setIdImap(((UIDFolder) message.getFolder()).getUID(message));
                     recebido.setTexto(UtilCRCEmailObjetos.lerConteudo(message));
                     recebido.setDataHoraRecebimentoServerMail(message.getReceivedDate());
                     recebido.setDataHoraEnvio(message.getSentDate());
                     recebido.setRemetente(remetente);
                     recebido.setAssunto(message.getSubject());
 
-                    List<ContatoProspecto> contatosDePessoas
-                            = UtilSBPersistencia.getListaRegistrosByHQL("from ContatoProspecto where email = ?0 and tipoContato='" + ContatoProspecto.class.getSimpleName() + "'", 1, getEm(), remetente);
-                    if (!contatosDePessoas.isEmpty()) {
-                        recebido.setContato(contatosDePessoas.get(0));
-                        recebido.setProspecto(contatosDePessoas.get(0).getProspecto());
-                    }
+                    //Nome do destinatário no aviso de e-mail respondido
+                    recebido.setUsuarioCriou(getDonosDaCaixaPostal(caixaPostal, getEm()).stream().findFirst().orElse(null));
+                    recebido.setContato(contato);
+                    recebido.setProspecto(contato.getProspecto());
                     recebido.setCategoriaEmailRecebido(FabCategoriaEmailRecebido.EMAIL_PROSPECTO.getRegistro());
 
                     try {
@@ -603,12 +616,6 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
                         throw new ErroRegraDeNegocio("Falha lendo mensagem " + codigoemail);
                     }
 
-                    if (recebido.getCategoriaEmailRecebido().equals(FabCategoriaEmailRecebido.EMAIL_PROSPECTO.getRegistro())) {
-                        recebido.setContato(loadEntidade(recebido.getContato()));
-                        if (recebido.getProspecto() != null) {
-                            recebido.setProspecto(loadEntidade(recebido.getProspecto()));
-                        }
-                    }
                     recebido.getCamposInstanciados().forEach(cpInst
                             -> {
                         if (cpInst != null && !cpInst.isCampoNaoInstanciado()) {
@@ -618,6 +625,9 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
                     );
                     emailatualizado = atualizarEntidade(recebido, false);
                     setRetorno(emailatualizado);
+                    if (emailatualizado != null) {
+                        notificarEmailRecebido(this, emailatualizado, caixaPostal);
+                    }
                 } catch (MessagingException ex) {
                     SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Erro processando mensagem" + ex.getClass().getSimpleName() + ex.getMessage(), ex);
                     throw new ErroRegraDeNegocio("Falha lendo mensagem " + "Erro processando mensagem" + ex.getClass().getSimpleName() + ex.getMessage());
@@ -673,8 +683,85 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
 
             }
 
+            /**
+             * Contato com o e-mail do remetente ou, quando o remetente é de uma
+             * empresa cadastrada, um novo contato dela
+             */
+            private ContatoProspecto localizarOuCadastrarContato(IMAPMessage pMensagem, String pRemetente) throws ErroRegraDeNegocio, MessagingException {
+                ContatoProspecto contato = UtilCRCEmailAvancado.getContatoPorEmail(pRemetente, getEm());
+                if (contato != null) {
+                    return contato;
+                }
+                Pessoa pessoa;
+                ComoUsuario usuario = SBCore.getServicoPermissao().getUsuarioByEmail(pRemetente);
+                if (usuario instanceof UsuarioCrmCliente) {
+                    pessoa = ((UsuarioCrmCliente) loadEntidade((UsuarioCrmCliente) usuario)).getRepresentanteLegal();
+                } else {
+                    pessoa = UtilCRCEmailAvancado.getPessoaPorDominioEmail(pRemetente, getEm());
+                }
+                if (pessoa == null) {
+                    return null;
+                }
+                ContatoProspecto novoContato = new ContatoProspecto();
+                novoContato.setProspecto(pessoa);
+                novoContato.setNome(UtilCRCEmailAvancado.getNomeRemetente(pMensagem));
+                novoContato.setEmail(pRemetente);
+                return atualizarEntidade(novoContato);
+            }
+
         };
 
+    }
+
+    private static List<UsuarioCRM> getDonosDaCaixaPostal(CaixaPostal pCaixaPostal, EntityManager pEm) {
+        return new ArrayList<>(pEm.createQuery("select u from UsuarioCRM u where u.caixaPostalPrincipal.id = :caixa and u.ativo = true", UsuarioCRM.class)
+                .setParameter("caixa", pCaixaPostal.getId()).getResultList());
+    }
+
+    /**
+     * Avisa cada usuário uma única vez por e-mail, com um só dos dois tipos:
+     * <ul>
+     * <li>dono da caixa onde o e-mail foi salvo: aviso com o link do webmail</li>
+     * <li>quem acompanha a pessoa e donos de outras caixas que receberam a mesma
+     * mensagem: aviso sem o link, que só abre na caixa de origem</li>
+     * </ul>
+     * Mensagens antigas, como as da primeira leitura de uma caixa postal, não
+     * geram aviso. Uma falha aqui não impede o registro do e-mail.
+     */
+    private static void notificarEmailRecebido(RespostaComGestaoEMRegraDeNegocioPadrao pResposta, EmailRecebido pEmail, CaixaPostal pCaixaPostalLida) {
+        if (pEmail.getContato() == null) {
+            return;
+        }
+        Date recebimento = pEmail.getDataHoraRecebimentoServerMail();
+        if (recebimento != null && UtilCRCDataHora.intervaloTempoMinutos(recebimento, new Date()) >= MINUTOS_LIMITE_AVISO_EMAIL_RECEBIDO) {
+            return;
+        }
+        try {
+            EntityManager em = pResposta.getEm();
+            Set<Long> usuariosAvisados = new HashSet<>(em.createQuery("select n.usuario.id from NotificacaoSB n"
+                    + " where n.codigoEntidadeRelacionada = :email and n.tipoNotificacao.id in (:tipos)", Long.class)
+                    .setParameter("email", String.valueOf(pEmail.getId()))
+                    .setParameter("tipos", Lists.newArrayList(FabTipoNotificacao.NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO.getRegistro().getId(),
+                            FabTipoNotificacao.NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO.getRegistro().getId()))
+                    .getResultList());
+
+            //O add descarta quem já foi avisado, inclusive os donos na segunda lista
+            List<UsuarioCRM> donos = getDonosDaCaixaPostal(pEmail.getCaixaPostal(), em);
+            donos.removeIf(usuario -> !usuariosAvisados.add(usuario.getId()));
+
+            List<UsuarioCRM> outros = getDonosDaCaixaPostal(pCaixaPostalLida, em);
+            outros.add(ServicoNotificacao.getUsuarioAcompanhamento(pEmail.getProspecto()));
+            outros.removeIf(usuario -> usuario == null || !usuariosAvisados.add(usuario.getId()));
+
+            if (!donos.isEmpty()) {
+                ServicoNotificacao.notificar(pResposta, FabTipoNotificacao.NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO, pEmail, donos);
+            }
+            if (!outros.isEmpty()) {
+                ServicoNotificacao.notificar(pResposta, FabTipoNotificacao.NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO, pEmail, outros);
+            }
+        } catch (Throwable t) {
+            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha notificando o recebimento do e-mail " + pEmail.getId(), t);
+        }
     }
 
     @InfoAcaoCRMAplicacao(acao = FabAcaoCrmAplicacao.ACOES_PROGRAMADAS_CTR_TESTAR_CAIXA_DE_ENTRADA)
@@ -820,6 +907,8 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
             if (mensagensRecebidas.isEmpty()) {
                 return resposta.addAlerta("Sem novos e-mails");
             }
+            //Uma mensagem com falha não impede o registro das outras
+            final List<ImapDoClienteRecebido> mensagensSalvas = new ArrayList<>();
             ItfRespostaAcaoDoSistema respostaCriacaoEamils = new RespostaComGestaoEMRegraDeNegocioPadrao(resposta, pUsuarioCaixaPostal) {
                 @Override
                 public void executarAcoesFinais() throws ErroEmBancoDeDados {
@@ -833,15 +922,14 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
 
                     UsuarioCRM usuarioAtualizado = loadEntidade(pUsuarioCaixaPostal);
                     for (ImapDoClienteRecebido mensagemRecebida : mensagensRecebidas) {
-                        ItfResposta resp = salvarEmailRecebido(mensagemRecebida.getMensagem(), usuarioAtualizado.getCaixaPostalPrincipal());
-                        if (!resp.isSucesso()) {
-                            try {
-                                throw new ErroRegraDeNegocio("Falha salvando mensagem " + mensagemRecebida.getMensagem().getSubject());
-                            } catch (MessagingException ex) {
-                                throw new ErroRegraDeNegocio("Falha salvando mensagem ");
-                            }
+                        ItfRespostaAcaoDoSistema resp = salvarEmailRecebido(mensagemRecebida.getMensagem(), usuarioAtualizado.getCaixaPostalPrincipal());
+                        if (resp.isSucesso()) {
+                            mensagensSalvas.add(mensagemRecebida);
+                        } else {
+                            addAlerta("Falha salvando a mensagem "
+                                    + UtilCRCEmailAvancado.getIdentificadorUnicoImapMessage(mensagemRecebida.getMensagem())
+                                    + (resp.getMensagens().isEmpty() ? "" : ": " + resp.getMensagens().get(0).getMenssagem()));
                         }
-
                     }
 
                 }
@@ -853,70 +941,25 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
 
             ItfRespostaAcaoDoSistema respostaAtividades = new RespostaComGestaoEMRegraDeNegocioPadrao(resposta, pUsuarioCaixaPostal) {
                 @Override
-                public void executarAcoesFinais() throws ErroEmBancoDeDados {
-                    super.executarAcoesFinais();
-                    if (isSucesso()) {
-                        for (ImapDoClienteRecebido mensagem : mensagensRecebidas) {
-                            List<String> destinatarios = new ArrayList<>();
-
-                            Date dataRecebimento;
-                            try {
-                                dataRecebimento = mensagem.getMensagem().getReceivedDate();
-                                long diferenca = UtilCRCDataHora.intervaloTempoMinutos(dataRecebimento, new Date());
-                                if (diferenca >= 500) {
-                                    continue;
-
-                                }
-                            } catch (MessagingException ex) {
-                                Logger.getLogger(ModuloCRMEmail.class
-                                        .getName()).log(Level.SEVERE, null, ex);
-                            }
-
-                            destinatarios = UtilCRCEmailObjetos.getListaDestinatarios(mensagem.getMensagem());
-
-                            for (String email : destinatarios) {
-                                UsuarioCRM usuario = (UsuarioCRM) SBCore.getServicoPermissao().getUsuarioByEmail(email);
-
-                                UsuarioCrmCliente usuarioCliente = mensagem.getUsuarioCliente();
-                                if (usuario.getGrupo().equals(FabGruposCRMCaramelo.CRM_ATENDIMENTO.getRegistro())
-                                        || usuario.getGrupo().equals(FabGruposCRMCaramelo.CRM_ADMIN.getRegistro())) {
-                                    try {
-                                        ChatMatrixOrgimpl chat = (ChatMatrixOrgimpl) ERPChat.MATRIX_ORG.getImplementacaoDoContexto();
-                                        String url = SBCore.getServicoVisualizacao().getEndrRemotoFormulario(FabAcaoCRMAtendimento.PROSPECTO_FRM_VER_ATIVIDADES, usuarioCliente.getRepresentanteLegal());
-
-                                        chat.enviarDirect(usuario.getCodigoMatrix(), usuarioCliente.getNome() + " de " + usuarioCliente.getRepresentanteLegal().getNome() + " te enviou email, assunto: " + mensagem.getMensagem().getSubject() + " acesse as atividade em " + url);
-                                    } catch (Throwable t) {
-
-                                    }
-                                }
-
-                            }
-
-                        }
-                    }
-                }
-
-                @Override
                 public void regraDeNegocio() throws ErroRegraDeNegocio {
-                    for (ImapDoClienteRecebido mensagem : mensagensRecebidas) {
-                        AtividadeCRMEmailRecepcao atividadeRecebido = new AtividadeCRMEmailRecepcao();
+                    UsuarioCRM donoCaixaPostal = loadEntidade(pUsuarioCaixaPostal);
+                    TipoAtividadeCRM tipoRecebimento = mensagensSalvas.isEmpty() ? null
+                            : loadEntidade(MapaTipoAtividadeAcaoDoSistema.getTipoAtividade(FabAcaoCrmAplicacao.ACOES_PROGRAMADAS_CTR_RECEBER_EMAIL));
+                    for (ImapDoClienteRecebido mensagem : mensagensSalvas) {
                         String codigoemail = UtilCRCEmailAvancado.getIdentificadorUnicoImapMessage(mensagem.getMensagem());
                         ConsultaDinamicaDeEntidade consulta = new ConsultaDinamicaDeEntidade(EmailRecebido.class,
                                 getEm());
                         consulta.addcondicaoCampoIgualA("codigoEmailServidor", codigoemail);
                         EmailRecebido emailRecebido = (EmailRecebido) consulta.getPrimeiroRegistro();
-                        if (emailRecebido == null) {
-                            try {
-                                throw new ErroRegraDeNegocio("email " + mensagem.getMensagem().getSubject() + " não cod" + codigoemail + "não encontrado");
-                            } catch (MessagingException ex) {
-                                throw new ErroRegraDeNegocio("Falha lendo assunto de atividade" + codigoemail);
-                            }
+                        if (emailRecebido == null || emailRecebido.getProspecto() == null || isAtividadeRegistrada(codigoemail)) {
+                            continue;
                         }
 
-                        atividadeRecebido.prepararNovoObjeto(loadEntidade(FabAtividadeCRMAutoexecucao.ATIVIDADE_RECEBER_EMAIL.getRegistro()), loadEntidade(emailRecebido.getProspecto()));
+                        AtividadeCRMEmailRecepcao atividadeRecebido = new AtividadeCRMEmailRecepcao();
+                        atividadeRecebido.prepararNovoObjeto(tipoRecebimento, loadEntidade(emailRecebido.getProspecto()));
                         atividadeRecebido.setAnotacoes(emailRecebido.getAssunto());
                         atividadeRecebido.setStatusAtividade(FabStatusAtividade.CONCLUIDA_COM_SUCESSSO.getRegistro());
-                        atividadeRecebido.setUsuarioAtividade(loadEntidade(mensagem.getUsuarioCliente()));
+                        atividadeRecebido.setUsuarioAtividade(donoCaixaPostal);
                         atividadeRecebido.setEmailVinculado(emailRecebido);
                         atividadeRecebido.setDataHoraRealizacao(emailRecebido.getDataHoraEnvio());
                         atividadeRecebido.setDataHoraInicioAtividade(emailRecebido.getDataHoraEnvio());
@@ -928,7 +971,10 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
                         if (atividadeRecebido == null) {
                             throw new ErroRegraDeNegocio("Falha salvando atividade");
                         }
-                        System.out.println(atividadeRecebido.getCodigoImap());
+                    }
+                    if (mensagensSalvas.size() < mensagensRecebidas.size()) {
+                        //Sem avançar o controle de leitura, as mensagens com falha voltam na próxima execução
+                        return;
                     }
                     for (PacoteNovosEmailsImapCliente pct : pacotesNovasMensagens) {
                         UtilSBPersistencia.mergeRegistro(pct.getControleLeituraAtualizacao());
@@ -940,6 +986,11 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
 
                     }
 
+                }
+
+                private boolean isAtividadeRegistrada(String pCodigoImap) {
+                    return getEm().createQuery("select count(a) from AtividadeCRMEmailRecepcao a where a.codigoImap = :codigo", Long.class)
+                            .setParameter("codigo", pCodigoImap).getSingleResult() > 0;
                 }
             }.getResposta();
             return respostaAtividades;
@@ -954,6 +1005,13 @@ public class ModuloCRMEmail extends ControllerAbstratoSBPersistencia {
                     }
                 }
 
+            }
+            if (pastaImap != null) {
+                try {
+                    pastaImap.close();
+                } catch (MessagingException ex) {
+                    Logger.getLogger(ModuloCRMEmail.class.getName()).log(Level.WARNING, "Falha fechando conexão IMAP", ex);
+                }
             }
         }
 

@@ -5,7 +5,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.Info
 
 @InfoReferenciaEntidade(tipoObjeto = EmailRecebido.class)
 public enum CPEmailRecebido {
-	_REMETENTE, _DESTINATARIO, _CODIGOEMAILSERVIDOR, _DATAHORAENVIO, _DATAHORARECEBIMENTOSERVERMAIL, _CATEGORIAEMAILRECEBIDO, _ARQUIVOSRECEBIDOS, _CONTATO, _FOILIDOPORUSUARIODESTINATARIO, _FOIIGNORADO, _FOILIDOLISTAUSUARIOS, _LOGSLEITURAMAILRECEBIDO, _CONSIDERADOSPAN, _TEXTOCOMURLIMAGEMEMANEXO;
+	_REMETENTE, _DESTINATARIO, _CODIGOEMAILSERVIDOR, _DATAHORAENVIO, _DATAHORARECEBIMENTOSERVERMAIL, _CATEGORIAEMAILRECEBIDO, _ARQUIVOSRECEBIDOS, _CONTATO, _FOILIDOPORUSUARIODESTINATARIO, _FOIIGNORADO, _FOILIDOLISTAUSUARIOS, _LOGSLEITURAMAILRECEBIDO, _CONSIDERADOSPAN, _LINKWEBMAIL, _TEXTOCOMURLIMAGEMEMANEXO;
 
 	public static final String remetente = "remetente";
 	public static final String destinatario = "destinatario";
@@ -20,5 +20,6 @@ public enum CPEmailRecebido {
 	public static final String foilidolistausuarios = "foiLidoListaUsuarios";
 	public static final String logsleituramailrecebido = "logsLeituraMailRecebido";
 	public static final String consideradospan = "consideradoSpan";
+	public static final String linkwebmail = "linkWebmail";
 	public static final String textocomurlimagememanexo = "textoComUrlImagemEmAnexo";
 }

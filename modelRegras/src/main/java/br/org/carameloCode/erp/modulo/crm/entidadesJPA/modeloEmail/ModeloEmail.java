@@ -55,6 +55,7 @@ public class ModeloEmail extends EntidadeORMNormal {
     @InfoCampo(tipo = FabTipoAtributoObjeto.TEXTO_SIMPLES)
     @Min(10)
     @InfoCampoValorLogico(nomeCalculo = "Assunto", somenteLeitura = false)
+    @Column(columnDefinition = "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
     private String assunto;
 
     @Column(nullable = false, updatable = false, insertable = false)
@@ -62,10 +63,11 @@ public class ModeloEmail extends EntidadeORMNormal {
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.DESCRITIVO)
     private String descricao;
+
     @InfoCampo(tipo = FabTipoAtributoObjeto.HTML_TEMPLATE)
     @InfoCampoModeloDocumento(classeModeloVinculado = PessoaJuridica.class, camposCadastrados = {"nome", "email"})
-    @Column(length = 8000, columnDefinition = "TEXT")
     @InfoCampoValorLogico(nomeCalculo = "Conteúdo modelo", somenteLeitura = false)
+    @Column(length = 8000, columnDefinition = "TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
     private String textoModelo;
     @ManyToOne(targetEntity = UsuarioSB.class)
     @InfoCampo(tipo = FabTipoAtributoObjeto.REG_USUARIO_INSERCAO)

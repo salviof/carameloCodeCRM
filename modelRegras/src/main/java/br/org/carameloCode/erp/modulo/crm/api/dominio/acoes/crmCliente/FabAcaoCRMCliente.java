@@ -7,7 +7,7 @@ package br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoCliente.ArquivoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.FabModulosCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.InfoModulosCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
@@ -107,7 +107,7 @@ public enum FabAcaoCRMCliente implements ComoFabricaDeAcoesPersistencia {
     DOCUMENTOS_CTR_VISUALIZAR_ARQUIVO,
     @InfoTipoAcaoController(icone = "fa fa-upload")
     DOCUMENTOS_CTR_ENVIAR_ARQUIVO,
-    @InfoTipoAcaoGestaoEntidade(entidade = ChatBot.class, precisaPermissao = true, icone = "fa fa-comments-o")
+    @InfoTipoAcaoGestaoEntidade(entidade = ConvitePesquisa.class, precisaPermissao = true, icone = "fa fa-comments-o")
     FORM_CHAT_INTERATIVO_MB,
     @InfoTipoAcaoFormulario(icone = "fa fa-comments-o")
     FORM_CHAT_INTERATIVO_FRM_INTERACAO,

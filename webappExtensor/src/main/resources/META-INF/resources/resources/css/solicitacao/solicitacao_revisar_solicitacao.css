@@ -1,0 +1,312 @@
+/* Estilo próprio da página solicitacao_revisar_solicitacao.xhtml
+   Mesma paleta de solicitacao_atualizar_arquivo.css:
+   destaque #439fe0 · texto #666f77 · borda #e0e0e0 */
+
+.RevisarSolicitacao {
+    box-sizing: border-box;
+    padding: 10px;
+    text-align: left;
+    color: #4a5560;
+}
+
+.RevisarSolicitacao *,
+.RevisarSolicitacaoAcoes * {
+    box-sizing: border-box;
+}
+
+/* ---- cabeçalho ---- */
+
+.RevisarSolicitacaoCabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    background: #ffffff;
+    border: solid 1px #e0e0e0;
+    border-left: solid 5px #439fe0;
+    border-radius: 10px;
+    box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.RevisarSolicitacaoCabecalhoIcone {
+    flex: 0 0 auto;
+    font-size: 38px;
+    line-height: 1;
+    color: #439fe0;
+}
+
+.RevisarSolicitacaoCabecalhoTextos {
+    flex: 1 1 220px;
+    min-width: 0px;
+    overflow-wrap: anywhere;
+}
+
+.RevisarSolicitacaoTitulo {
+    display: block;
+    font-size: 22px;
+    line-height: 130%;
+}
+
+.RevisarSolicitacaoCliente {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #666f77;
+}
+
+.RevisarSolicitacaoCliente a {
+    font-weight: 600;
+    color: #2f7fb8;
+}
+
+.RevisarSolicitacaoSelos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.RevisarSolicitacaoSelo {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 16px;
+}
+
+.RevisarSolicitacaoSelo.SeloPendente {
+    color: #8a5300;
+    background: #fff3dc;
+}
+
+.RevisarSolicitacaoSelo.SeloConcluido {
+    color: #1c6b3c;
+    background: #e2f5e9;
+}
+
+.RevisarSolicitacaoSelo.SeloRecusado {
+    color: #a5281b;
+    background: #fde8e6;
+}
+
+/* ---- solicitante e responsável ---- */
+
+.RevisarSolicitacaoEnvolvidos {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.RevisarSolicitacaoPessoa {
+    display: flex;
+    flex: 1 1 0px;
+    align-items: center;
+    gap: 14px;
+    min-width: 0px;
+    padding: 14px 16px;
+    border: solid 1px #e0e0e0;
+    border-radius: 10px;
+}
+
+.RevisarSolicitacaoPessoaTextos {
+    min-width: 0px;
+}
+
+.RevisarSolicitacaoSeta {
+    flex: 0 0 auto;
+    font-size: 24px;
+    color: #9ec9e8;
+}
+
+.RevisarSolicitacaoRotulo {
+    display: block;
+    font-size: 13px;
+    color: #666f77;
+}
+
+.RevisarSolicitacaoValor {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.RevisarSolicitacaoValor small {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    color: #666f77;
+}
+
+/* ---- pedido ---- */
+
+.RevisarSolicitacaoPedido {
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    background: #f7fafc;
+    border: solid 1px #cfe3f3;
+    border-radius: 10px;
+}
+
+.RevisarSolicitacaoPedidoTexto {
+    display: block;
+    margin-top: 6px;
+    font-size: 17px;
+    line-height: 150%;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.RevisarSolicitacaoVazio {
+    display: block;
+    padding: 8px 0px;
+    font-size: 14px;
+    color: #666f77;
+}
+
+/* ---- detalhes e notificação ---- */
+
+.RevisarSolicitacaoColunas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 18px;
+}
+
+.RevisarSolicitacaoCartao {
+    padding: 16px 18px;
+    border: solid 1px #e0e0e0;
+    border-radius: 10px;
+}
+
+.RevisarSolicitacaoCartaoTitulo {
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.RevisarSolicitacaoCartaoTitulo i {
+    margin-right: 6px;
+    color: #439fe0;
+}
+
+.RevisarSolicitacaoLinha {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0px;
+    border-top: solid 1px #f0f0f0;
+}
+
+.RevisarSolicitacaoLinha .RevisarSolicitacaoRotulo {
+    flex: 0 0 auto;
+}
+
+.RevisarSolicitacaoLinha .RevisarSolicitacaoValor {
+    font-size: 14px;
+    text-align: right;
+}
+
+/* ---- ações ----
+   Os botões não usam a classe .botao do framework, que força width: 100%.
+   Cada um recebe como classe o nome da ação (enum FabAcaoCRMAtendimento). */
+
+.RevisarSolicitacaoAcoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 10px 6px 10px;
+}
+
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    min-height: 40px;
+    margin: 0px;
+    padding: 8px 16px;
+    color: #2f7fb8;
+    background: #ffffff;
+    border: solid 1px #9ec9e8;
+    border-radius: 8px !important;
+    box-shadow: none;
+}
+
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.ui-button .ui-icon,
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.ui-button .ui-button-text {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0px !important;
+    padding: 0px !important; /* o tema define o espaçamento com !important */
+    font-size: 14px;
+    line-height: 130%;
+    text-indent: 0px;
+    color: inherit;
+}
+
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.ui-button:hover,
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.ui-button:focus {
+    color: #2f7fb8;
+    background: #eaf5fd;
+}
+
+/* ação principal */
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.ui-button {
+    order: 1;
+    color: #ffffff;
+    background: #2f7fb8;
+    border-color: #2f7fb8;
+}
+
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.ui-button:hover,
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.ui-button:focus {
+    color: #ffffff;
+    background: #276c9e;
+}
+
+/* exclusão: discreta e afastada das demais */
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_CANCELAR.ui-button {
+    order: -1;
+    margin-right: auto;
+    color: #a5281b;
+    background: transparent;
+    border-color: transparent;
+}
+
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_CANCELAR.ui-button:hover,
+.RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_CANCELAR.ui-button:focus {
+    color: #a5281b;
+    background: #fde8e6;
+}
+
+@media (max-width: 600px) {
+    .RevisarSolicitacaoEnvolvidos {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .RevisarSolicitacaoSeta {
+        align-self: center;
+        transform: rotate(90deg);
+    }
+
+    .RevisarSolicitacaoAcoes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* no celular a principal vem primeiro e o cancelamento por último */
+    .RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.ui-button {
+        order: -1;
+    }
+
+    .RevisarSolicitacaoAcoes .RevisarSolicitacaoBotao.SOLICITACAO_CTR_CANCELAR.ui-button {
+        order: 1;
+        margin-right: 0px;
+    }
+}

@@ -34,7 +34,7 @@ import org.hibernate.annotations.Formula;
  * @author salvio
  */
 @Entity
-@InfoObjetoSB(tags = "Tipo Formulário", plural = "Tipos de formulário")
+@InfoObjetoSB(tags = "Formuláro de Lead", plural = "Formulários de lead")
 public class TipoFormulario
         extends EntidadeSimplesORM {
 

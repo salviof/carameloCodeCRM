@@ -19,7 +19,8 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.FabStatusAtivid
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.TipoAtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCrmLigacaoRealizada;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCrmLigacaoRecebida;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ServicoConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.FabDadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
@@ -365,21 +366,14 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
 
                 AtividadeCRM atividade = loadEntidade(pAtividade);
 
-                if (atividade.getId() != null && atividade.getId() > 0) {
-                    if (atividade.getChatBot() == null) {
-                        if (atividade.getTipoAtividade().getTipoChatBot() != null) {
-
-                            ChatBot chatBot = new ChatBot();
-                            try {
-                                chatBot.prepararNovoObjeto(atividade);
-                            } catch (ErroPreparandoObjeto ex) {
-                                throw new ErroRegraDeNegocio("Falha criando chat");
-                            }
-                            atividade.setChatBot(atualizarEntidade(chatBot));
-                            atualizarEntidade(atividade);
-
-                        }
-                    }
+                if (atividade.getId() != null && atividade.getId() > 0
+                        && atividade.getTipoAtividade().getTipoChatBot() != null) {
+                    // um convite por pessoa e tipo: reaproveita o já emitido
+                    ConvitePesquisa convite = ServicoConvitePesquisa.getConvite(atividade, getEMResposta());
+                    convite = atualizarEntidade(convite);
+                    atividade.setChatBot(convite);
+                    atualizarEntidade(atividade);
+                    setRetorno(convite);
                 }
             }
 
@@ -462,7 +456,17 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                 }
 
                 if (atividadeAtualizada.getTipoAtividade().getTipoChatBot() != null) {
-                    atividadeCriarChatBot(atividadeAtualizada);
+                    ItfRespostaAcaoDoSistema respostaConvite = atividadeCriarChatBot(atividadeAtualizada);
+                    if (respostaConvite.isSucesso()) {
+                        // esta instância foi carregada antes do convite e é gravada
+                        // no fim da ação: sem isto, o vínculo voltaria a ser nulo
+                        // (getReference: uma consulta aqui gravaria a atividade antes da hora e
+                        // travaria o registro para o envio do WhatsApp, em outra transação)
+                        atividadeAtualizada.setChatBot(getEMResposta().getReference(ConvitePesquisa.class,
+                                ((ConvitePesquisa) respostaConvite.getRetorno()).getId()));
+                    } else {
+                        respostaConvite.dispararMensagens();
+                    }
                 }
 
                 if (atividadeAtualizada.getTipoAtividade().getTipoMensagemWtzap() != null) {

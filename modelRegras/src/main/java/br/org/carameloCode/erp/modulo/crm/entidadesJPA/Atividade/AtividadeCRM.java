@@ -7,7 +7,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoAtividade.T
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tipoBloqueio.FabTipoBloqueio;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCrmLigacaoRealizada;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCrmLigacaoRecebida;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.codigoAcesso.CodigoConviteAtividade;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.documento.DocumentoAtividadeCRM;
@@ -194,9 +194,9 @@ public class AtividadeCRM extends EntidadeORMNormal implements ItfAtividadeProgr
     private List<MensagemMktWhatsapp> envioMensagens;
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
-    @ManyToOne(targetEntity = ChatBot.class)
+    @ManyToOne(targetEntity = ConvitePesquisa.class)
     @InfoCampoValorLogico(nomeCalculo = "ChatBot")
-    private ChatBot chatBot;
+    private ConvitePesquisa chatBot;
 
     @Transient
     @InfoCampo(tipo = FabTipoAtributoObjeto.VERDADEIRO_FALSO)
@@ -690,11 +690,11 @@ public class AtividadeCRM extends EntidadeORMNormal implements ItfAtividadeProgr
         this.dadosNaoColetadosAtualizados = dadosNaoColetadosAtualizados;
     }
 
-    public ChatBot getChatBot() {
+    public ConvitePesquisa getChatBot() {
         return chatBot;
     }
 
-    public void setChatBot(ChatBot chatBot) {
+    public void setChatBot(ConvitePesquisa chatBot) {
         this.chatBot = chatBot;
     }
 

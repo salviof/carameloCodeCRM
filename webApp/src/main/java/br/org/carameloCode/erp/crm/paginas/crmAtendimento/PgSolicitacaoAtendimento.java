@@ -123,17 +123,6 @@ public class PgSolicitacaoAtendimento extends MB_paginaCadastroEntidades<Solicit
         definirAcoesDisponiveis();
     }
 
-    @Override
-    protected void autoExecAlterarFormulario(ItfAcaoFormulario pAcao, boolean pAlterouEntidadeSelecionada) {
-        if (pAcao.getEnumAcaoDoSistema().equals(FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO)) {
-            if (getEntidadeSelecionada().getUsuarioSolicitado() != null && getEntidadeSelecionada().getUsuarioSolicitado().equals(CarameloCode.getUsuarioLogado())) {
-                pAcao = FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro().getComoFormulario();
-                setAcaoSelecionada(FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.getRegistro().getComoFormulario());
-            }
-        }
-        super.autoExecAlterarFormulario(pAcao, pAlterouEntidadeSelecionada); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
-    }
-
     public void definirAcoesDisponiveis() {
         acaoUnicaListagem = FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO.getRegistro();
         FabAcaoCRMAtendimento acao = getEnumAcaoAtual();
@@ -158,7 +147,23 @@ public class PgSolicitacaoAtendimento extends MB_paginaCadastroEntidades<Solicit
 
     @Override
     public void executarAcao(Solicitacao pEntidadeSelecionada) {
+
         super.executarAcao(pEntidadeSelecionada); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
+    }
+
+    /**
+     * As ações vêm do status da solicitação. A implementação padrão não
+     * localiza StatusSolicitacao, que só herda ComoStatus. A revisão fica de
+     * fora por ser a própria tela que exibe estas ações.
+     */
+    @Override
+    public List<ComoAcaoDoSistema> autoExecObterAcoesDoRegistro(Solicitacao pRegistro) {
+        if (pRegistro == null) {
+            return super.autoExecObterAcoesDoRegistro(pRegistro);
+        }
+        List<ComoAcaoDoSistema> acoes = new ArrayList<>(pRegistro.getAcoesDoStatus());
+        acoes.removeIf(acao -> FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO.equals(acao.getEnumAcaoDoSistema()));
+        return acoes;
     }
 
     public boolean isPrChamadoDefinido() {

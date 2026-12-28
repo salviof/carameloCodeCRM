@@ -17,7 +17,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.apresentacao.Doc
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoAnexado.CategoriaArquivoEquipe;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.arquivos.arquivoCliente.CategoriaArquivoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.TipoChamado;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.TipoFormulario;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.resposta.RespostaFormulario;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.PessoaJuridica;
@@ -740,7 +740,7 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
     CATEGORIA_DOCUMENTO_EQUIPE_FRM_VISUALIZAR,
     @InfoTipoAcaoController()
     CATEGORIA_DOCUMENTO_EQUIPE_CTR_SALVAR_MERGE,
-    @InfoTipoAcaoGestaoEntidade(nomeAcao = "Formularios de Pesquisa", icone = "fa fa-comments-o", entidade = TipoChatBot.class)
+    @InfoTipoAcaoGestaoEntidade(nomeAcao = "Formularios de Pesquisa", icone = "fa fa-comments-o", entidade = TipoPesquisaChatBot.class)
     FORM_CHAT_MB_GESTAO,
     @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.id, CPTipoChatBot.nome, CPTipoChatBot.link})
     FORM_CHAT_FRM_LISTAR,

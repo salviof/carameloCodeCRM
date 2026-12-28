@@ -45,6 +45,20 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - Os métodos antigos de envio imediato (`notificarChamadoCliente`, `notificarReserva*`) ainda existem para fluxos legados; não use em código novo.
 - Canais: `FabLogDisparoComunicacao` (erpColetivoJava/SbErpNotificacoes). Intranet/menu e push do navegador usam o `CarameloPush` (websocket `/carameloPush/{email}`, endereçado pelo e-mail do usuário). Não há implementação de canal MOBILE nem SMS no framework.
 
+- `[link:FabX.ACAO]` no texto (`MapaSubstituicao`, SBCore): usa o parâmetro de URL da página cuja classe é a da ação e procura essa entidade num campo `OBJETO_DE_UMA_LISTA` da entidade da notificação. Se o campo tiver outro tipo em `@InfoCampo`, o link sai sem a entidade.
+- Tipo novo não é criado sozinho em banco existente: insira o registro, senão `ServicoNotificacao.notificar` só gera um aviso na resposta e ninguém é notificado.
+- `adicionarNotificacoesSucesso` descarta repetição de mesmo tipo e destinatário na mesma resposta: para avisar sobre vários itens, use uma resposta por item.
+
+### Recebimento de e-mail
+
+- Fluxo: `ModuloCRMAplicacao.receberEmailsTodos` → `ModuloCRMEmail.receberEmail` (uma caixa) → `UtilCRCEmailImap.getNovosEmails` (filtra remetentes, só as 10 últimas mensagens) → `salvarEmailRecebido`. E-mail que não é de cliente não é salvo.
+- A identificação do cliente fica em `UtilCRCEmailAvancado` (`getContatoPorEmail`, `getPessoaPorDominioEmail`): contato existente, ou domínio de uma única empresa (dois contatos, site, ou um contato com MX). Provedor público, `noreply` e domínio da equipe não identificam. Na pasta de spam não se cadastra contato.
+- Grave o `ContatoProspecto` antes do `ControleEmailRecebido`: o `ListenerContatoProspecto` apaga os controles do remetente em outra transação, que ficaria esperando a atual.
+- Aviso de e-mail recebido: o dono da caixa recebe o tipo com `[linkWebmail]` (pasta + UID só valem na caixa dele); os demais, o tipo sem o link. Cada usuário recebe um só dos dois por e-mail.
+- `linkWebmail` aponta para o Roundcube em `webmail.<domínio da caixa>` (`UtilCRCEmailAvancado.getLinkWebmail`) com `pastaImap` + `idImap` (UID). Se a mensagem mudar de pasta, o UID muda e o link deixa de abrir.
+- No `EmailRecebido`, `usuarioCriou` é o dono da caixa (nome usado no aviso); a atividade de recebimento também fica em nome dele. O `ListenerEntidadePadrao` só preenche o usuário de inserção quando está nulo.
+- Atividade de log de uma ação: `loadEntidade(MapaTipoAtividadeAcaoDoSistema.getTipoAtividade(FabX.ACAO))`, que cria o tipo no primeiro uso. Não use `FabAtividadeCRMAutoexecucao`: os registros não existem em todos os CRMs.
+
 ### Páginas
 
 - `webApp/.../crm/paginas/<dominio>/Pg*`: `@Named @ViewScoped @InfoPagina(...)` + anotação da ação de gestão, estendendo `MB_paginaCadastroEntidades<Entidade>`. Exemplo: `PgModeloEmailMkt`.
@@ -72,6 +86,19 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - Testes de regra: cucumber em `modelRegras/src/test` (features em `src/test/resources/caracteristicas/`).
 - Execução local: `jetty:run` em `webApp` (porta 8080), servindo `src/main/webapp` direto (xhtml/css valem sem reiniciar).
 - `crm.casanovadigital.com.br` aponta para o servidor remoto e não recebe edições locais sem deploy. Quando uma correção "não funcionar", confirme primeiro em qual URL foi testado.
+
+- Teste sem banco nem rede: `UtilCRCEmailAvancadoDominioTest`. `AtividadeCRMEmailRecepcaoTest` conecta em caixa postal real.
+- Entidade nova: inclua no `persistence.xml` do `modelRegras` e no do `Casa_Nova/source/Intranet_Marketing_Digital` (outro repositório), e crie as colunas nos bancos existentes.
+
+### Pendências de implantação (24/12/2026; apague quando concluir)
+
+- Colunas `TipoAtividadeCRM.nomeUnicoAcao`, `EmailCrm.linkWebmail`, `EmailCrm.pastaImap` (`VARCHAR(255)`) e `EmailCrm.idImap` (`BIGINT`) em cada CRM.
+- Registro dos tipos de notificação `1000029` (`NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO`) e `1000030` (`NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO`) nos bancos existentes (`INSERT ... SELECT` copiando o tipo `1000003` e trocando nome, textos, entidade e canais).
+- `TipoAtividadeLogAcao` no `persistence.xml` do `Intranet_Marketing_Digital`.
+- Rodar o gerador (`CPEmailRecebido` ainda sem `idImap` e `pastaImap`).
+- Decidir se sai a trava "Aguardando resposta do usuário" em `solicitacaoSolicitarArquivoEquipe` e `solicitacaoSolicitarOrcamento`: ela impede o reenvio dessas solicitações.
+- Rodar `crmAtualizarExtensor.sh` (parâmetro `Contato` do `PgProspecto`).
+- Testar o recebimento com uma caixa real.
 
 ## Git
 

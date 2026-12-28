@@ -271,8 +271,8 @@ public class UtilCRMExclusaoRegistros {
 
         // Ordem: filhos antes dos pais. Referências externas (anuláveis ou associações) são liberadas automaticamente
         LinkedHashMap<String, List<Long>> exclusoes = new LinkedHashMap<>();
-        exclusoes.put("ChatBot", atividades.isEmpty() ? Collections.emptyList()
-                : sql.listarIds("select id from ChatBot where atividade_id in " + in(atividades)));
+        exclusoes.put("ConvitePesquisa", sql.listarIds("select id from ConvitePesquisa where pessoa_id = " + pIdPessoa
+                + (atividades.isEmpty() ? "" : " or atividade_id in " + in(atividades))));
         exclusoes.put("ExecucaoIA", atividades.isEmpty() ? Collections.emptyList()
                 : sql.listarIds("select id from ExecucaoIA where atividade_id in " + in(atividades)));
         exclusoes.put("EventoChamado", chamados.isEmpty() ? Collections.emptyList()

@@ -105,7 +105,7 @@ public class EmailCrm extends EntidadeORMNormal implements ComoEmailSimples {
     private String emailDeMensagemOriginal;
 
     @ManyToOne(targetEntity = Pessoa.class)
-    @InfoCampo(tipo = FabTipoAtributoObjeto.HTML, label = "Prospecto")
+    @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA, label = "Prospecto")
     private Pessoa prospecto;
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.VERDADEIRO_FALSO, label = "Recebido")

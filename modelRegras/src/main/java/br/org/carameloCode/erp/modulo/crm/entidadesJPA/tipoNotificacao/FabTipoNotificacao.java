@@ -8,6 +8,7 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.FabAc
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.emailRecebido.EmailRecebido;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoArquivoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoArquivoEquipe;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitArqAtualizacaoEqp;
@@ -82,7 +83,11 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
     @InfoObjetoDaFabrica(id = 1000027, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Cliente: novo responsável pelo chamado")
     NOTIFICACAO_CLIENTE_CHAMADO_RESPONSAVEL_DEFINIDO,
     @InfoObjetoDaFabrica(id = 1000028, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: arquivo solicitado enviado pelo cliente")
-    NOTIFICACAO_SOLICITACAO_CLIENTE_ARQUIVO_ENVIO;
+    NOTIFICACAO_SOLICITACAO_CLIENTE_ARQUIVO_ENVIO,
+    @InfoObjetoDaFabrica(id = 1000029, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: e-mail recebido de cliente")
+    NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO,
+    @InfoObjetoDaFabrica(id = 1000030, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: cliente respondeu e-mail de outro usuário")
+    NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO;
 
     @Override
     public ComoTipoComunicCRM getRegistro() {
@@ -335,6 +340,25 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaEmail(true);
                 break;
+            case NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO:
+                //Sem canal de e-mail: o aviso chegaria na mesma caixa da mensagem original
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("Recebemos um e-mail de [contato.nome] por [contato.prospecto.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[contato.nome], de [contato.prospecto.nome], enviou o e-mail: <blockquote> <p>[assunto]</p> </blockquote>"
+                        + " <p> Para ler a mensagem, acesse o webmail: <a href='[linkWebmail]'>[linkWebmail]</a> </p>"
+                        + " <p> Para ver o histórico, acesse: [link:FabAcaoCRMAtendimento.PROSPECTO_FRM_VER_ATIVIDADES] </p>");
+                ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(EmailRecebido.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
+                break;
+            case NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO:
+                //Sem [linkWebmail]: o link só abre para quem acessa a caixa que recebeu a mensagem
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("[contato.nome] respondeu um e-mail para [usuarioCriou.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("[contato.nome], de [contato.prospecto.nome], respondeu um e-mail para [usuarioCriou.nome] com o assunto: <blockquote> <p>[assunto]</p> </blockquote>"
+                        + " <p> Para ver o histórico, acesse: [link:FabAcaoCRMAtendimento.PROSPECTO_FRM_VER_ATIVIDADES] </p>");
+                ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(EmailRecebido.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
+                break;
 
             default:
                 throw new AssertionError();
@@ -391,6 +415,9 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
             case NOTIFICACAO_SOLICITACAO_ORCAMENTO:
             case NOTIFICACAO_SOLICITACAO_ORCAMENTO_ATENDIDA:
                 return SolicitacaoOrcamento.class.getSimpleName();
+            case NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO:
+            case NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO:
+                return EmailRecebido.class.getSimpleName();
 
             default:
                 throw new AssertionError();

@@ -6,6 +6,8 @@ package br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot;
 
 import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.TipoMensagemMktWhatsApp;
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.EntidadeORMNormal;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampoValorLogico;
@@ -30,7 +32,7 @@ import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
  */
 @InfoObjetoSB(tags = {"Chat Bot "}, plural = "ChatBots", modulo = ERPCrm.NOME_MODULO_ERP)
 @Entity
-public class ChatBot extends EntidadeORMNormal implements ComoTemStatus {
+public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,13 +50,25 @@ public class ChatBot extends EntidadeORMNormal implements ComoTemStatus {
     @InfoCampoValorLogico(nomeCalculo = "Link publicação")
     private String linkPublicacao;
 
-    @ManyToOne(targetEntity = AtividadeCRM.class, optional = false)
+    /**
+     * Dono do convite: existe um único convite por pessoa e tipo de pesquisa
+     * (ver ServicoConvitePesquisa).
+     */
+    @ManyToOne(targetEntity = Pessoa.class)
+    @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
+    private Pessoa pessoa;
+
+    /**
+     * Última atividade que emitiu o convite. Nulo quando ele só foi emitido por
+     * mensagem de WhatsApp: use getPessoa() para chegar ao cliente.
+     */
+    @ManyToOne(targetEntity = AtividadeCRM.class, optional = true)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
     private AtividadeCRM atividade;
 
-    @ManyToOne(targetEntity = TipoChatBot.class)
+    @ManyToOne(targetEntity = TipoPesquisaChatBot.class)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
-    private TipoChatBot tipo;
+    private TipoPesquisaChatBot tipo;
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.TEXTO_SIMPLES)
     private String codigoSessao;
@@ -72,16 +86,39 @@ public class ChatBot extends EntidadeORMNormal implements ComoTemStatus {
     private Date dataHoraAlteracao;
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
-    @ManyToOne(targetEntity = StatusChatBot.class)
+    @ManyToOne(targetEntity = StatusChatBot.class, optional = false)
     private StatusChatBot statusPrincipal;
 
+    /**
+     * Aceita, em qualquer ordem: AtividadeCRM, TipoMensagemMktWhatsApp,
+     * TipoPesquisaChatBot e Pessoa. A atividade já define tipo e pessoa; quando
+     * enviados, o tipo de pesquisa e a pessoa prevalecem.
+     */
     @Override
     @InfoPreparacaoObjeto(classesPrConstructorPrincipal = AtividadeCRM.class)
     public void prepararNovoObjeto(Object... parametros) throws ErroPreparandoObjeto {
-        setAtividade(getParametroInicialEnviado(AtividadeCRM.class, parametros));
+        if (isTemParametroDesteTipo(AtividadeCRM.class, parametros)) {
+            setAtividade(getParametroInicialEnviado(AtividadeCRM.class, parametros));
+            tipo = getAtividade().getTipoAtividade().getTipoChatBot();
+            pessoa = getAtividade().getProspectoEmpresa();
+        }
+        if (isTemParametroDesteTipo(TipoMensagemMktWhatsApp.class, parametros)) {
+            TipoMensagemMktWhatsApp tp = getParametroInicialEnviado(TipoMensagemMktWhatsApp.class, parametros);
+            tipo = tp.getTipoPesquisa();
+        }
+        if (isTemParametroDesteTipo(TipoPesquisaChatBot.class, parametros)) {
+            tipo = getParametroInicialEnviado(TipoPesquisaChatBot.class, parametros);
+        }
+        if (isTemParametroDesteTipo(Pessoa.class, parametros)) {
+            pessoa = getParametroInicialEnviado(Pessoa.class, parametros);
+        }
+        if (tipo != null) {
+            nome = tipo.getNome();
+        }
+
         statusPrincipal = (StatusChatBot) FabStatusChatBot.ENVIADO.getRegistro();
         dataHoraAlteracao = new Date();
-        tipo = getAtividade().getTipoAtividade().getTipoChatBot();
+
     }
 
     @Override
@@ -112,6 +149,14 @@ public class ChatBot extends EntidadeORMNormal implements ComoTemStatus {
 
     public void setLink(String link) {
         this.link = link;
+    }
+
+    public Pessoa getPessoa() {
+        return pessoa;
+    }
+
+    public void setPessoa(Pessoa pessoa) {
+        this.pessoa = pessoa;
     }
 
     public AtividadeCRM getAtividade() {
@@ -154,11 +199,11 @@ public class ChatBot extends EntidadeORMNormal implements ComoTemStatus {
         this.codigoAcesso = codigoAcesso;
     }
 
-    public TipoChatBot getTipo() {
+    public TipoPesquisaChatBot getTipo() {
         return tipo;
     }
 
-    public void setTipo(TipoChatBot tipo) {
+    public void setTipo(TipoPesquisaChatBot tipo) {
         this.tipo = tipo;
     }
 

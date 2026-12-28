@@ -21,6 +21,9 @@ public class ImapDoClienteRecebido {
         mensagem = pMensagem;
     }
 
+    /**
+     * @return O usuário do remetente, ou nulo quando ele é apenas um contato
+     */
     public UsuarioCrmCliente getUsuarioCliente() {
         return usuarioCliente;
     }

@@ -1,11 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.org.carameloCode.erp.crm.paginas.crmCliente;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.InfoAcaoCRMCliente;
@@ -32,37 +28,60 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntid
 @InfoPagina(nomeCurto = "FormularioInterativo", tags = {"FormularioInterativo"})
 public class PgChatbotCliente extends MB_paginaCadastroEntidades {
 
+    // os parâmetros são lidos pela posição na URL: o convite vem primeiro
+    @InfoParametroURL(nome = "convitePessoa", tipoParametro = TIPO_PARTE_URL.ENTIDADE,
+            representaEntidadePrincipalMB = false, tipoEntidade = ConvitePesquisa.class,
+            obrigatorio = false)
+    private ParametroURL prConvitePesquisa;
+
     @InfoParametroURL(nome = "Atividade", tipoParametro = TIPO_PARTE_URL.ENTIDADE,
             representaEntidadePrincipalMB = false, tipoEntidade = AtividadeCRM.class,
-            obrigatorio = true
-    )
+            obrigatorio = false)
     private ParametroURL prAtividade;
 
     private UsuarioCrmCliente usuarioLogado;
     private AtividadeCRM atividade;
+    private ConvitePesquisa convite;
 
     @PostConstruct
     public void inicio() {
 
-        usuarioLogado = UtilSBPersistencia.loadEntidade(SBCore.getUsuarioLogado(), getEMPagina());
-        if (!getParametroInstanciado(prAtividade).isValorDoParametroFoiConfigurado()) {
-            executaAcaoSelecionadaPorEnum(FabAcaoPaginasDoSistema.PAGINA_NATIVA_ACESSO_NEGADO_FRM_SUB_FORM);
+        ComoEntidadeSimplesSomenteLeitura usuario = UtilSBPersistencia.loadEntidade(SBCore.getUsuarioLogado(), getEMPagina());
+        if (!(usuario instanceof UsuarioCrmCliente)) {
+            acessoNegado();
+            return;
         }
-        if (getParametroInstanciado(prAtividade).isValorDoParametroFoiConfigurado()) {
+        usuarioLogado = (UsuarioCrmCliente) usuario;
+
+        if (getParametroInstanciado(prConvitePesquisa).isValorDoParametroFoiConfigurado()) {
+            convite = UtilSBPersistencia.loadEntidade((ComoEntidadeSimplesSomenteLeitura) getParametroInstanciado(prConvitePesquisa).getValor(), getEMPagina());
+        } else if (getParametroInstanciado(prAtividade).isValorDoParametroFoiConfigurado()) {
+            // links emitidos antes do convite por pessoa
             atividade = UtilSBPersistencia.loadEntidade((ComoEntidadeSimplesSomenteLeitura) getParametroInstanciado(prAtividade).getValor(), getEMPagina());
+            convite = atividade == null ? null : atividade.getChatBot();
         }
-        if (!atividade.getProspectoEmpresa().equals(usuarioLogado.getRepresentanteLegal())) {
-            executaAcaoSelecionadaPorEnum(FabAcaoPaginasDoSistema.PAGINA_NATIVA_ACESSO_NEGADO_FRM_SUB_FORM);
+
+        // a atividade do convite pode ser nula: o dono é a pessoa
+        if (convite == null || convite.getPessoa() == null
+                || !convite.getPessoa().equals(usuarioLogado.getRepresentanteLegal())) {
+            convite = null;
+            acessoNegado();
+            return;
         }
+        convite.getCPinst("linkPublicacao").getValor();
 
     }
 
-    public ChatBot getChatBot() {
-        return atividade.getChatBot();
+    private void acessoNegado() {
+        executaAcaoSelecionadaPorEnum(FabAcaoPaginasDoSistema.PAGINA_NATIVA_ACESSO_NEGADO_FRM_SUB_FORM);
+    }
+
+    public ConvitePesquisa getChatBot() {
+        return convite;
     }
 
     public String getLinkChat() {
-        return atividade.getChatBot().getLink();
+        return convite == null ? null : convite.getLink();
     }
 
 }

@@ -1,10 +1,10 @@
-package br.org.carameloCode.erp.modulo.crm.api.model.chatbot;
+package br.org.carameloCode.erp.modulo.crm.api.model.convitepesquisa;
 
-import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoReferenciaEntidade;
 
-@InfoReferenciaEntidade(tipoObjeto = ChatBot.class)
-public enum CPChatBot {
+@InfoReferenciaEntidade(tipoObjeto = ConvitePesquisa.class)
+public enum CPConvitePesquisa {
 	_ID, _NOME, _LINK, _LINKPUBLICACAO, _ATIVIDADE, _TIPO, _CODIGOSESSAO, _CODIGOACESSO, _DATAHORAACESSO, _DATAHORAALTERACAO, _STATUSPRINCIPAL;
 
 	public static final String id = "id";

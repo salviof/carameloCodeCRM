@@ -1,0 +1,65 @@
+package br.org.carameloCode.erp.modulo.crm.implemetation.model.convitepesquisa;
+
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.FabDadoCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringUrl;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campoInstanciado.ItfCampoInstanciado;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.calculos.ValorLogicoCalculoGenerico;
+import br.org.carameloCode.erp.modulo.crm.api.model.convitepesquisa.ValorLogicoConvitePesquisa;
+import br.org.carameloCode.erp.modulo.crm.api.model.convitepesquisa.ValoresLogicosConvitePesquisa;
+
+@ValorLogicoConvitePesquisa(calculo = ValoresLogicosConvitePesquisa.LINKPUBLICACAO)
+public class ValorLogicoConvitePesquisaLinkPublicacao
+        extends
+        ValorLogicoCalculoGenerico {
+
+    public ValorLogicoConvitePesquisaLinkPublicacao(ItfCampoInstanciado pCampo) {
+        super(pCampo);
+    }
+
+    @Override
+    public Object getValor(Object... pEntidade) {
+
+        ConvitePesquisa convite = getConvitePesquisa();
+        if (UtilCRCStringValidador.isNuloOuEmbranco(convite.getLinkPublicacao())
+                && convite.getPessoa() != null && convite.getTipo() != null) {
+
+            Pessoa pessoa = convite.getPessoa();
+            ContatoProspecto contato = (ContatoProspecto) pessoa.getCPinst("contatoPrincipal").getValor();
+            StringBuilder link = new StringBuilder();
+            link.append(convite.getTipo().getLink());
+            link.append("?NOME=").append(codificar(contato == null ? null : contato.getNome()));
+            link.append("&EMPRESA=").append(codificar(pessoa.getNome()));
+            link.append("&SUCESSO=").append(codificar(pessoa.getUsuarioAtendimento() == null ? null : pessoa.getUsuarioAtendimento().getNome()));
+            link.append("&REPRESENTANTE=").append(codificar(pessoa.getUsuarioResponsavel() == null ? null : pessoa.getUsuarioResponsavel().getNome()));
+
+            if (convite.getTipo().getDadosExtras() != null) {
+                for (TipoDadoCRM tipoDado : convite.getTipo().getDadosExtras()) {
+                    // convite emitido só por WhatsApp não tem atividade
+                    DadoCRM dado = convite.getAtividade() == null
+                            ? FabDadoCRM.getDadoNovoSeNaoExistir(pessoa, tipoDado)
+                            : FabDadoCRM.getDadoNovoSeNaoExistir(convite.getAtividade(), tipoDado);
+                    link.append("&").append(dado.getTipoDadoCRM().getNome()).append("=");
+                    link.append(codificar(dado.getCampoInstanciado().getValorTextoFormatado()));
+                }
+            }
+            convite.setLinkPublicacao(link.toString());
+
+        }
+
+        return getConvitePesquisa().getLinkPublicacao();
+    }
+
+    private String codificar(String pValor) {
+        return pValor == null ? "" : UtilCRCStringUrl.gerarUrlCodificada(pValor);
+    }
+
+    public ConvitePesquisa getConvitePesquisa() {
+        return (ConvitePesquisa) getCampoInst().getObjetoDoAtributo();
+    }
+}
