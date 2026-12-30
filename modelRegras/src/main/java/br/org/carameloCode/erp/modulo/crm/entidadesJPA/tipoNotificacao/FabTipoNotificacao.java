@@ -9,6 +9,7 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCR
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.agenda.ReservaHorarioCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chamado.ChamadoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.emailRecebido.EmailRecebido;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoArquivoCliente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitacaoArquivoEquipe;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.SolicitArqAtualizacaoEqp;
@@ -87,7 +88,9 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
     @InfoObjetoDaFabrica(id = 1000029, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: e-mail recebido de cliente")
     NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO,
     @InfoObjetoDaFabrica(id = 1000030, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: cliente respondeu e-mail de outro usuário")
-    NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO;
+    NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO,
+    @InfoObjetoDaFabrica(id = 1000031, classeObjeto = TiponotificacaoCRM.class, nomeObjeto = "Equipe: satisfação do cliente alterada")
+    NOTIFICACAO_EQUIPE_SATISFACAO_CLIENTE_ALTERADA;
 
     @Override
     public ComoTipoComunicCRM getRegistro() {
@@ -359,6 +362,13 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
                 ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
                 break;
+            case NOTIFICACAO_EQUIPE_SATISFACAO_CLIENTE_ALTERADA:
+                ((TiponotificacaoCRM) tipoCRM).setAssunto("A satisfação de [nome] mudou para [satisfacao.nome]");
+                ((TiponotificacaoCRM) tipoCRM).setConteudoHTML("O nível de satisfação de [nome] agora é <b>[satisfacao.nome]</b>.");
+                ((TiponotificacaoCRM) tipoCRM).setNomeEntidadeReferencia(Pessoa.class.getSimpleName());
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMenu(true);
+                ((TiponotificacaoCRM) tipoCRM).setNotificarViaMatrix(true);
+                break;
 
             default:
                 throw new AssertionError();
@@ -418,6 +428,8 @@ public enum FabTipoNotificacao implements ComoFabricaComPersistencia {
             case NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO:
             case NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO:
                 return EmailRecebido.class.getSimpleName();
+            case NOTIFICACAO_EQUIPE_SATISFACAO_CLIENTE_ALTERADA:
+                return Pessoa.class.getSimpleName();
 
             default:
                 throw new AssertionError();

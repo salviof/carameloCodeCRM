@@ -9,6 +9,12 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmEmail.ModuloCRMAt
 import br.org.carameloCode.erp.modulo.crm.api.model.atividadecrm.CPAtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.api.model.contatoprospecto.CPContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.api.model.pessoa.CPPessoa;
+import br.org.carameloCode.erp.modulo.crm.api.model.respostaformulario.CPRespostaFormulario;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.cliente.satisfacao.SatisfacaoCliente;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tipoNotificacao.FabTipoNotificacao;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.UsuarioCrmCliente;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypeBotSatisfacao;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.regras_de_negocio_e_controller.intranetMarketingDigital.controller.ServicoNotificacao;
 import br.org.carameloCode.erp.modulo.crm.api.model.telefone.CPTelefone;
 import br.org.carameloCode.erp.modulo.crm.api.model.tipodadocrm.CPTipoDadoCRM;
 import br.org.carameloCode.erp.modulo.crm.api.model.tipoformulario.CPTipoFormulario;
@@ -663,6 +669,10 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
 
                             continue;
                         }
+                        boolean respostaNova = !respostaJV.asJsonObject().containsKey("id")
+                                || new ConsultaDinamicaDeEntidade(RespostaFormulario.class, getEMResposta())
+                                        .addcondicaoCampoIgualA(CPRespostaFormulario.codigoresposta, respostaJV.asJsonObject().getString("id"))
+                                        .getPrimeiroRegistro() == null;
                         respostaForm = UtilCRMTypeBot.gerarRespostaByJson(respostaJV.asJsonObject(), tipoFormulario, true);
 
                         if (respostaForm.getPessoa() == null) {
@@ -694,6 +704,11 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                             }
                         }
                         respostaForm.setDadosProcessadosSucesso(dadosprocessadosSucesso);
+                        try {
+                            UtilCRMTypeBotSatisfacao.aplicarSatisfacaoDaResposta(respostaJV.asJsonObject(), respostaForm, respostaNova);
+                        } catch (Throwable t) {
+                            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha aplicando a satisfação da resposta " + respostaForm.getCodigoResposta(), t);
+                        }
 
                         if (respostaForm.getUsuarioResponsavelAtendimento() != null) {
                             if (tipoFormulario.isNotificarAtendente()) {
@@ -784,6 +799,56 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
             }
         }
                 .getResposta();
+    }
+
+    /**
+     * Aplica uma nova satisfação ao cliente e avisa o atendimento e o
+     * responsável comercial dele. Para origens sem usuário logado, como a
+     * leitura das respostas do Typebot.
+     *
+     * @param pPessoa cliente
+     * @param pSatisfacao nova satisfação
+     * @param pContato contato que declarou (opcional): se tiver usuário de
+     * cliente vinculado, a satisfação dele também é atualizada. Sem usuário
+     * vinculado, só a empresa é atualizada e nenhuma conta é criada.
+     * @return resposta com a pessoa atualizada
+     */
+    @InfoAcaoCRMAplicacao(acao = FabAcaoCrmAplicacao.ACOES_PROGRAMADAS_CTR_NOTIFICAR_MUDANCA_SATISFACAO_CLIENTE)
+    public static ItfRespostaAcaoDoSistema satisfacaoClienteNotificarMudanca(Pessoa pPessoa, SatisfacaoCliente pSatisfacao, ContatoProspecto pContato) {
+
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaResposta(Pessoa.class), pPessoa) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                if (pPessoa == null || pSatisfacao == null) {
+                    throw new ErroRegraDeNegocio("Informe o cliente e a satisfação");
+                }
+                Pessoa pessoa = loadEntidade(pPessoa);
+                SatisfacaoCliente novaSatisfacao = loadEntidade(pSatisfacao);
+                if (pessoa.getSatisfacao() != null && pessoa.getSatisfacao().getId().equals(novaSatisfacao.getId())) {
+                    throw new ErroRegraDeNegocio("Nenhuma modificação realizada.");
+                }
+                pessoa.setSatisfacao(novaSatisfacao);
+                pessoa = atualizarEntidade(pessoa);
+
+                if (pContato != null) {
+                    ContatoProspecto contato = loadEntidade(pContato);
+                    //o getter, e não o campo instanciado: o valor lógico do campo cria a conta de cliente
+                    UsuarioCrmCliente usuarioCliente = contato.getUsuarioVinculado();
+                    if (usuarioCliente != null) {
+                        usuarioCliente.setSatisfacao(novaSatisfacao);
+                        atualizarEntidade(usuarioCliente);
+                    }
+                }
+
+                List<ComoUsuario> equipe = ServicoNotificacao.getAtendimentoEComercialDaPessoa(pessoa);
+                if (equipe.isEmpty()) {
+                    addAviso(pessoa.getNome() + " não tem atendimento nem responsável comercial: a satisfação foi atualizada sem aviso à equipe");
+                } else {
+                    ServicoNotificacao.notificar(this, FabTipoNotificacao.NOTIFICACAO_EQUIPE_SATISFACAO_CLIENTE_ALTERADA, pessoa, equipe);
+                }
+                setRetorno(pessoa);
+            }
+        }.getResposta();
     }
 
     @InfoAcaoCRMAplicacao(acao = FabAcaoCrmAplicacao.ACOES_PROGRAMADAS_CTR_ATUALIZAR_LEADS_URGENTES_AUTO_EXEC)

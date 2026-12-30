@@ -170,6 +170,21 @@ public class ServicoNotificacao {
     }
 
     /**
+     * Quem responde pela pessoa na equipe: o usuário de atendimento e o
+     * responsável comercial (representante). Com os dois, os dois; com um,
+     * só ele; sem nenhum, lista vazia.
+     */
+    public static List<ComoUsuario> getAtendimentoEComercialDaPessoa(Pessoa pPessoa) {
+        List<ComoUsuario> usuarios = new ArrayList<>();
+        if (pPessoa == null) {
+            return usuarios;
+        }
+        adicionarSeAusente(usuarios, pPessoa.getUsuarioAtendimento());
+        adicionarSeAusente(usuarios, pPessoa.getUsuarioResponsavel());
+        return usuarios;
+    }
+
+    /**
      * Usuário cliente que abriu o chamado; quando não houver (chamado aberto
      * pelo atendimento), os usuários vinculados aos contatos da pessoa.
      */
