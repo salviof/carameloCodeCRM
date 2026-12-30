@@ -18,6 +18,7 @@ import com.super_bits.modulosSB.SBCore.modulos.fabrica.ComoFabricaAcoes;
 import br.org.carameloCode.erp.modulo.agenda.regradeNegocio.disponibilidades.FabAcaoAgendaMentoPublico;
 import br.org.carameloCode.erp.modulo.ia.acoes.FabAcaoIAExecucao;
 import br.org.carameloCode.erp.modulo.notificacao.api.FabAcaoNotificacaoPadraoSB;
+import br.org.coletivoJava.fw.erp.implementacao.erpintegracao.acoes.FabAcaoIntegracaoErpRestfullSinc;
 import org.coletivoJava.fw.projetos.crm.plugin.agendamentoPublico.FabAcaoAgendamentoPublicoCRMPlugin;
 import org.coletivoJava.fw.projetos.crm.plugin.orcamento.FabAcaoOrcamento;
 
@@ -34,7 +35,7 @@ public abstract class UtilModulosCRM {
             FabAcaoAdminAgenda.class,
             FabAcaoAgendaMentoPublico.class, FabAcaoAgendamentoPublicoCRMPlugin.class,
             FabAcaoCrmAtendimentoAgenda.class, FabAcaoCRMCliente.class, FabAcaoAcessoAnonimoIntranet.class, FabAcaoCRMConvidado.class,
-            FabAcaoNotificacaoPadraoSB.class, FabAcaoCRMIA.class, FabAcaoIAExecucao.class
+            FabAcaoNotificacaoPadraoSB.class, FabAcaoCRMIA.class, FabAcaoIAExecucao.class, FabAcaoIntegracaoErpRestfullSinc.class
 
         };
     }

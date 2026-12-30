@@ -23,7 +23,11 @@ public class ValorLogicoConvitePesquisaCodigoAcesso extends ValorLogicoCalculoGe
     public Object getValor(Object... pEntidade) {
         // sem id (convite ainda não gravado) o token apontaria para "null"
         if (!valordefinido && getConvitePesquisa().getId() != null && getConvitePesquisa().getPessoa() != null) {
-            ContatoProspecto contato = (ContatoProspecto) getConvitePesquisa().getPessoa().getCPinst("contatoPrincipal").getValor();
+            // mesmo contato do link: os dois usam o mesmo token
+            ContatoProspecto contato = getConvitePesquisa().getContatoAtendidoResponsavel();
+            if (contato == null) {
+                contato = (ContatoProspecto) getConvitePesquisa().getPessoa().getCPinst("contatoPrincipal").getValor();
+            }
             if (contato != null) {
                 ItfTokenAcessoDinamico token = SBCore.getServicoPermissao()
                         .gerarTokenDinamico(FabAcaoCRMCliente.FORM_CHAT_INTERATIVO_FRM_INTERACAO, getConvitePesquisa(), contato.getEmail());

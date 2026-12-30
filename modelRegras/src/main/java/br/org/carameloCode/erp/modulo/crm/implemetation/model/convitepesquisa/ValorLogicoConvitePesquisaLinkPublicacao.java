@@ -30,7 +30,10 @@ public class ValorLogicoConvitePesquisaLinkPublicacao
                 && convite.getPessoa() != null && convite.getTipo() != null) {
 
             Pessoa pessoa = convite.getPessoa();
-            ContatoProspecto contato = (ContatoProspecto) pessoa.getCPinst("contatoPrincipal").getValor();
+            ContatoProspecto contato = convite.getContatoAtendidoResponsavel();
+            if (contato == null) {
+                contato = (ContatoProspecto) pessoa.getCPinst("contatoPrincipal").getValor();
+            }
             StringBuilder link = new StringBuilder();
             link.append(convite.getTipo().getLink());
             link.append("?NOME=").append(codificar(contato == null ? null : contato.getNome()));

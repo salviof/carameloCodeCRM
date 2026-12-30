@@ -30,6 +30,7 @@ public class PgTipoFormularioTypebot extends MB_paginaCadastroEntidades<TipoForm
     public void inicio() {
         adicionarAcaoDeEntidade(FabAcaoCrmAdmin.RESPOSTAS_FORMULARIO_TYPEBOT_FRM_LISTAR);
         adicionarAcaoDeEntidade(FabAcaoCrmAdmin.TIPO_FORMULARIO_TYPEBOT_FRM_EDITAR);
+        adicionarAcaoDeEntidade(FabAcaoCrmAdmin.TIPO_FORMULARIO_TYPEBOT_CTR_CRIAR_TIPO_PESQUISA);
 
 //        adicionarAcaoDeEntidade(FabAcaoCrmAdmin.RESPOSTAS_FORMULARIO_TYPEBOT_FRM_VISUALIZAR);
     }

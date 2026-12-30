@@ -4,6 +4,10 @@
  */
 package br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmMauticInt;
 
+import java.util.List;
+import java.util.ArrayList;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.opcaoPersonalizada.OpcaoPersonalizada;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.TIPO_PRIMITIVO;
@@ -60,12 +64,11 @@ public enum FabTypesMauticDadoDInamico {
             case EMAIL:
             case URL:
             case HTML:
-                //valor sem formatação: opção do select, endereço ou html
-                return pDado.getValor();
             case TEL:
             case TEXTAREA:
             case TEXT:
-                return campo.getValorTextoFormatado();
+                String texto = campo.getValorTextoFormatado();
+                return UtilCRCStringValidador.isNuloOuEmbranco(texto) ? null : texto;
             default:
                 throw new AssertionError(this.name());
         }
@@ -73,12 +76,14 @@ public enum FabTypesMauticDadoDInamico {
 
     /**
      * Adiciona o valor do dado ao JSON de atualização da empresa, indexado pelo
-     * alias do campo; dado vazio é enviado como null (limpa o campo no Mautic)
+     * alias do campo; dado vazio não é enviado
+     *
+     * @return falso se o dado está vazio
      */
-    public void adicionarValor(JsonObjectBuilder pJson, String pAlias, DadoCRM pDado) {
+    public boolean adicionarValor(JsonObjectBuilder pJson, String pAlias, DadoCRM pDado) {
         Object valor = getValor(pDado);
         if (valor == null) {
-            pJson.addNull(pAlias);
+            return false;
         } else if (valor instanceof Long) {
             pJson.add(pAlias, (Long) valor);
         } else if (valor instanceof Double) {
@@ -88,6 +93,7 @@ public enum FabTypesMauticDadoDInamico {
         } else {
             pJson.add(pAlias, valor.toString());
         }
+        return true;
     }
 
     private static String formatarData(Date pData, String pFormato) {
@@ -110,8 +116,24 @@ public enum FabTypesMauticDadoDInamico {
         return toString();
     }
 
+    /**
+     * Opções do dado que podem ser enviadas ao Mautic, que exige um texto em
+     * cada opção; as opções sem nome são ignoradas
+     */
+    public static List<OpcaoPersonalizada> getOpcoesComNome(TipoDadoCRM pTipoDado) {
+        List<OpcaoPersonalizada> opcoes = new ArrayList<>();
+        if (pTipoDado.getOpcoesPersonalizada() != null) {
+            for (OpcaoPersonalizada opcao : pTipoDado.getOpcoesPersonalizada()) {
+                if (!UtilCRCStringValidador.isNuloOuEmbranco(opcao.getNome())) {
+                    opcoes.add(opcao);
+                }
+            }
+        }
+        return opcoes;
+    }
+
     public static FabTypesMauticDadoDInamico getTypeByTipoDado(TipoDadoCRM pTipoDado) {
-        if (pTipoDado.getOpcoesPersonalizada() != null && !pTipoDado.getOpcoesPersonalizada().isEmpty()) {
+        if (!getOpcoesComNome(pTipoDado).isEmpty()) {
             return SELECT;
         }
         switch (pTipoDado.getFabricaTipoAtributo().getTipoPrimitivo()) {

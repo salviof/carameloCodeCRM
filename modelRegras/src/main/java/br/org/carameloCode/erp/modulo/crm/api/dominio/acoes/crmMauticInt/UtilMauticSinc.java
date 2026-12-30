@@ -25,11 +25,22 @@ import javax.persistence.EntityManager;
 public class UtilMauticSinc {
 
     /**
+     * O Mautic corta o alias dos campos personalizados neste tamanho
+     */
+    private static final int TAMANHO_MAXIMO_ALIAS = 25;
+
+    /**
      * Alias do campo no Mautic para o tipo de dado, usado também para enviar os
-     * valores dos dados dinâmicos
+     * valores dos dados dinâmicos. Segue o corte feito pelo Mautic (ex.:
+     * CLIENTE_GESTOR_SUCESSO_EMAIL vira cliente_gestor_sucesso_em), com o alias
+     * inteiro o campo não é encontrado e o valor não é gravado
      */
     public static String gerarAlias(TipoDadoCRM pTipoDado) {
-        return pTipoDado.getNome().trim().toLowerCase().replaceAll("[^a-z0-9_]", "_");
+        String alias = pTipoDado.getNome().trim().toLowerCase().replaceAll("[^a-z0-9_]", "_");
+        if (alias.length() > TAMANHO_MAXIMO_ALIAS) {
+            alias = alias.substring(0, TAMANHO_MAXIMO_ALIAS);
+        }
+        return alias.endsWith("_") ? alias.substring(0, alias.length() - 1) : alias;
     }
 
     public static MapaSubstituicao getPlaceHolders() {

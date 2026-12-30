@@ -17,10 +17,10 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.calculos.ValorLogicoCalcu
  *
  * @author salvio
  */
-public class ValorLogicoDDTipoFormularioPesquisa extends
+public class ValorLogicoDDTokenUrlConvitePesquisa extends
         ValorLogicoCalculoGenerico {
 
-    public ValorLogicoDDTipoFormularioPesquisa(ItfCampoInstanciado pCampo) {
+    public ValorLogicoDDTokenUrlConvitePesquisa(ItfCampoInstanciado pCampo) {
         super(pCampo);
     }
 
@@ -42,6 +42,7 @@ public class ValorLogicoDDTipoFormularioPesquisa extends
             ItfTokenAcessoDinamico token = SBCore.getServicoPermissao()
                     .gerarTokenDinamico(FabAcaoCRMCliente.FORM_CHAT_INTERATIVO_FRM_INTERACAO, getConvitePesquisa(), getMensagem().getContato().getEmail());
             String url = SBCore.getServicoVisualizacao().getEndrRemotoFormularioTokenAcesso(token);
+
             getConvitePesquisa().setLink(url);
             valordefinido = true;
         }

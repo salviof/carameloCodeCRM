@@ -194,7 +194,7 @@ public class AtividadeCRM extends EntidadeORMNormal implements ItfAtividadeProgr
     private List<MensagemMktWhatsapp> envioMensagens;
 
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
-    @ManyToOne(targetEntity = ConvitePesquisa.class)
+    @ManyToOne(targetEntity = ConvitePesquisa.class, fetch = FetchType.LAZY)
     @InfoCampoValorLogico(nomeCalculo = "ChatBot")
     private ConvitePesquisa chatBot;
 

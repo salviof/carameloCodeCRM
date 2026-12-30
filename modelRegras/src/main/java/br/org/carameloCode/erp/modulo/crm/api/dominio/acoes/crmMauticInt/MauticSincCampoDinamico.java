@@ -55,8 +55,15 @@ public class MauticSincCampoDinamico extends ProcessadorDemandaAbs {
         return UtilMauticSinc.gerarAlias(getEntidade());
     }
 
+    /**
+     * Valor padrão não faz sentido no Mautic, pois o valor padrão de um dado
+     * dinâmico pode mudar por pessoa. No CRM ele também pode ser o nome de uma
+     * lógica (ex.: EmailEquipeGestaoSucesso.class), e o Mautic recusa a
+     * atualização de toda empresa com o campo vazio quando o valor padrão não é
+     * válido para o tipo do campo
+     */
     private String getValorPadrao() {
-        return getEntidade().getValorPadrao() == null ? "" : getEntidade().getValorPadrao();
+        return "";
     }
 
     /**
@@ -86,7 +93,7 @@ public class MauticSincCampoDinamico extends ProcessadorDemandaAbs {
         switch (pType) {
             case "select":
                 JsonArrayBuilder lista = Json.createArrayBuilder();
-                for (OpcaoPersonalizada opcao : getEntidade().getOpcoesPersonalizada()) {
+                for (OpcaoPersonalizada opcao : FabTypesMauticDadoDInamico.getOpcoesComNome(getEntidade())) {
                     lista.add(Json.createObjectBuilder()
                             .add("label", opcao.getNome())
                             .add("value", opcao.getNome()));
@@ -250,7 +257,9 @@ public class MauticSincCampoDinamico extends ProcessadorDemandaAbs {
                 atualizarSeNecessario(campoMesmoAlias, codigoRemoto, propriedades);
                 return apontarLink(linkExistente, codigoRemoto);
             }
-            //alias já vinculado a outro dado: cria um novo campo, o Mautic gera um alias único
+            //um novo campo teria outro alias, e os valores dos dois dados iriam para o mesmo campo
+            throw new ErroSincronizando("O dado " + getEntidade().getNome() + " tem no Mautic o mesmo alias (" + alias
+                    + ") do dado de id " + linkMesmoAlias.getCodigoInterno() + ", altere o nome de um deles");
         }
 
         return apontarLink(linkExistente, criarCampoRemoto(type, propriedades));

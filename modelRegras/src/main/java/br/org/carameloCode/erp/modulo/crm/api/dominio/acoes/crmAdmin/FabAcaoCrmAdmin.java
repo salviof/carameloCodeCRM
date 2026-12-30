@@ -680,7 +680,9 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
     TIPO_MENSAGEM_MKT_WTZAP_FRM_LISTAR,
     @InfoTipoAcaoFormulario(campos = {"[separador: Tipo de mensagem]", CPTipoMensagemMktWhatsApp.nome, CPTipoMensagemMktWhatsApp.slugtemplate, "telefonePadrao", "[separador: Detalhes ]", CPTipoMensagemMktWhatsApp.enviounico, CPTipoMensagemMktWhatsApp.urlmensagempreview})
     TIPO_MENSAGEM_MKT_WTZAP_FRM_NOVO,
-    @InfoTipoAcaoFormulario(campos = {"[separador: Tipo de mensagem]", CPTipoMensagemMktWhatsApp.nome, CPTipoMensagemMktWhatsApp.slugtemplate, "telefonePadrao", "[separador: Detalhes ]", CPTipoMensagemMktWhatsApp.enviounico, CPTipoMensagemMktWhatsApp.urlmensagempreview})
+    @InfoTipoAcaoFormulario(campos = {"[separador: Tipo de mensagem]", CPTipoMensagemMktWhatsApp.nome, CPTipoMensagemMktWhatsApp.slugtemplate, "telefonePadrao",
+        "[separador: Vínculo formulário pesquisa]", "tipoPesquisa",
+        "[separador: Detalhes ]", CPTipoMensagemMktWhatsApp.enviounico, CPTipoMensagemMktWhatsApp.urlmensagempreview})
     TIPO_MENSAGEM_MKT_WTZAP_FRM_EDITAR,
     @InfoTipoAcaoController()
     TIPO_MENSAGEM_MKT_WTZAP_CTR_SALVAR_MERGE,
@@ -756,6 +758,8 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
     TIPO_FORMULARIO_TYPEBOT_FRM_LISTAR,
     @InfoTipoAcaoController(nomeAcao = "Processar", icone = "fa fa-cogs")
     TIPO_FORMULARIO_TYPEBOT_CTR_PROCESSAR,
+    @InfoTipoAcaoController(nomeAcao = "Criar tipo de pesquisa", descricao = "Cria um formulário de pesquisa com o link público deste formulário Typebot", icone = "fa fa-comments-o")
+    TIPO_FORMULARIO_TYPEBOT_CTR_CRIAR_TIPO_PESQUISA,
     @InfoTipoAcaoController(nomeAcao = "Salvar", iconeFonteAnsowame = FabIconeFontAwesome.REG_SALVAR)
     TIPO_FORMULARIO_TYPEBOT_CTR_SALVAR_MERGE,
     @InfoTipoAcaoFormulario(campos = {"[separador: Dados básicos]", CPTipoFormulario.nome, CPTipoFormulario.origempadrao,

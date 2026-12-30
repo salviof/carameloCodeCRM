@@ -1209,6 +1209,47 @@ public class ModuloCRMAdmin extends ControllerAbstratoSBPersistencia {
         };
     }
 
+    /**
+     * Cria um TipoPesquisaChatBot com o link público do formulário Typebot. Cada
+     * link só pode pertencer a um tipo de pesquisa.
+     *
+     * O retorno é o tipo de pesquisa criado, por isso a resposta não é do tipo
+     * TipoFormulario: a página trocaria a entidade selecionada por ele.
+     */
+    @InfoAcaoCRMAdmin(acao = FabAcaoCrmAdmin.TIPO_FORMULARIO_TYPEBOT_CTR_CRIAR_TIPO_PESQUISA)
+    public static ItfRespostaAcaoDoSistema tipoFormularioTypebotCriarTipoPesquisa(TipoFormulario pTipoFormulario) {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaResposta(TipoPesquisaChatBot.class), pTipoFormulario) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                TipoFormulario formulario = loadEntidade(pTipoFormulario);
+                if (formulario == null) {
+                    throw new ErroRegraDeNegocio("Formulário Typebot não encontrado");
+                }
+                if (UtilCRCStringValidador.isNuloOuEmbranco(formulario.getUrlPublica())) {
+                    throw new ErroRegraDeNegocio("O formulário não tem URL pública. Publique-o no Typebot antes de criar o tipo de pesquisa");
+                }
+                String link = formulario.getUrlPublica().trim().replaceAll("/+$", "");
+
+                // o link cadastrado à mão pode ter barra no final
+                for (String linkCadastrado : new String[]{link, link + "/"}) {
+                    TipoPesquisaChatBot existente = new ConsultaDinamicaDeEntidade(TipoPesquisaChatBot.class, getEMResposta())
+                            .addcondicaoCampoIgualA("link", linkCadastrado)
+                            .getPrimeiroRegistro();
+                    if (existente != null) {
+                        throw new ErroRegraDeNegocio("Este link já está definido no tipo de pesquisa \"" + existente.getNome() + "\" (código " + existente.getId() + ")");
+                    }
+                }
+
+                TipoPesquisaChatBot tipoPesquisa = new TipoPesquisaChatBot();
+                // formulário importado do Typebot fica sem nome até ser editado
+                tipoPesquisa.setNome(UtilCRCStringValidador.isNuloOuEmbranco(formulario.getNome())
+                        ? link.substring(link.lastIndexOf('/') + 1) : formulario.getNome());
+                tipoPesquisa.setLink(link);
+                atualizarEntidadeSetRetorno(tipoPesquisa);
+            }
+        };
+    }
+
     @InfoAcaoCRMAdmin(acao = FabAcaoCrmAdmin.TIPO_ATIVIDADE_CHAMADA_REALIZADA_CTR_SALVAR_MERGE)
     public static ItfRespostaAcaoDoSistema tipoAtividadeChamadaRealizadaAtualizar(TipoAtvChamadaRealizada pTipoAtvChamadaRealizada) {
         return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaResposta(TipoAtvChamadaRealizada.class), pTipoAtvChamadaRealizada) {

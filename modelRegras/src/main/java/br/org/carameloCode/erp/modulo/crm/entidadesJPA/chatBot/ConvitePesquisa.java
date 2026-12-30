@@ -7,6 +7,7 @@ package br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot;
 import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.TipoMensagemMktWhatsApp;
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.EntidadeORMNormal;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
@@ -18,6 +19,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoStatu
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoTemStatus;
 import java.util.Date;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -54,15 +56,24 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
      * Dono do convite: existe um único convite por pessoa e tipo de pesquisa
      * (ver ServicoConvitePesquisa).
      */
-    @ManyToOne(targetEntity = Pessoa.class)
+    @ManyToOne(targetEntity = Pessoa.class, fetch = FetchType.LAZY)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
     private Pessoa pessoa;
+
+    /**
+     * Contato que recebeu a última emissão do convite: o da mensagem de
+     * WhatsApp ou, quando veio de uma atividade, o contato principal. Os links
+     * são gerados para ele (ver ServicoConvitePesquisa).
+     */
+    @ManyToOne(targetEntity = ContatoProspecto.class, fetch = FetchType.LAZY)
+    @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
+    private ContatoProspecto contatoAtendidoResponsavel;
 
     /**
      * Última atividade que emitiu o convite. Nulo quando ele só foi emitido por
      * mensagem de WhatsApp: use getPessoa() para chegar ao cliente.
      */
-    @ManyToOne(targetEntity = AtividadeCRM.class, optional = true)
+    @ManyToOne(targetEntity = AtividadeCRM.class, optional = true, fetch = FetchType.LAZY)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA)
     private AtividadeCRM atividade;
 
@@ -91,7 +102,7 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
 
     /**
      * Aceita, em qualquer ordem: AtividadeCRM, TipoMensagemMktWhatsApp,
-     * TipoPesquisaChatBot e Pessoa. A atividade já define tipo e pessoa; quando
+     * TipoPesquisaChatBot, Pessoa e ContatoProspecto. A atividade já define tipo e pessoa; quando
      * enviados, o tipo de pesquisa e a pessoa prevalecem.
      */
     @Override
@@ -111,6 +122,9 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
         }
         if (isTemParametroDesteTipo(Pessoa.class, parametros)) {
             pessoa = getParametroInicialEnviado(Pessoa.class, parametros);
+        }
+        if (isTemParametroDesteTipo(ContatoProspecto.class, parametros)) {
+            contatoAtendidoResponsavel = getParametroInicialEnviado(ContatoProspecto.class, parametros);
         }
         if (tipo != null) {
             nome = tipo.getNome();
@@ -213,6 +227,14 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
 
     public void setLinkPublicacao(String linkPublicacao) {
         this.linkPublicacao = linkPublicacao;
+    }
+
+    public ContatoProspecto getContatoAtendidoResponsavel() {
+        return contatoAtendidoResponsavel;
+    }
+
+    public void setContatoAtendidoResponsavel(ContatoProspecto contatoAtendidoResponsavel) {
+        this.contatoAtendidoResponsavel = contatoAtendidoResponsavel;
     }
 
 }

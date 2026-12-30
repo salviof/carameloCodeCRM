@@ -5,6 +5,8 @@
 package br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmMauticInt;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.PessoaFisica;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.PessoaJuridica;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.relacionamento.etapaFunil.MetaRelacionamento;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.tagAtendimento.TagAtendimento;
@@ -18,8 +20,10 @@ import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
 import com.super_bits.modulosSB.SBCore.integracao.libRestClient.WS.conexaoWebServiceClient.ItfRespostaWebServiceSimples;
 import jakarta.json.JsonObject;
+import jakarta.json.JsonString;
 import jakarta.json.JsonValue;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -124,12 +128,100 @@ public class MauticSincSalvarContato extends ProcessadorDemandaAbs {
             vincularEstagioContato(idContato, linkEstagio.getCodigoSistemaRemoto());
         }
 
+        // antes de adicionar: a empresa adicionada passa a ser a principal do contato
+        retirarContatoDasEmpresasAnteriores(idContato, idEmpresa, contatoEmail);
+
         ItfRespostaWebServiceSimples respAdicionar = FabMauticContatoRest.EMPRESA_CTR_SALVAR_ADICIONAR_CONTATO.getAcao(idEmpresa, idContato).getResposta();
         if (respAdicionar == null || !respAdicionar.isSucesso()) {
             throw new ErroSincronizando("Falha vinculando o contato " + idContato + " à empresa " + idEmpresa + " - "
                     + (respAdicionar == null ? "sem resposta" : respAdicionar.getRespostaTexto()));
         }
         return gerarOuAtualizarLink(idContato);
+    }
+
+    /**
+     * Retira o contato das empresas do CRM em que ele não está mais. São
+     * mantidas as empresas criadas no próprio Mautic, sem vínculo com o CRM, e
+     * as que ainda têm no CRM um contato com o mesmo e-mail.
+     */
+    private void retirarContatoDasEmpresasAnteriores(String pIdContato, String pIdEmpresaAtual, String pEmail) throws ErroSincronizando {
+        ItfRespostaWebServiceSimples resposta = FabMauticContatoRest.CONTATO_LISTAR_EMPRESAS.getAcao(pIdContato).getResposta();
+        if (resposta == null || !resposta.isSucesso() || resposta.getRespostaComoObjetoJson() == null) {
+            throw new ErroSincronizando("Falha listando as empresas do contato " + pIdContato + " - "
+                    + (resposta == null ? "sem resposta" : resposta.getRespostaTexto()));
+        }
+        boolean retirouDeAlguma = false;
+        boolean atualVinculadaSemSerPrincipal = false;
+        for (JsonObject empresa : getListaEmpresas(resposta.getRespostaComoObjetoJson().get("companies"))) {
+            String idEmpresa = getTexto(empresa.get("company_id"));
+            if (idEmpresa.isEmpty()) {
+                throw new ErroSincronizando("Empresa sem company_id na lista de empresas do contato " + pIdContato);
+            }
+            if (idEmpresa.equals(pIdEmpresaAtual)) {
+                String principal = getTexto(empresa.get("is_primary"));
+                atualVinculadaSemSerPrincipal = !principal.equals("1") && !principal.equals("true");
+            } else if (isEmpresaAnterior(idEmpresa, pEmail)) {
+                retirarContatoDaEmpresa(pIdContato, idEmpresa);
+                retirouDeAlguma = true;
+            }
+        }
+        // o Mautic ignora a adição de quem já está na empresa, e ela não viraria a principal
+        if (retirouDeAlguma && atualVinculadaSemSerPrincipal) {
+            retirarContatoDaEmpresa(pIdContato, pIdEmpresaAtual);
+        }
+    }
+
+    private void retirarContatoDaEmpresa(String pIdContato, String pIdEmpresa) throws ErroSincronizando {
+        ItfRespostaWebServiceSimples resp = FabMauticContatoRest.EMPRESA_CTR_REMOVER_CONTATO.getAcao(pIdEmpresa, pIdContato).getResposta();
+        if (resp == null || !resp.isSucesso()) {
+            throw new ErroSincronizando("Falha retirando o contato " + pIdContato + " da empresa " + pIdEmpresa + " - "
+                    + (resp == null ? "sem resposta" : resp.getRespostaTexto()));
+        }
+    }
+
+    /**
+     * @return verdadeiro se a empresa do Mautic é de uma pessoa do CRM que não
+     * tem mais nenhum contato com o e-mail
+     */
+    private boolean isEmpresaAnterior(String pIdEmpresa, String pEmail) {
+        List<String> codigosPessoa = em.createQuery("select l.codigoInterno from LinkEntidadesSistemasERP l"
+                + " where l.entidade in :entidades and l.codigoSistemaRemoto = :codigo", String.class)
+                .setParameter("entidades", Arrays.asList(Pessoa.class.getSimpleName(),
+                        PessoaJuridica.class.getSimpleName(), PessoaFisica.class.getSimpleName()))
+                .setParameter("codigo", pIdEmpresa)
+                .getResultList();
+        if (codigosPessoa.isEmpty()) {
+            return false;
+        }
+        Long contatosMesmoEmail = em.createQuery("select count(c.id) from ContatoProspecto c"
+                + " where c.prospecto.id in :pessoas and c.email = :email", Long.class)
+                .setParameter("pessoas", codigosPessoa.stream().map(Long::valueOf).collect(Collectors.toList()))
+                .setParameter("email", pEmail)
+                .getSingleResult();
+        return contatosMesmoEmail == 0;
+    }
+
+    /**
+     * O Mautic pode devolver a lista como array ou como objeto indexado
+     */
+    private List<JsonObject> getListaEmpresas(JsonValue pEmpresas) {
+        List<JsonObject> empresas = new ArrayList<>();
+        if (pEmpresas == null) {
+            return empresas;
+        }
+        if (pEmpresas.getValueType() == JsonValue.ValueType.ARRAY) {
+            pEmpresas.asJsonArray().forEach(emp -> empresas.add(emp.asJsonObject()));
+        } else if (pEmpresas.getValueType() == JsonValue.ValueType.OBJECT) {
+            pEmpresas.asJsonObject().values().forEach(emp -> empresas.add(emp.asJsonObject()));
+        }
+        return empresas;
+    }
+
+    private String getTexto(JsonValue pValor) {
+        if (pValor == null || pValor.getValueType() == JsonValue.ValueType.NULL) {
+            return "";
+        }
+        return pValor instanceof JsonString ? ((JsonString) pValor).getString() : pValor.toString();
     }
 
     /**

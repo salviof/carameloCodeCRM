@@ -27,6 +27,9 @@ public class ValidacaoTipoDadoCRMLogicaValorPadrao extends ValidacaoGenerica<Tip
             return new ArrayList<>();
         }
         String novoValor = (String) pValor;
+        if (getTipoDadoCRMLogica().getFabricaTipoAtributo() == null) {
+            throw new ErroValidacao("Defina primeiro o tipo de atributo que esta lógica retorna");
+        }
         if (novoValor.endsWith(".class") || novoValor.startsWith("ValorLogicoDD")) {
             DadoCRM dado = new DadoCRM(new Pessoa());
             dado.setTipoDadoCRM(getTipoDadoCRMLogica());

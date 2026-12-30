@@ -7,11 +7,14 @@ package br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot;
 import br.org.carameloCode.erp.modulo.crm.api.model.convitepesquisa.CPConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.MensagemMktWhatsapp;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.TipoMensagemMktWhatsApp;
 import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.consultaDinamica.ConsultaDinamicaDeEntidade;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.persistence.EntityManager;
@@ -19,7 +22,8 @@ import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 
 /**
  * Emissão dos convites de pesquisa: cada pessoa tem um único convite por tipo
- * de pesquisa, seja ele emitido por atividade ou por mensagem de WhatsApp.
+ * de pesquisa, seja ele emitido por atividade ou por mensagem de WhatsApp. A
+ * cada emissão o convite passa a ser do contato que está sendo atendido.
  *
  * Os métodos criam o convite quando não existe e devolvem a instância
  * gerenciada pelo EntityManager enviado, que deve estar com a transação aberta:
@@ -29,7 +33,7 @@ import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
  */
 public class ServicoConvitePesquisa {
 
-    private static ConvitePesquisa getConvite(TipoPesquisaChatBot pTipoPesquisa, Pessoa pPessoa, AtividadeCRM pAtividade, EntityManager pEm) throws ErroRegraDeNegocio {
+    private static ConvitePesquisa getConvite(TipoPesquisaChatBot pTipoPesquisa, Pessoa pPessoa, AtividadeCRM pAtividade, ContatoProspecto pContato, EntityManager pEm) throws ErroRegraDeNegocio {
         if (pTipoPesquisa == null) {
             throw new ErroRegraDeNegocio("O tipo de pesquisa do convite não foi definido");
         }
@@ -41,6 +45,7 @@ public class ServicoConvitePesquisa {
         if (tipo == null || pessoa == null) {
             throw new ErroRegraDeNegocio("Falha carregando os dados do convite de pesquisa");
         }
+        ContatoProspecto contato = pContato == null ? getContatoPrincipal(pessoa) : UtilSBPersistencia.loadEntidade(pContato, pEm);
 
         // convites anteriores à regra podem estar repetidos: vale o mais recente
         ConsultaDinamicaDeEntidade consulta = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, pEm);
@@ -55,20 +60,26 @@ public class ServicoConvitePesquisa {
         }
         if (existente != null) {
             vincularAtividade(existente, pAtividade, pEm);
+            vincularContato(existente, contato);
             return existente;
         }
 
         ConvitePesquisa novoConvite = new ConvitePesquisa();
+        List<Object> parametros = new ArrayList<>();
+        parametros.add(tipo);
+        parametros.add(pessoa);
+        if (pAtividade != null && pAtividade.getId() != null) {
+            parametros.add(UtilSBPersistencia.loadEntidade(pAtividade, pEm));
+        }
+        if (contato != null) {
+            parametros.add(contato);
+        }
         try {
-            if (pAtividade == null || pAtividade.getId() == null) {
-                novoConvite.prepararNovoObjeto(tipo, pessoa);
-            } else {
-                AtividadeCRM atividade = UtilSBPersistencia.loadEntidade(pAtividade, pEm);
-                novoConvite.prepararNovoObjeto(tipo, pessoa, atividade);
-            }
+            novoConvite.prepararNovoObjeto(parametros.toArray());
         } catch (ErroPreparandoObjeto ex) {
             throw new ErroRegraDeNegocio("Falha criando o convite de pesquisa");
         }
+
         novoConvite = UtilSBPersistencia.mergeRegistro(novoConvite, pEm);
         if (novoConvite == null || novoConvite.getId() == null) {
             throw new ErroRegraDeNegocio("Falha gravando o convite de pesquisa");
@@ -78,15 +89,24 @@ public class ServicoConvitePesquisa {
 
     /**
      * Convite da pessoa da mensagem, para a pesquisa definida no tipo da
-     * mensagem. A atividade do convite só muda se a mensagem partiu de uma.
+     * mensagem, em nome do contato que vai recebê-la. A atividade do convite só
+     * muda se a mensagem partiu de uma.
      */
     public static ConvitePesquisa getConvite(MensagemMktWhatsapp pMensagem, EntityManager pEm) throws ErroRegraDeNegocio {
+        ContatoProspecto contato = pMensagem.getContato();
+        if (contato == null) {
+            throw new ErroRegraDeNegocio("O contato da mensagem não foi definido");
+        }
+        // sem e-mail, gerarTokenDinamico reaproveita o token de qualquer contato do convite
+        if (UtilCRCStringValidador.isNuloOuEmbranco(contato.getEmail())) {
+            throw new ErroRegraDeNegocio("O contato " + contato.getNome() + " não tem e-mail, necessário para gerar o link de acesso à pesquisa");
+        }
         TipoMensagemMktWhatsApp tipoMensagem = UtilSBPersistencia.loadEntidade(pMensagem.getTipo(), pEm);
         Pessoa pessoa = pMensagem.getPessoa();
-        if (pessoa == null && pMensagem.getContato() != null) {
-            pessoa = pMensagem.getContato().getProspecto();
+        if (pessoa == null) {
+            pessoa = contato.getProspecto();
         }
-        ConvitePesquisa convite = getConvite(tipoMensagem.getTipoPesquisa(), pessoa, pMensagem.getAtividade(), pEm);
+        ConvitePesquisa convite = getConvite(tipoMensagem.getTipoPesquisa(), pessoa, pMensagem.getAtividade(), contato, pEm);
         atualizarLinks(convite);
         return convite;
     }
@@ -94,10 +114,10 @@ public class ServicoConvitePesquisa {
     /**
      * Convite da pessoa da atividade, para a pesquisa definida no tipo da
      * atividade. O convite existente é reaproveitado e passa a apontar para
-     * esta atividade.
+     * esta atividade e para o contato principal da pessoa.
      */
     public static ConvitePesquisa getConvite(AtividadeCRM pAtividade, EntityManager pEm) throws ErroRegraDeNegocio {
-        ConvitePesquisa convite = getConvite(pAtividade.getTipoAtividade().getTipoChatBot(), pAtividade.getProspectoEmpresa(), pAtividade, pEm);
+        ConvitePesquisa convite = getConvite(pAtividade.getTipoAtividade().getTipoChatBot(), pAtividade.getProspectoEmpresa(), pAtividade, null, pEm);
         atualizarLinks(convite);
         return convite;
     }
@@ -112,6 +132,25 @@ public class ServicoConvitePesquisa {
         pConvite.setAtividade(UtilSBPersistencia.loadEntidade(pAtividade, pEm));
         // leva dados coletados na atividade: precisa ser montado de novo
         pConvite.setLinkPublicacao(null);
+    }
+
+    private static void vincularContato(ConvitePesquisa pConvite, ContatoProspecto pContato) {
+        ContatoProspecto anterior = pConvite.getContatoAtendidoResponsavel();
+        if (Objects.equals(anterior == null ? null : anterior.getId(), pContato == null ? null : pContato.getId())) {
+            return;
+        }
+        pConvite.setContatoAtendidoResponsavel(pContato);
+        // leva o nome do contato: precisa ser montado de novo
+        pConvite.setLinkPublicacao(null);
+    }
+
+    /**
+     * Nulo se a pessoa não tem contato gravado: o cálculo do contato principal
+     * pode devolver um novo, ainda sem id, que não pode ser referenciado.
+     */
+    private static ContatoProspecto getContatoPrincipal(Pessoa pPessoa) {
+        ContatoProspecto principal = (ContatoProspecto) pPessoa.getCPinst("contatoPrincipal").getValor();
+        return principal == null || principal.getId() == null ? null : principal;
     }
 
     /**

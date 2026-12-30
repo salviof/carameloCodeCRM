@@ -20,6 +20,11 @@ public class ValorLogicoTipoDadoCRMLogicaValorPadrao
         return getTipoDadoCRMLogica().getValorPadrao();
     }
 
+    @Override
+    public Boolean isSomenteLeitura() {
+        return false;
+    }
+
     public TipoDadoCRMLogica getTipoDadoCRMLogica() {
         return (TipoDadoCRMLogica) getCampoInst().getObjetoRaizDoAtributo();
     }

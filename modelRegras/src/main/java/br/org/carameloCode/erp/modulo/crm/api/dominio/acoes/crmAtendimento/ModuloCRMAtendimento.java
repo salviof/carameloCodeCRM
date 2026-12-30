@@ -113,13 +113,14 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmContato.ModuloCRM
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmMauticInt.ModuloCRMMauticSync;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ServicoConvitePesquisa;
-import org.coletivoJava.fw.projetos.crm.plugin.valorLogicoCampoDinamico.ValorLogicoDDTipoFormularioPesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.UtilModulosCRM;
 import com.super_bits.modulosSB.Persistencia.dao.UtilCRCPersistenciaJDBC;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.registro.ComoEntidadeGenerica;
 import java.sql.Connection;
 import java.sql.SQLException;
+import org.coletivoJava.fw.projetos.crm.plugin.valorLogicoCampoDinamico.ValorLogicoDDNomeContatoMensagemWhatsapp;
+import org.coletivoJava.fw.projetos.crm.plugin.valorLogicoCampoDinamico.ValorLogicoDDTokenUrlConvitePesquisa;
 
 import org.coletivojava.fw.api.tratamentoErros.FabErro;
 import org.coletivojava.fw.utilCoreBase.UtilCRCComunicacao;
@@ -1778,24 +1779,46 @@ public class ModuloCRMAtendimento extends ControllerAbstratoSBPersistencia {
         }.getResposta();
     }
 
-    /**
-     * Informa o convite e a mensagem ao dado dinâmico que gera o link da
-     * pesquisa; não altera os demais dados.
-     */
-    private static void configurarConvitePesquisa(DadoCRM pDado, ConvitePesquisa pConvite, MensagemMktWhatsapp pMensagem) {
-        if (pConvite == null) {
-            return;
-        }
-        Object logica = pDado.getCampoInstanciado().getValorLogicaEstrategia();
-        if (logica instanceof ValorLogicoDDTipoFormularioPesquisa) {
-            ((ValorLogicoDDTipoFormularioPesquisa) logica).setMensagem(pMensagem);
-            ((ValorLogicoDDTipoFormularioPesquisa) logica).setConvitePesquisa(pConvite);
-        }
-    }
-
     @InfoAcaoCRMAgenda(acao = FabAcaoCrmAtendimentoAgenda.MENSAGEM_MKT_CTR_ENVIAR)
     public static ItfRespostaAcaoDoSistema contatoProspectoEnviarWhatsAppMtk(final MensagemMktWhatsapp pMensagem) {
         return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pMensagem), pMensagem) {
+            public String extrairParametroParteUrlWhatsapp(String entrada) {
+                if (entrada == null) {
+                    return null;
+                }
+                String valor = entrada.trim().split("[?#]", 2)[0];
+                return valor.substring(valor.lastIndexOf('/') + 1);
+            }
+
+            /**
+             * Informa a mensagem ao dado dinâmico que devolve o nome do contato
+             * destinatário; não altera os demais dados.
+             */
+            private void configuraNomeContatoSeForValorLogidoDDNomeContatoMensagemWhatsapp(DadoCRM pDado, MensagemMktWhatsapp pMensagem) {
+                Object logica = pDado.getCampoInstanciado().getValorLogicaEstrategia();
+                if (logica instanceof ValorLogicoDDNomeContatoMensagemWhatsapp) {
+                    ((ValorLogicoDDNomeContatoMensagemWhatsapp) logica).setMensagem(pMensagem);
+                }
+            }
+
+            /**
+             * Informa o convite e a mensagem ao dado dinâmico que gera o link
+             * da pesquisa; não altera os demais dados.
+             */
+            private void configurarConvitePesquisaSeForValorLogicoDDTokenUrlConvitePesquisa(DadoCRM pDado, ConvitePesquisa pConvite, MensagemMktWhatsapp pMensagem) throws ErroRegraDeNegocio {
+                if (pConvite == null) {
+                    return;
+                }
+                Object logica = pDado.getCampoInstanciado().getValorLogicaEstrategia();
+                if (logica instanceof ValorLogicoDDTokenUrlConvitePesquisa) {
+                    if (pConvite == null) {
+                        throw new ErroRegraDeNegocio("Você não definiu a pesquisa vinculada no cadastro do template");
+                    }
+                    ((ValorLogicoDDTokenUrlConvitePesquisa) logica).setMensagem(pMensagem);
+                    ((ValorLogicoDDTokenUrlConvitePesquisa) logica).setConvitePesquisa(pConvite);
+                }
+            }
+
             @Override
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 if (pMensagem == null) {
@@ -1851,7 +1874,9 @@ public class ModuloCRMAtendimento extends ControllerAbstratoSBPersistencia {
                         if (novoDado.getId() == null) {
                             novoDado.getValor();
                             novoDado = atualizarEntidade(novoDado);
-                            configurarConvitePesquisa(novoDado, convite, mensagemAtualizada);
+
+                            configurarConvitePesquisaSeForValorLogicoDDTokenUrlConvitePesquisa(novoDado, convite, mensagemAtualizada);
+                            configuraNomeContatoSeForValorLogidoDDNomeContatoMensagemWhatsapp(novoDado, mensagemAtualizada);
                             Object valorDinamico = novoDado.getCampoInstanciado().getValor();
                             if (UtilCRCStringValidador.isNuloOuEmbranco(valorDinamico)) {
                                 throw new ErroRegraDeNegocio("impossível obter o valor de dado pelo dado dinamico" + pr.getTipoDado().getId() + " - " + pr.getTipoDado().getNome());
@@ -1859,7 +1884,8 @@ public class ModuloCRMAtendimento extends ControllerAbstratoSBPersistencia {
                             valor = novoDado.getCampoInstanciado().getValorTextoFormatado();
                         } else {
                             novoDado = atualizarEntidade(novoDado);
-                            configurarConvitePesquisa(novoDado, convite, mensagemAtualizada);
+                            configurarConvitePesquisaSeForValorLogicoDDTokenUrlConvitePesquisa(novoDado, convite, mensagemAtualizada);
+                            configuraNomeContatoSeForValorLogidoDDNomeContatoMensagemWhatsapp(novoDado, mensagemAtualizada);
                             valor = novoDado.getCampoInstanciado().getValorTextoFormatado();
                         }
                     }
@@ -1904,6 +1930,10 @@ public class ModuloCRMAtendimento extends ControllerAbstratoSBPersistencia {
                                 valor = valor + "-" + token.get(0).getId() + "/.html";
 
                             }
+                            if (valor.contains("http")) {
+                                valor = extrairParametroParteUrlWhatsapp(valor);
+                            }
+
                             listaPrs.add(new ParametroMensgemWhatsapp(pr.getCodigoParametro(), valor, pr.getNome(), "button", false));
                             break;
                         default:
