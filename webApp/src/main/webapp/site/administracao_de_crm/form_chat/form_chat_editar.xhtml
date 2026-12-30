@@ -4,6 +4,8 @@
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     xmlns:SBFormulario="http://xmlns.jcp.org/jsf/composite/SBComp/composite/formulario"
     xmlns:SBPaginaAtual="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:p="http://primefaces.org/ui"
     template="#{layoutsPaginas.formularioAcaoAtualDaEntidade.xhtmlVinculado}" >
     <ui:define name="conteudo">
         <SBFormulario:camposDaAcao
@@ -14,8 +16,16 @@
             />
     </ui:define>
     <ui:define name="botoesDeAcao">
+        <h:panelGroup styleClass="Container3 Fright" layout="block" >
+            <h:panelGroup styleClass="Container12" layout="block" >
+                <SBPaginaAtual:botaoAcaoPersonalizada
+                    rendered="#{pgTipoChatBot.entidadeSelecionada.id!=null}"
+                    acao="#{acoesAdminCrm_FormChatMbGestao.formChatFrmEditarComIa}"
+                    />
+            </h:panelGroup>
+            <p:separator/>
 
-        <SBPaginaAtual:botaoSalvarAlteracoes/>
-
+            <SBPaginaAtual:botaoSalvarAlteracoes/>
+        </h:panelGroup>
     </ui:define>
 </ui:composition>
