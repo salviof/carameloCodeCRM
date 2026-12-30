@@ -10,6 +10,7 @@
     xmlns:p="http://primefaces.org/ui">
     <ui:define name="conteudo">
 
+
         <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer"
                       id="conteudoPesquisaTypebot" >
             <!-- preview da versão publicada: recarrega quando a IA grava e publica -->
@@ -24,7 +25,9 @@
                 somenteLeitura="true"
                 />
         </h:panelGroup>
-        <CRMIa:iaInlineEditorPesquisaTypebot areaAtualizacao="conteudoPesquisaTypebot" />
+
+        <CRMIa:iaInlineEditorPesquisaTypebot
+            areaAtualizacao="conteudoPesquisaTypebot" />
 
     </ui:define>
     <ui:define name="botoesDeAcao">

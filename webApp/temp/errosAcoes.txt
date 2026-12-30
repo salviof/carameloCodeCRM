@@ -16,7 +16,6 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DESPROMOVER_RESPONSAVEL_ATENDIMENTOfa-regular fa-star deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -30,10 +29,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_FRM_LISTARfa-solid fa-list deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -47,8 +43,10 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_CONCEDER_ACESSOfa-solid fa-key deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DESPROMOVER_RESPONSAVEL_ATENDIMENTOfa-regular fa-star deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DESPROMOVER_RESPONSAVEL_COMERCIALfa-solid fa-hand-holding-heart deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -75,6 +73,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_MB_GESTAOfa-solid fa-envelope deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -98,12 +97,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DEFINIR_RESPONSAVEL_COMERCIALfa-solid fa-hand-holding-heart deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
-->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DEFINIR_RESPONSAVEL_ATENDIMENTOfa-regular fa-star deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -144,12 +138,16 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICITAR_CRIACAO_ORCAMENTOfa-solid fa-file-invoice-dollar deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_ENVIAR_ARQUIVO_CLIENTEfa-solid fa-file-arrow-up deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_ENVIAR_CONFIRMACAO_EQUIPEfa-solid fa-circle-check deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_FRM_EDITARfa-solid fa-pen-to-square deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -189,7 +187,6 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_MARKETING_MB_GESTAOfa-solid fa-tower-broadcast deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -201,7 +198,6 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVO_CHAMADOfa-solid fa-ticket deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
-->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVO_CONFIRMACAO_EQUIPEfa-solid fa-clipboard-question deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -229,14 +225,13 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_RENEGOCIA_PRAZOfa-solid fa-calendar-plus deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DEFINIR_RESPONSAVEL_ATENDIMENTOfa-regular fa-star deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DESPROMOVER_RESPONSAVEL_COMERCIALfa-solid fa-hand-holding-heart deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -245,8 +240,9 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_CONFIRMACAO_EQUIPEfa-solid fa-clipboard-question deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -258,7 +254,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_CTR_SALVAR_MERGEfa-solid fa-floppy-disk deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -274,7 +270,21 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoNotificacaoPadraoSB.TIPO_NOTIFICACAO_CTR_RESTAURAR_CONFIGURACAO_DE_FABRICAfa-solid fa-rotate-left deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_FRM_VISUALIZARfa-solid fa-eye deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -310,17 +320,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVA_NOTIFICACAO_CLIENTEfa-solid fa-bell deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -332,6 +332,15 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_CONFIRMACAO_CLIENTEfa-solid fa-clipboard-question deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -396,9 +405,10 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_MARKETING_CTR_ENVIAR_PARA_MAUTICffa-solid fa-envelopes-bulk deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVA_NOTIFICACAO_EQUIPEfa-solid fa-bell deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -451,7 +461,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICITAR_ABERTURA_CHAMADOfa-solid fa-clipboard-list deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAOfa-solid fa-headset deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -459,7 +469,15 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_FRM_VISUALIZARfa-solid fa-eye deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -518,11 +536,10 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVA_NOTIFICACAO_CLIENTEfa-solid fa-bell deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVA_NOTIFICACAO_EQUIPEfa-solid fa-bell deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_NOVO_PEDIDO_ATUALIZAR_ARQUIVOfa-solid fa-file-pen deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_CTR_SALVAR_MERGEfa-solid fa-floppy-disk deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -544,7 +561,6 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_FRM_EDITARfa-solid fa-pen-to-square deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -590,9 +606,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_ENVIAR_CHAMADOfa-solid fa-paper-plane deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
-->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -623,6 +637,8 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_ACESSO_PESSOAfa-solid fa-hand deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -630,7 +646,6 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_FRM_LISTARfa-solid fa-list deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -663,14 +678,12 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_ATIVIDADE_MB_GESTAOfa-solid fa-envelope deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICITAR_ABERTURA_CHAMADOfa-solid fa-clipboard-list deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICIATAR_ARQ_ATUALIZACAO_EQUIPEfa-solid fa-file-arrow-up deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -690,7 +703,11 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_MARKETING_CTR_ENVIAR_PARA_MAUTICffa-solid fa-envelopes-bulk deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoNotificacaoPadraoSB.TIPO_NOTIFICACAO_CTR_RESTAURAR_CONFIGURACAO_DE_FABRICAfa-solid fa-rotate-left deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -717,24 +734,14 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCrmAdmin.MODELO_EMAIL_MARKETING_MB_GESTAOfa-solid fa-tower-broadcast deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAOfa-solid fa-headset deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_CANCELARfa-solid fa-ban deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_ATUALIZAR_ARQUIVOfa-solid fa-file-arrow-up deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
@@ -763,6 +770,7 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.PROSPECTO_CTR_DEFINIR_RESPONSAVEL_COMERCIALfa-solid fa-hand-holding-heart deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -773,16 +781,6 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_SOLICITAR_CRIACAO_ORCAMENTOfa-solid fa-file-invoice-dollar deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -804,8 +802,10 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
-->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAOfa-solid fa-clipboard-check deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAOfa-solid fa-clipboard-check deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
@@ -851,7 +851,12 @@ OS SEGUINTES ERROS DE CONFIGURAÇÃO FORAM ENCONTRADOS NO SISTEMA:
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O ícone  da ação FabAcaoCRMAtendimento.SOLICITACAO_CTR_NEGAR_ACESSOfa-solid fa-thumbs-down deveria começar com [fa ] (Para os fontawsome) ou [icon] (para os icones nativos)
+->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema
 ->O arquivo font-awesome.css não foi encontrado no sistema

@@ -38,6 +38,12 @@ public class ValorLogicoDDTokenAgendaAtendimento extends
         if (usuarioAtendimento == null) {
             usuarioAtendimento = contato.getProspecto().getUsuarioResponsavel();
         }
+        if (usuarioAtendimento == null) {
+            // sem agenda para abrir, leva ao painel do cliente
+            String urlPainel = UtilCRMUrlTokenAcesso.getUrlPainelCliente(contato);
+            getDadoDinamico().setValorEmpacotado(urlPainel);
+            return urlPainel;
+        }
         TokenAcessoDinamico token = (TokenAcessoDinamico) SBCore.getServicoPermissao().gerarTokenDinamico(FabAcaoCRMCliente.RESERVAS_MB_GESTAO,
                 usuarioAtendimento, contato.getEmail());
 

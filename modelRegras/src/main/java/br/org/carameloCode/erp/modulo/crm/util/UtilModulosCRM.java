@@ -14,6 +14,7 @@ import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAplicacao.FabAcao
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmAtendimento.FabAcaoCRMAtendimento;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmIA.FabAcaoCRMIA;
+import com.super_bits.modulos.SBAcessosModel.view.FabAcaoPaginasDoSistema;
 import com.super_bits.modulosSB.SBCore.modulos.fabrica.ComoFabricaAcoes;
 import br.org.carameloCode.erp.modulo.agenda.regradeNegocio.disponibilidades.FabAcaoAgendaMentoPublico;
 import br.org.carameloCode.erp.modulo.ia.acoes.FabAcaoIAExecucao;
@@ -35,7 +36,9 @@ public abstract class UtilModulosCRM {
             FabAcaoAdminAgenda.class,
             FabAcaoAgendaMentoPublico.class, FabAcaoAgendamentoPublicoCRMPlugin.class,
             FabAcaoCrmAtendimentoAgenda.class, FabAcaoCRMCliente.class, FabAcaoAcessoAnonimoIntranet.class, FabAcaoCRMConvidado.class,
-            FabAcaoNotificacaoPadraoSB.class, FabAcaoCRMIA.class, FabAcaoIAExecucao.class, FabAcaoIntegracaoErpRestfullSinc.class
+            FabAcaoNotificacaoPadraoSB.class, FabAcaoCRMIA.class, FabAcaoIAExecucao.class, FabAcaoIntegracaoErpRestfullSinc.class,
+            // página de acesso por token, usada nos links (ValorLogicoDDToken*)
+            FabAcaoPaginasDoSistema.class
 
         };
     }

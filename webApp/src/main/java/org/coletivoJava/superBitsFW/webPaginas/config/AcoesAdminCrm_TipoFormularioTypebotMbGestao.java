@@ -29,6 +29,11 @@ public class AcoesAdminCrm_TipoFormularioTypebotMbGestao
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.TIPO_FORMULARIO_TYPEBOT_CTR_PROCESSAR");
 	}
 
+	public ComoAcaoControllerEntidade getTipoFormularioTypebotCtrCriarTipoPesquisa() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.TIPO_FORMULARIO_TYPEBOT_CTR_CRIAR_TIPO_PESQUISA");
+	}
+
 	public ComoAcaoControllerEntidade getTipoFormularioTypebotCtrSalvarMerge() {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.TIPO_FORMULARIO_TYPEBOT_CTR_SALVAR_MERGE");

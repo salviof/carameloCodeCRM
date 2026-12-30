@@ -36,6 +36,10 @@ public class ValorLogicoDDTokenAgendaRepresentante extends
         }
         usuarioAtendimento = contato.getProspecto().getUsuarioResponsavel();
 
+        if (usuarioAtendimento == null) {
+            getDadoDinamico().setValorEmpacotado(null);
+            return null;
+        }
         TokenAcessoDinamico token = (TokenAcessoDinamico) SBCore.getServicoPermissao().gerarTokenDinamico(FabAcaoCRMCliente.RESERVAS_MB_GESTAO,
                 usuarioAtendimento, contato.getEmail());
 

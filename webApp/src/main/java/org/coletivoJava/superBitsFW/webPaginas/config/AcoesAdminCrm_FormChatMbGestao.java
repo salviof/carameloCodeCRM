@@ -32,6 +32,11 @@ public class AcoesAdminCrm_FormChatMbGestao implements Serializable {
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.FORM_CHAT_FRM_EDITAR");
 	}
 
+	public ItfAcaoFormularioEntidade getFormChatFrmEditarComIa() {
+		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.FORM_CHAT_FRM_EDITAR_COM_IA");
+	}
+
 	public ComoAcaoControllerEntidade getFormChatCtrSalvarMerge() {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCrmAdmin.FORM_CHAT_CTR_SALVAR_MERGE");

@@ -42,6 +42,11 @@ public class AcoesAtendimentoCrm_SolicitacaoMbGestao implements Serializable {
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMAtendimento.SOLICITACAO_CTR_ABRIR_FORMULARIO_RESOLUCAO");
 	}
 
+	public ComoAcaoControllerEntidade getSolicitacaoCtrCancelar() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMAtendimento.SOLICITACAO_CTR_CANCELAR");
+	}
+
 	public ItfAcaoFormularioEntidade getSolicitacaoFrmRevisarSolicitacao() {
 		return (ItfAcaoFormularioEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMAtendimento.SOLICITACAO_FRM_REVISAR_SOLICITACAO");

@@ -45,4 +45,14 @@ public class AcoesAdminCrm_ExecucaoIaMbGestao implements Serializable {
 		return (ComoAcaoControllerEntidade) MapaAcoesSistema
 				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMIA.EXECUCAO_IA_CTR_ATUALIZAR_MODELO_EMAIL_TRANSITORIO");
 	}
+
+	public ComoAcaoControllerEntidade getExecucaoIaCtrCriarDialogoPesquisaTypebot() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMIA.EXECUCAO_IA_CTR_CRIAR_DIALOGO_PESQUISA_TYPEBOT");
+	}
+
+	public ComoAcaoControllerEntidade getExecucaoIaCtrRevisarPesquisaTypebot() {
+		return (ComoAcaoControllerEntidade) MapaAcoesSistema
+				.getAcaoDoSistemaByNomeUnico("FabAcaoCRMIA.EXECUCAO_IA_CTR_REVISAR_PESQUISA_TYPEBOT");
+	}
 }
