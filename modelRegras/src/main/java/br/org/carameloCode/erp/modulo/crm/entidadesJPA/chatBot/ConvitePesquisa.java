@@ -12,6 +12,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.TipoMensage
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.EntidadeORMNormal;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampoValorLogico;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampoVerdadeiroOuFalso;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoObjetoSB;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoPreparacaoObjeto;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.FabTipoAtributoObjeto;
@@ -100,10 +101,14 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
     @ManyToOne(targetEntity = StatusChatBot.class, optional = false)
     private StatusChatBot statusPrincipal;
 
+    @InfoCampo(tipo = FabTipoAtributoObjeto.VERDADEIRO_FALSO)
+    @InfoCampoVerdadeiroOuFalso()
+    private boolean pesquisaRealizada;
+
     /**
      * Aceita, em qualquer ordem: AtividadeCRM, TipoMensagemMktWhatsApp,
-     * TipoPesquisaChatBot, Pessoa e ContatoProspecto. A atividade já define tipo e pessoa; quando
-     * enviados, o tipo de pesquisa e a pessoa prevalecem.
+     * TipoPesquisaChatBot, Pessoa e ContatoProspecto. A atividade já define
+     * tipo e pessoa; quando enviados, o tipo de pesquisa e a pessoa prevalecem.
      */
     @Override
     @InfoPreparacaoObjeto(classesPrConstructorPrincipal = AtividadeCRM.class)
@@ -235,6 +240,14 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
 
     public void setContatoAtendidoResponsavel(ContatoProspecto contatoAtendidoResponsavel) {
         this.contatoAtendidoResponsavel = contatoAtendidoResponsavel;
+    }
+
+    public boolean isPesquisaRealizada() {
+        return pesquisaRealizada;
+    }
+
+    public void setPesquisaRealizada(boolean pesquisaRealizada) {
+        this.pesquisaRealizada = pesquisaRealizada;
     }
 
 }

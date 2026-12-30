@@ -9,6 +9,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspect
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import com.super_bits.modulos.SBAcessosModel.model.tokens.tokenLoginDinamico.TokenAcessoDinamico;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
+import com.super_bits.marketing.Util.UtilCRMUrlTokenAcesso;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campoInstanciado.ItfCampoInstanciado;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.calculos.ValorLogicoCalculoGenerico;
 
@@ -33,8 +34,9 @@ public class ValorLogicoDDTokenAreadoCliente extends
         TokenAcessoDinamico token = (TokenAcessoDinamico) SBCore.getServicoPermissao().gerarTokenDinamico(FabAcaoCRMCliente.RESERVAS_MB_GESTAO,
                 null, contato.getEmail());
 
-        String tokenFInalURL = token.getCodigo() + ".html";
-        return tokenFInalURL;
+        String url = UtilCRMUrlTokenAcesso.getUrl(token);
+        getDadoDinamico().setValorEmpacotado(url);
+        return url;
 
     }
 

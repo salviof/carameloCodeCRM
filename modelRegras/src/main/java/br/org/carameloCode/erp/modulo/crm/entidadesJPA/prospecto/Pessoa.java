@@ -448,7 +448,10 @@ public class Pessoa extends EntidadeContato implements ComoEntidadeVinculadoChat
     @OneToMany(mappedBy = "pessoa", targetEntity = MensagemMktWhatsapp.class, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<MensagemMktWhatsapp> mensagensMkt;
 
-    private List<ConvitePesquisa> convitesPesquisa;
+    @OneToMany(targetEntity = ContatoProspecto.class, mappedBy = "pessoa", fetch = FetchType.LAZY, orphanRemoval = true)
+    @InfoCampo(tipo = FabTipoAtributoObjeto.LISTA_OBJETOS_PUBLICOS)
+    @Where(clause = " pesquisaRealizada = 0")
+    private List<ConvitePesquisa> convitesPesquisaAguardando;
 
     public Pessoa() {
         super();
@@ -1373,6 +1376,14 @@ public class Pessoa extends EntidadeContato implements ComoEntidadeVinculadoChat
 
     public void setReservasAtivas(List<ReservaHorarioCRM> reservasAtivas) {
         this.reservasAtivas = reservasAtivas;
+    }
+
+    public List<ConvitePesquisa> getConvitesPesquisaAguardando() {
+        return convitesPesquisaAguardando;
+    }
+
+    public void setConvitesPesquisaAguardando(List<ConvitePesquisa> convitesPesquisaAguardando) {
+        this.convitesPesquisaAguardando = convitesPesquisaAguardando;
     }
 
 }

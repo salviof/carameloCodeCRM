@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.ArrayList;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.opcaoPersonalizada.OpcaoPersonalizada;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.TIPO_PRIMITIVO;
@@ -61,6 +62,7 @@ public enum FabTypesMauticDadoDInamico {
             case DATETIME:
                 return formatarData(campo.getValorComoDate(), "yyyy-MM-dd HH:mm:ss");
             case SELECT:
+                return getNomeOpcaoSelecionada(pDado);
             case EMAIL:
             case URL:
             case HTML:
@@ -114,6 +116,33 @@ public enum FabTypesMauticDadoDInamico {
 
     public String getTypeNameJson() {
         return toString();
+    }
+
+    /**
+     * O Mautic só exibe o valor igual ao value de uma das opções do campo, que
+     * é o nome da opção (ver MauticSincCampoDinamico). O valor formatado não
+     * serve: ele devolve a descrição da opção, quando preenchida
+     */
+    private static String getNomeOpcaoSelecionada(DadoCRM pDado) {
+        Object selecionado = pDado.getCampoInstanciado().getValor();
+        if (selecionado instanceof ComoEntidadeSimples) {
+            Long id = ((ComoEntidadeSimples) selecionado).getId();
+            for (OpcaoPersonalizada opcao : getOpcoesComNome(pDado.getTipoDadoCRM())) {
+                if (opcao.getId() != null && opcao.getId().equals(id)) {
+                    return opcao.getNome();
+                }
+            }
+        } else if (selecionado != null) {
+            // dado gravado como texto: nome, id ou descrição da opção
+            String texto = selecionado.toString().trim();
+            for (OpcaoPersonalizada opcao : getOpcoesComNome(pDado.getTipoDadoCRM())) {
+                if (texto.equalsIgnoreCase(opcao.getNome().trim()) || texto.equals(String.valueOf(opcao.getId()))
+                        || (opcao.getDescricao() != null && texto.equalsIgnoreCase(opcao.getDescricao().trim()))) {
+                    return opcao.getNome();
+                }
+            }
+        }
+        throw new IllegalStateException("O valor [" + pDado.getValor() + "] não corresponde a nenhuma opção do dado");
     }
 
     /**

@@ -59,6 +59,26 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - No `EmailRecebido`, `usuarioCriou` é o dono da caixa (nome usado no aviso); a atividade de recebimento também fica em nome dele. O `ListenerEntidadePadrao` só preenche o usuário de inserção quando está nulo.
 - Atividade de log de uma ação: `loadEntidade(MapaTipoAtividadeAcaoDoSistema.getTipoAtividade(FabX.ACAO))`, que cria o tipo no primeiro uso. Não use `FabAtividadeCRMAutoexecucao`: os registros não existem em todos os CRMs.
 
+### Dados dinâmicos e links de token
+
+- Lógica de dado dinâmico: classe com prefixo `ValorLogicoDD` em `org.coletivoJava.fw.projetos.crm.plugin.valorLogicoCampoDinamico` (sem o prefixo não é localizada). O valor é recalculado a cada `getValor()`.
+- `getValorTextoFormatado()` devolve a **descrição** da opção/entidade quando preenchida, e só na falta dela o nome; com valor nulo devolve textos como "Ñ Informado". Teste `isVazio()` antes.
+- Lógicas de token (`ValorLogicoDDToken*`) devolvem a URL completa, por `UtilCRMUrlTokenAcesso.getUrl` (domínio `atendimento.`); o envio de WhatsApp extrai só o `token.html` nos botões. Fora da aplicação web (cucumber) só existe o `token.html`.
+- `gerarTokenDinamico`: validade de 4 dias; reaproveita o token da mesma ação, entidade e e-mail se faltarem 8 h ou mais. Sem e-mail, o filtro é ignorado e pode devolver o token de outro contato.
+- `ConvitePesquisa` (antigo `ChatBot`): um por pessoa e tipo de pesquisa, obtido por `ServicoConvitePesquisa.getConvite`, que atualiza `contatoAtendidoResponsavel` (contato da mensagem no WhatsApp, contato principal na atividade).
+- `@ManyToOne` novo ligado a atividade, pessoa ou tipo de atividade: use `fetch = FetchType.LAZY`. Consultas com `ORDER BY` passam de 1017 colunas e o MySQL falha com "Too many columns".
+
+### Sincronização com o Mautic
+
+- Fluxo: `ModuloCRMMauticSync.prospectoAtualizarMautic` → `DemandaSinc` → `MauticSincPessoa` (empresa → campos e dados dinâmicos → contatos). Endpoints no `intMautic` (`FabMauticContatoRest`, `FabMauticFields`): cada item do enum precisa da classe `IntegracaoRestMautic<ItemEmCamel>`, senão ocorre `NullPointerException`. Depois de alterar, `mvn install` no `intMautic`.
+- Falha parcial (um dado, campo ou contato) não interrompe o restante: sai no log com `[Mautic]` e no `mensagemErro` da `DemandaSinc` (coluna de 2000 caracteres), e a demanda termina com erro. Com sucesso a demanda é excluída.
+- Dados dinâmicos são campos personalizados da **empresa** (`{companyfield=alias}`), nunca do contato. O Mautic corta o alias em 25 caracteres: use sempre `UtilMauticSinc.gerarAlias`.
+- Não envie valor padrão nos campos: o Mautic o aplica às empresas com o campo vazio e recusa a empresa inteira se for inválido para o tipo.
+- Seletor: o valor enviado tem de ser o nome da opção (`FabTypesMauticDadoDInamico`). Número, data e sim/não não usam o texto formatado.
+- A atualização da empresa usa PUT, que esvazia os campos não enviados, inclusive os preenchidos só no Mautic.
+- Contato que muda de empresa sai da antiga só se ela for do CRM e não tiver mais contato com o mesmo e-mail.
+- Teste: `FluxoSincronizacaoMautic` (tag `@SincronizacaoMautic`, pessoa 2031). **Grava no Mautic real** configurado em `configModuloTestes`; não rode sem autorização.
+
 ### Páginas
 
 - `webApp/.../crm/paginas/<dominio>/Pg*`: `@Named @ViewScoped @InfoPagina(...)` + anotação da ação de gestão, estendendo `MB_paginaCadastroEntidades<Entidade>`. Exemplo: `PgModeloEmailMkt`.
@@ -90,7 +110,7 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - Teste sem banco nem rede: `UtilCRCEmailAvancadoDominioTest`. `AtividadeCRMEmailRecepcaoTest` conecta em caixa postal real.
 - Entidade nova: inclua no `persistence.xml` do `modelRegras` e no do `Casa_Nova/source/Intranet_Marketing_Digital` (outro repositório), e crie as colunas nos bancos existentes.
 
-### Pendências de implantação (24/12/2026; apague quando concluir)
+### Pendências de implantação (30/12/2026; apague quando concluir)
 
 - Colunas `TipoAtividadeCRM.nomeUnicoAcao`, `EmailCrm.linkWebmail`, `EmailCrm.pastaImap` (`VARCHAR(255)`) e `EmailCrm.idImap` (`BIGINT`) em cada CRM.
 - Registro dos tipos de notificação `1000029` (`NOTIFICACAO_EQUIPE_EMAIL_RECEBIDO`) e `1000030` (`NOTIFICACAO_EQUIPE_EMAIL_RESPONDIDO_A_OUTRO`) nos bancos existentes (`INSERT ... SELECT` copiando o tipo `1000003` e trocando nome, textos, entidade e canais).
@@ -99,6 +119,13 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - Decidir se sai a trava "Aguardando resposta do usuário" em `solicitacaoSolicitarArquivoEquipe` e `solicitacaoSolicitarOrcamento`: ela impede o reenvio dessas solicitações.
 - Rodar `crmAtualizarExtensor.sh` (parâmetro `Contato` do `PgProspecto`).
 - Testar o recebimento com uma caixa real.
+- Conferir em cada CRM, antes do deploy, as colunas `ConvitePesquisa.contatoAtendidoResponsavel_id` (`BIGINT`, FK para `ContatoProspecto`) e `ConvitePesquisa.pesquisaRealizada` (`BIT(1) NOT NULL DEFAULT b'0'`), além da renomeação das tabelas de `ChatBot`.
+- Levar no deploy os jars novos do `intMautic` e do `SBAcessosModel` (regra de 8 h do token).
+- Trocar o valor padrão `ValorLogicoDDTipoFormularioPesquisa` por `ValorLogicoDDTokenUrlConvitePesquisa` nos `TipoDadoCRM` existentes.
+- Rodar o gerador também para `CPConvitePesquisa` e para a ação `TIPO_FORMULARIO_TYPEBOT_CTR_CRIAR_TIPO_PESQUISA`.
+- Conferir no Mautic os seletores, os links de token e a troca de empresa do contato (ainda não testados). Modelos de e-mail com `https://.../[dados.TOKEN]` devem ficar só com o marcador, e os que usam dados de nome com mais de 25 caracteres precisam ser reenviados.
+- Decidir a ressincronização automática com o Mautic: os links de token gravados lá vencem em 4 dias.
+- Nada no código marca `ConvitePesquisa.pesquisaRealizada` nem muda o status para Acessado/Finalizado.
 
 ## Git
 

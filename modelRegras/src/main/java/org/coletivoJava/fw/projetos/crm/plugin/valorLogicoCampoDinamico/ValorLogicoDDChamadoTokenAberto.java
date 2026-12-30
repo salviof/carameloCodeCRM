@@ -10,6 +10,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmCliente.FabAcaoCRMCliente;
 import com.super_bits.modulos.SBAcessosModel.model.tokens.tokenLoginDinamico.TokenAcessoDinamico;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
+import com.super_bits.marketing.Util.UtilCRMUrlTokenAcesso;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCListasObjeto;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campoInstanciado.ItfCampoInstanciado;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.calculos.ValorLogicoCalculoGenerico;
@@ -31,12 +32,7 @@ public class ValorLogicoDDChamadoTokenAberto extends
 
         TokenAcessoDinamico token
                 = (TokenAcessoDinamico) SBCore.getServicoPermissao().gerarTokenDinamico(FabAcaoCRMCliente.CHAMADO_FRM_VISUALIZAR, pChamado, pChamado.getUsuarioCliente().getEmail());
-
-        //  String url = SBCore.getServicoVisualizacao().getEndrRemotoFormulario(SBCore.getServicoVisualizacao().getFORMULARIO_TOKEN_GENERICO(),
-        //        token);
-        // url = url.replace("https://crm.", "https://atendimento.");
-        String tokenFInalURL = token.getCodigo() + "-" + token.getId() + ".html";
-        return tokenFInalURL;
+        return UtilCRMUrlTokenAcesso.getUrl(token);
     }
 
     @Override
@@ -48,8 +44,8 @@ public class ValorLogicoDDChamadoTokenAberto extends
                 .forEach(chamadosAtivos::add);
         if (!chamadosAtivos.isEmpty()) {
             UtilCRCListasObjeto.ordernarPorCampoReverso(chamadosAtivos, "dataHoraCriacao");
-            String fimUrl = getTokenFinalURL(chamadosAtivos.get(0));
-            getDadoDinamico().setValorEmpacotado(fimUrl);
+            String url = getTokenFinalURL(chamadosAtivos.get(0));
+            getDadoDinamico().setValorEmpacotado(url);
         }
         return getDadoDinamico().getValorEnpacotado();
     }

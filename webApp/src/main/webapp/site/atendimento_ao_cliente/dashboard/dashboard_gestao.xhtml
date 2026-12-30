@@ -5,6 +5,7 @@
     xmlns:crmDashBoard="http://xmlns.jcp.org/jsf/composite/dashboard"
     xmlns:crm="http://xmlns.jcp.org/jsf/composite/crm"
     xmlns:crmCliente="http://xmlns.jcp.org/jsf/composite/crmCliente"
+    xmlns:crmClienteConvite="http://xmlns.jcp.org/jsf/composite/crmClienteconvitePesquisa"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
     template="#{layoutsPaginas.modeloGeral.xhtmlVinculado}"
     xmlns:p="http://primefaces.org/ui"
@@ -18,6 +19,21 @@
         </script>
 
         <h:panelGroup id="#{paginaAtual.infoPagina.idAreaExbicaoAcaoSelecionada}" styleClass="Container12OrganizadorContainer" layout="block">
+
+            <!-- Pesquisas que o cliente ainda não respondeu -->
+            <h:panelGroup layout="block" styleClass="crc-convite-pesquisa-lista"
+                          rendered="#{not empty pgDashboardCliente.usuarioLogado.representanteLegal.convitesPesquisaAguardando}">
+                <h2 class="crc-convite-pesquisa-lista__titulo">Precisamos de algumas informações suas</h2>
+                <p class="crc-convite-pesquisa-lista__texto">Suas respostas ajudam nossa equipe a atender você melhor.</p>
+
+                <h:panelGroup layout="block" styleClass="crc-convite-pesquisa-lista__itens">
+                    <ui:repeat value="#{pgDashboardCliente.usuarioLogado.representanteLegal.convitesPesquisaAguardando}" var="convite">
+                        <crmClienteConvite:convitePesquisa convite="#{convite}" />
+                    </ui:repeat>
+                </h:panelGroup>
+            </h:panelGroup>
+
+
 
             <h:panelGroup styleClass="Container12 OrganizadorContainer dashboard-cliente" layout="block" >
                 <!-- botões rápidos e logo formam um bloco só no espaçamento vertical -->
