@@ -2,7 +2,6 @@ package br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot;
 
 import br.org.carameloCode.erp.modulo.crm.api.ERPCrm;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
-import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.TipoExecucaoIA;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.persona.Persona;
 import com.super_bits.modulosSB.Persistencia.registro.persistidos.EntidadeSimplesORM;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.InfoCampo;
@@ -46,10 +45,6 @@ public class TipoPesquisaChatBot extends EntidadeSimplesORM {
     @ManyToOne(targetEntity = Persona.class)
     private Persona personaCoautoria;
 
-    @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA, label = "Tipo de execução de IA", descricao = "Tipo de execução cadastrado no sistema, com a instrução e a saída (resumoAlteracoes e typebotJson) usadas na revisão do fluxo.")
-    @ManyToOne(targetEntity = TipoExecucaoIA.class)
-    private TipoExecucaoIA tipoExecucaoIA;
-
     public Long getId() {
         return id;
     }
@@ -88,14 +83,6 @@ public class TipoPesquisaChatBot extends EntidadeSimplesORM {
 
     public void setPersonaCoautoria(Persona personaCoautoria) {
         this.personaCoautoria = personaCoautoria;
-    }
-
-    public TipoExecucaoIA getTipoExecucaoIA() {
-        return tipoExecucaoIA;
-    }
-
-    public void setTipoExecucaoIA(TipoExecucaoIA tipoExecucaoIA) {
-        this.tipoExecucaoIA = tipoExecucaoIA;
     }
 
 }
