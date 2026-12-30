@@ -746,9 +746,9 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
     FORM_CHAT_MB_GESTAO,
     @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.id, CPTipoChatBot.nome, CPTipoChatBot.link})
     FORM_CHAT_FRM_LISTAR,
-    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras, "personaCoautoria", "tipoExecucaoIA"})
+    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras, "personaCoautoria"})
     FORM_CHAT_FRM_NOVO,
-    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras, "personaCoautoria", "tipoExecucaoIA"})
+    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras, "personaCoautoria"})
     FORM_CHAT_FRM_EDITAR,
     @InfoTipoAcaoFormulario(
             nomeAcao = "Editar com IA",
