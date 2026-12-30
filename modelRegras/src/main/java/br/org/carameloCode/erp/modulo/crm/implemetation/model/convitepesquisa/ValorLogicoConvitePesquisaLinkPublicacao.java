@@ -18,6 +18,8 @@ public class ValorLogicoConvitePesquisaLinkPublicacao
         extends
         ValorLogicoCalculoGenerico {
 
+    private static final String PREFIXO_DADO_DINAMICO = "dados.";
+
     public ValorLogicoConvitePesquisaLinkPublicacao(ItfCampoInstanciado pCampo) {
         super(pCampo);
     }
@@ -40,6 +42,10 @@ public class ValorLogicoConvitePesquisaLinkPublicacao
             link.append("&EMPRESA=").append(codificar(pessoa.getNome()));
             link.append("&SUCESSO=").append(codificar(pessoa.getUsuarioAtendimento() == null ? null : pessoa.getUsuarioAtendimento().getNome()));
             link.append("&REPRESENTANTE=").append(codificar(pessoa.getUsuarioResponsavel() == null ? null : pessoa.getUsuarioResponsavel().getNome()));
+            // EMAIL identifica o contato na importação da resposta (e marca o convite como realizado)
+            if (contato != null && !UtilCRCStringValidador.isNuloOuEmbranco(contato.getEmail())) {
+                link.append("&EMAIL=").append(codificar(contato.getEmail()));
+            }
 
             if (convite.getTipo().getDadosExtras() != null) {
                 for (TipoDadoCRM tipoDado : convite.getTipo().getDadosExtras()) {
@@ -47,8 +53,12 @@ public class ValorLogicoConvitePesquisaLinkPublicacao
                     DadoCRM dado = convite.getAtividade() == null
                             ? FabDadoCRM.getDadoNovoSeNaoExistir(pessoa, tipoDado)
                             : FabDadoCRM.getDadoNovoSeNaoExistir(convite.getAtividade(), tipoDado);
-                    link.append("&").append(dado.getTipoDadoCRM().getNome()).append("=");
-                    link.append(codificar(dado.getCampoInstanciado().getValorTextoFormatado()));
+                    // a variável no Typebot é dados. + nome exato do tipo de dado, como a importação espera
+                    link.append("&").append(codificar(PREFIXO_DADO_DINAMICO + dado.getTipoDadoCRM().getNome())).append("=");
+                    // sem valor vai vazio, e não o texto "Ñ Informado" do valor formatado
+                    if (!dado.getCampoInstanciado().isVazio()) {
+                        link.append(codificar(dado.getCampoInstanciado().getValorTextoFormatado()));
+                    }
                 }
             }
             convite.setLinkPublicacao(link.toString());
