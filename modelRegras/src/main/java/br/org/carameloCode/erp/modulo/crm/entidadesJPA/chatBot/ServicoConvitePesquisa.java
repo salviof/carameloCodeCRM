@@ -200,9 +200,10 @@ public class ServicoConvitePesquisa {
             }
             List<ConvitePesquisa> convites = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, em)
                     .addCondicaoManyToOneIgualA("pessoa", contato.getProspecto())
+                    .addCondicaoNegativo("pesquisaRealizada")
                     .resultadoRegistros();
             for (ConvitePesquisa convite : convites) {
-                if (convite.isPesquisaRealizada() || convite.getTipo() == null
+                if (convite.getTipo() == null
                         || !urlFormulario.equals(normalizarLink(convite.getTipo().getLink()))) {
                     continue;
                 }
