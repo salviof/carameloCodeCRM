@@ -191,25 +191,24 @@ public class ServicoConvitePesquisa {
         int marcados = 0;
         EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
         try {
-            List<ContatoProspecto> contatos = new ConsultaDinamicaDeEntidade(ContatoProspecto.class, em)
+            // o e-mail é único no ContatoProspecto
+            ContatoProspecto contato = new ConsultaDinamicaDeEntidade(ContatoProspecto.class, em)
                     .addcondicaoCampoIgualA(CPContatoProspecto.email, email.trim())
+                    .getPrimeiroRegistro();
+            if (contato == null || contato.getProspecto() == null) {
+                return 0;
+            }
+            List<ConvitePesquisa> convites = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, em)
+                    .addCondicaoManyToOneIgualA("pessoa", contato.getProspecto())
                     .resultadoRegistros();
-            for (ContatoProspecto contato : contatos) {
-                if (contato.getProspecto() == null) {
+            for (ConvitePesquisa convite : convites) {
+                if (convite.isPesquisaRealizada() || convite.getTipo() == null
+                        || !urlFormulario.equals(normalizarLink(convite.getTipo().getLink()))) {
                     continue;
                 }
-                List<ConvitePesquisa> convites = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, em)
-                        .addCondicaoManyToOneIgualA("pessoa", contato.getProspecto())
-                        .resultadoRegistros();
-                for (ConvitePesquisa convite : convites) {
-                    if (convite.isPesquisaRealizada() || convite.getTipo() == null
-                            || !urlFormulario.equals(normalizarLink(convite.getTipo().getLink()))) {
-                        continue;
-                    }
-                    convite.setPesquisaRealizada(true);
-                    if (UtilSBPersistencia.mergeRegistro(convite) != null) {
-                        marcados++;
-                    }
+                convite.setPesquisaRealizada(true);
+                if (UtilSBPersistencia.mergeRegistro(convite) != null) {
+                    marcados++;
                 }
             }
         } finally {
