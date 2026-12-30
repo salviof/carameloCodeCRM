@@ -267,7 +267,11 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
                 if (pDialogo.getTipoPesquisa() == null) {
                     throw new ErroRegraDeNegocio("Informe a pesquisa");
                 }
-                pDialogo.setTipoExecucao(FabTipoExecucaoIA.PESQUISA_TYPEBOT.getRegistro());
+                // tipo e persona são cadastrados no sistema e escolhidos na pesquisa
+                if (pDialogo.getTipoPesquisa().getTipoExecucaoIA() == null) {
+                    throw new ErroRegraDeNegocio("Informe o tipo de execução de IA da pesquisa");
+                }
+                pDialogo.setTipoExecucao(pDialogo.getTipoPesquisa().getTipoExecucaoIA());
                 if (pDialogo.getPersona() == null) {
                     pDialogo.setPersona(pDialogo.getTipoPesquisa().getPersonaCoautoria());
                 }

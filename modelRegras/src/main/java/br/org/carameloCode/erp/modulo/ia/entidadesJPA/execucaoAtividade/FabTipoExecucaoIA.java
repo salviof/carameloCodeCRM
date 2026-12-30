@@ -28,9 +28,7 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
     @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 4, icone = "fa fa-bullseye", nomeObjeto = "Análise de posicionamento de marketing")
     ANALISE_POSICIONAMENTO_MARKETING,
     @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 5, icone = "fa fa-bullseye", nomeObjeto = "Análise de posicionamento de marketing")
-    EXECUCAO_ATIVIDADE,
-    @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 6, icone = "fa fa-comments", nomeObjeto = "Pesquisa Typebot")
-    PESQUISA_TYPEBOT;
+    EXECUCAO_ATIVIDADE;
 
     @Override
     public TipoExecucaoIA getRegistro() {
@@ -88,21 +86,6 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
                         UtilCRCIAJson.texto("corpoHtml"),
                         UtilCRCIAJson.texto("corpoTexto")
                 ));
-                tipo.setHabilitarPLaceHolders(false);
-                break;
-            case PESQUISA_TYPEBOT:
-                tipo.setInstrucaoPrincipal("Você revisa o fluxo de uma pesquisa feita no Typebot.\n"
-                        + "O fluxo atual vem no fim do diálogo, em JSON do Typebot (versão 6), com groups, edges, events e variables. Ele é sempre a versão salva agora no Typebot e pode ter sido alterado direto lá.\n"
-                        + "Aplique só o que a pessoa pediu e mantenha o resto como está.\n"
-                        + "Devolva em typebotJson o JSON completo, com as mesmas chaves (groups, edges, events, variables).\n"
-                        + "Mantenha os ids que já existem. Para itens novos, crie ids únicos com a letra c seguida de 23 letras minúsculas ou números.\n"
-                        + "Toda edge precisa apontar para um bloco, item, evento ou grupo que exista.\n"
-                        + "Não renomeie nem remova variáveis em letras maiúsculas (NOME, EMPRESA, EMAIL, TELEFONE e as que começam com dados.): o CRM depende delas.\n"
-                        + "Em resumoAlteracoes, explique em poucas frases o que mudou.\n"
-                        + "Português do Brasil, frases curtas e tom próximo.\n");
-                tipo.setDescricao("Revisão do fluxo de uma pesquisa no Typebot a partir do pedido da pessoa.");
-                tipo.setStructuredOutputConfig(UtilCRCIAJson.formato(
-                        UtilCRCIAJson.texto("resumoAlteracoes"), UtilCRCIAJson.texto("typebotJson")));
                 tipo.setHabilitarPLaceHolders(false);
                 break;
             default:
