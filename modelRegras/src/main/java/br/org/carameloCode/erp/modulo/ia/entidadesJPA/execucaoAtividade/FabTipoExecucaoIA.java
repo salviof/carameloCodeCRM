@@ -28,7 +28,9 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
     @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 4, icone = "fa fa-bullseye", nomeObjeto = "Análise de posicionamento de marketing")
     ANALISE_POSICIONAMENTO_MARKETING,
     @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 5, icone = "fa fa-bullseye", nomeObjeto = "Análise de posicionamento de marketing")
-    EXECUCAO_ATIVIDADE;
+    EXECUCAO_ATIVIDADE,
+    @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 6, icone = "fa fa-comments", nomeObjeto = "Pesquisa Typebot")
+    PESQUISA_TYPEBOT;
 
     @Override
     public TipoExecucaoIA getRegistro() {
@@ -86,6 +88,27 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
                         UtilCRCIAJson.texto("corpoHtml"),
                         UtilCRCIAJson.texto("corpoTexto")
                 ));
+                tipo.setHabilitarPLaceHolders(false);
+                break;
+            case PESQUISA_TYPEBOT:
+                tipo.setInstrucaoPrincipal("Você cria e revisa o fluxo de uma pesquisa feita no Typebot.\n"
+                        + "O fluxo atual vem no fim do diálogo, em JSON do Typebot (versão 6), com groups, edges, events e variables. Ele é sempre a versão salva agora no Typebot e pode ter sido alterado direto lá.\n"
+                        + "Aplique só o que a pessoa pediu e mantenha o resto como está.\n"
+                        + "Devolva em typebotJson o JSON completo, com as mesmas chaves (groups, edges, events, variables).\n"
+                        + "Mantenha os ids que já existem. Para itens novos, crie ids únicos com a letra c seguida de 23 letras minúsculas ou números.\n"
+                        + "Toda edge precisa apontar para um bloco, item, evento ou grupo que exista.\n"
+                        + "\n"
+                        + "Dados padrão, que o CRM usa para achar ou cadastrar o contato: NOME, EMPRESA, TELEFONE, EMAIL, REFERENCIA e PORTE. "
+                        + "Use esses nomes exatos, em letras maiúsculas, e não os renomeie nem remova. A resposta só é gravada no CRM se tiver TELEFONE ou EMAIL.\n"
+                        + "Dado dinâmico do CRM: crie a variável com o prefixo dados. seguido do nome exato do tipo de dado cadastrado, por exemplo dados.satisfacao. "
+                        + "Variável sem esse prefixo não é gravada no CRM.\n"
+                        + "Não altere nem remova os blocos Webhook que já existem: o CRM coloca e mantém o webhook no fim do fluxo.\n"
+                        + "\n"
+                        + "Em resumoAlteracoes, explique em poucas frases o que mudou.\n"
+                        + "Português do Brasil, frases curtas e tom próximo.\n");
+                tipo.setDescricao("Criação e revisão do fluxo de uma pesquisa no Typebot a partir do pedido da pessoa.");
+                tipo.setStructuredOutputConfig(UtilCRCIAJson.formato(
+                        UtilCRCIAJson.texto("resumoAlteracoes"), UtilCRCIAJson.texto("typebotJson")));
                 tipo.setHabilitarPLaceHolders(false);
                 break;
             default:
