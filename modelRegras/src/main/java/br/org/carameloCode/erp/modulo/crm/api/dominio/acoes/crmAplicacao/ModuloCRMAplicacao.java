@@ -652,6 +652,12 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                     RespostaFormulario respostaForm = null;
                     Map<String, String> dadosDinamicosParaAtualizar = null;
                     try {
+                        // antes do filtro de já processadas: a resposta pode ter sido lida incompleta antes
+                        ServicoConvitePesquisa.marcarPesquisaRealizada(respostaJV.asJsonObject(), tipoFormulario);
+                    } catch (Throwable t) {
+                        SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha marcando convite como pesquisa realizada", t);
+                    }
+                    try {
 
                         if (respostasJaProcessadas.contains(respostaJV.asJsonObject().getString("id"))) {
 

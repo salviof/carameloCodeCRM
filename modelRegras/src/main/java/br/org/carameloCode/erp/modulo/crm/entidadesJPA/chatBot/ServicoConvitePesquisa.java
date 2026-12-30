@@ -4,8 +4,10 @@
  */
 package br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot;
 
+import br.org.carameloCode.erp.modulo.crm.api.model.contatoprospecto.CPContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.api.model.convitepesquisa.CPConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.TipoFormulario;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.contatoProspecto.ContatoProspecto;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.MensagemMktWhatsapp;
@@ -14,9 +16,12 @@ import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.consultaDinamica.ConsultaDinamicaDeEntidade;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypeBot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
+import jakarta.json.JsonObject;
 import javax.persistence.EntityManager;
 import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 
@@ -161,6 +166,78 @@ public class ServicoConvitePesquisa {
         pConvite.getCPinst(CPConvitePesquisa.link).getValor();
         pConvite.getCPinst(CPConvitePesquisa.codigoacesso).getValor();
         pConvite.getCPinst(CPConvitePesquisa.linkpublicacao).getValor();
+    }
+
+
+    /**
+     * Marca como pesquisa realizada os convites ainda abertos do contato que
+     * respondeu o formulário até o fim (isCompleted do Typebot). O contato é
+     * achado pelo e-mail do ContatoProspecto (variável EMAIL), e o convite tem
+     * que ser de um TipoPesquisaChatBot cujo link é a URL pública do
+     * formulário.
+     *
+     * @return quantidade de convites marcados
+     */
+    public static int marcarPesquisaRealizada(JsonObject pResposta, TipoFormulario pFormulario) {
+        if (pResposta == null || pFormulario == null || !pResposta.getBoolean("isCompleted", false)) {
+            return 0;
+        }
+        Map<String, String> variaveis = UtilCRMTypeBot.parseVariablesWithJakarta(pResposta.getJsonArray("variables"));
+        String email = variaveis.get("EMAIL");
+        String urlFormulario = normalizarLink(pFormulario.getUrlPublica());
+        if (UtilCRCStringValidador.isNuloOuEmbranco(email) || urlFormulario == null) {
+            return 0;
+        }
+        int marcados = 0;
+        EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
+        try {
+            // o e-mail é único no ContatoProspecto
+            ContatoProspecto contato = new ConsultaDinamicaDeEntidade(ContatoProspecto.class, em)
+                    .addcondicaoCampoIgualA(CPContatoProspecto.email, email.trim())
+                    .getPrimeiroRegistro();
+            if (contato == null || contato.getProspecto() == null) {
+                return 0;
+            }
+            List<ConvitePesquisa> convites = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, em)
+                    .addCondicaoManyToOneIgualA("pessoa", contato.getProspecto())
+                    .addCondicaoNegativo("pesquisaRealizada")
+                    .resultadoRegistros();
+            for (ConvitePesquisa convite : convites) {
+                if (convite.getTipo() == null
+                        || !urlFormulario.equals(normalizarLink(convite.getTipo().getLink()))) {
+                    continue;
+                }
+                convite.setPesquisaRealizada(true);
+                if (UtilSBPersistencia.mergeRegistro(convite) != null) {
+                    marcados++;
+                }
+            }
+        } finally {
+            UtilSBPersistencia.fecharEM(em);
+        }
+        return marcados;
+    }
+
+    /**
+     * Link sem parâmetros, barra final e diferença de maiúsculas, para comparar
+     * o link do tipo de pesquisa com a URL pública do formulário.
+     */
+    private static String normalizarLink(String pLink) {
+        if (UtilCRCStringValidador.isNuloOuEmbranco(pLink)) {
+            return null;
+        }
+        String link = pLink.trim().toLowerCase();
+        int corte = link.indexOf('?');
+        if (corte < 0) {
+            corte = link.indexOf('#');
+        }
+        if (corte >= 0) {
+            link = link.substring(0, corte);
+        }
+        while (link.endsWith("/")) {
+            link = link.substring(0, link.length() - 1);
+        }
+        return link;
     }
 
 }
