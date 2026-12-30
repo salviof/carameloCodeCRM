@@ -448,7 +448,7 @@ public class Pessoa extends EntidadeContato implements ComoEntidadeVinculadoChat
     @OneToMany(mappedBy = "pessoa", targetEntity = MensagemMktWhatsapp.class, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<MensagemMktWhatsapp> mensagensMkt;
 
-    @OneToMany(targetEntity = ContatoProspecto.class, mappedBy = "pessoa", fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToMany(targetEntity = ConvitePesquisa.class, mappedBy = "pessoa", fetch = FetchType.LAZY, orphanRemoval = true)
     @InfoCampo(tipo = FabTipoAtributoObjeto.LISTA_OBJETOS_PUBLICOS)
     @Where(clause = " pesquisaRealizada = 0")
     private List<ConvitePesquisa> convitesPesquisaAguardando;
