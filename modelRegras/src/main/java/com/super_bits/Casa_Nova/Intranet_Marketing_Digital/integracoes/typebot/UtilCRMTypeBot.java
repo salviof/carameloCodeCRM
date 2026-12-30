@@ -98,12 +98,17 @@ public class UtilCRMTypeBot {
         } else {
             novoContato.setOrigem(pTipoFormulario.getOrigemPadrao());
         }
-        if (!variaveis.containsKey("porte")) {
+        // porte em minúsculas; PORTE mantido para os formulários legados
+        String idPorte = variaveis.get("porte");
+        if (idPorte == null || idPorte.trim().isEmpty()) {
+            idPorte = variaveis.get("PORTE");
+        }
+        if (idPorte == null || idPorte.trim().isEmpty()) {
             novoContato
                     .setPorte((Porte) UtilSBPersistencia.getRegistroByID(Porte.class,
                             4l));
         } else {
-            novoContato.setPorte(UtilSBPersistencia.getRegistroByID(Porte.class, Long.valueOf(variaveis.get("porte"))));
+            novoContato.setPorte(UtilSBPersistencia.getRegistroByID(Porte.class, Long.valueOf(idPorte.trim())));
         }
 
         //Melhor implementação possível: se não tiver o id do json no chat, vê se tem um padrão, se não tiver padrão, define como tipo 4
