@@ -58,6 +58,7 @@ import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.pabx.Resu
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.pabx.TipoChamada;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.pabx.UtilCRMPabx;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypeBot;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypebotWebhook;
 import com.super_bits.Super_Bits.intTypebot.config.FabConfigModuloTypebot;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
 import com.super_bits.modulos.SBAcessosModel.model.GrupoUsuarioSB;
@@ -605,8 +606,10 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
 
                 for (String typebotId : typebotsDoWorkspace) {
                     TipoFormulario tipoFormulario = null;
+                    JsonObject typebotLido = null;
                     if (!idsExistentes.contains(typebotId)) {
                         JsonObject typebotInfo = FabApiRestTypebotBots.OBTER_TYPEBOT_BY_ID.getAcao(typebotId).getResposta().getRespostaComoObjetoJson().getJsonObject("typebot");
+                        typebotLido = typebotInfo;
                         if (!typebotInfo.isNull("publicId")) {
                             tipoFormulario = new TipoFormulario();
                             tipoFormulario.setCodigoTypebot(typebotId);
@@ -627,6 +630,14 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                             UtilSBPersistencia.mergeRegistro(tipoFormulario, getEMResposta());
                         }
 
+                    }
+                    // typebot monitorado: garante o webhook de volta para o CRM no fim do fluxo
+                    if (tipoFormulario != null && tipoFormulario.isIntegrarDados()) {
+                        try {
+                            UtilCRMTypebotWebhook.garantirWebhookCRM(typebotId, typebotLido);
+                        } catch (Throwable t) {
+                            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha adicionando o webhook do CRM no typebot " + typebotId, t);
+                        }
                     }
 
                 }
