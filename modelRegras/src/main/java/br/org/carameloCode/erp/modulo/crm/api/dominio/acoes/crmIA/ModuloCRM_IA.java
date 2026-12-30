@@ -15,6 +15,14 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.modeloEmail.ModeloEmail;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAAtividade;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailAtividade;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailMkt;
+import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAPesquisaTypebot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.TipoFormulario;
+import br.org.coletivoJava.integracoes.restTypebot.api.FabApiRestTypebotBots;
+import com.super_bits.modulosSB.Persistencia.dao.consultaDinamica.ConsultaDinamicaDeEntidade;
+import com.super_bits.modulosSB.SBCore.integracao.libRestClient.WS.conexaoWebServiceClient.ItfRespostaWebServiceSimples;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.FabTipoExecucaoIA;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
 import com.super_bits.modulosSB.Persistencia.dao.ControllerAbstratoSBPersistencia;
@@ -249,6 +257,117 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
                 setRetorno(execucao);
             }
         }.getResposta();
+    }
+
+    @InfoAcaoCRM_IA(acao = FabAcaoCRMIA.EXECUCAO_IA_CTR_CRIAR_DIALOGO_PESQUISA_TYPEBOT)
+    public static ItfRespostaAcaoDoSistema criarDialogoPesquisaTypebot(ExecucaoIAPesquisaTypebot pDialogo) {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pDialogo), pDialogo) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                if (pDialogo.getTipoPesquisa() == null) {
+                    throw new ErroRegraDeNegocio("Informe a pesquisa");
+                }
+                // tipo e persona são cadastrados no sistema e escolhidos na pesquisa
+                if (pDialogo.getTipoPesquisa().getTipoExecucaoIA() == null) {
+                    throw new ErroRegraDeNegocio("Informe o tipo de execução de IA da pesquisa");
+                }
+                pDialogo.setTipoExecucao(pDialogo.getTipoPesquisa().getTipoExecucaoIA());
+                if (pDialogo.getPersona() == null) {
+                    pDialogo.setPersona(pDialogo.getTipoPesquisa().getPersonaCoautoria());
+                }
+
+                setRetorno(atualizarEntidade(pDialogo));
+            }
+        }.getResposta();
+    }
+
+    /**
+     * Lê no Typebot o fluxo atual da pesquisa, executa o diálogo e devolve a
+     * execução com a resposta da IA (resumoAlteracoes e typebotJson). Nada é
+     * gravado no Typebot.
+     */
+    @InfoAcaoCRM_IA(acao = FabAcaoCRMIA.EXECUCAO_IA_CTR_REVISAR_PESQUISA_TYPEBOT)
+    public static ItfRespostaAcaoDoSistema pesquisaTypebotRevisar(ExecucaoIAPesquisaTypebot pDialogo) {
+        JsonObject fluxoAtual;
+        try {
+            fluxoAtual = getFluxoAtualTypebot(pDialogo.getTipoPesquisa());
+        } catch (ErroRegraDeNegocio ex) {
+            return getNovaResposta(ExecucaoIAPesquisaTypebot.class).addErro(ex.getMessage());
+        }
+        //o fluxo vai no rodapé do diálogo, e não na novaMensagem, para não repetir no histórico a cada pedido
+        pDialogo.setComentarioRodaPeDialogo("O fluxo atual desta pesquisa no Typebot é:\n" + fluxoAtual.toString());
+        ItfRespostaAcaoDoSistema respostaConsultaIA = ModuloExecucaoAcao.executarDialogo(pDialogo);
+
+        if (!respostaConsultaIA.isSucesso()) {
+            return getNovaResposta(ExecucaoIAPesquisaTypebot.class).addErro(respostaConsultaIA.getMensagens().get(0).getMenssagem());
+        }
+
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pDialogo), pDialogo) {
+
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                ExecucaoIAPesquisaTypebot execucao = loadEntidade((ExecucaoIAPesquisaTypebot) respostaConsultaIA.getRetorno());
+                if (execucao.getTipoPesquisa() == null) {
+                    throw new ErroRegraDeNegocio("A execução não possui pesquisa");
+                }
+                JsonObject conteudo = getUltimaRespostaEstruturada(execucao.getDialogoJson());
+                String novoFluxo = conteudo.getString("typebotJson", null);
+                if (UtilCRCStringValidador.isNuloOuEmbranco(novoFluxo)) {
+                    throw new ErroRegraDeNegocio("A IA não retornou o fluxo da pesquisa");
+                }
+                try {
+                    UtilCRCJson.getJsonObjectByTexto(novoFluxo).getJsonArray("groups").size();
+                } catch (Throwable t) {
+                    throw new ErroRegraDeNegocio("A IA retornou um fluxo inválido");
+                }
+                //retorna a execução atualizada (diálogo com a resposta da IA e tokens)
+                execucao.setNovaMensagem(null);
+                setRetorno(execucao);
+            }
+        }.getResposta();
+    }
+
+    /**
+     * Fluxo da pesquisa como está agora no Typebot, só com o que a IA precisa
+     * para revisar (groups, edges, events e variables). O formulário é achado
+     * pela URL pública, que é o link do tipo de pesquisa.
+     */
+    private static JsonObject getFluxoAtualTypebot(TipoPesquisaChatBot pTipoPesquisa) throws ErroRegraDeNegocio {
+        if (pTipoPesquisa == null || UtilCRCStringValidador.isNuloOuEmbranco(pTipoPesquisa.getLink())) {
+            throw new ErroRegraDeNegocio("A pesquisa não tem link do Typebot");
+        }
+        String link = pTipoPesquisa.getLink().trim().replaceAll("/+$", "");
+        TipoFormulario formulario = null;
+        EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
+        try {
+            // a URL pública pode ter sido gravada com barra no final
+            for (String url : new String[]{link, link + "/"}) {
+                formulario = new ConsultaDinamicaDeEntidade(TipoFormulario.class, em)
+                        .addcondicaoCampoIgualA("urlPublica", url)
+                        .getPrimeiroRegistro();
+                if (formulario != null) {
+                    break;
+                }
+            }
+        } finally {
+            UtilSBPersistencia.fecharEM(em);
+        }
+        if (formulario == null || UtilCRCStringValidador.isNuloOuEmbranco(formulario.getCodigoTypebot())) {
+            throw new ErroRegraDeNegocio("Nenhum formulário do Typebot com a URL pública " + link);
+        }
+        ItfRespostaWebServiceSimples resposta = FabApiRestTypebotBots.OBTER_TYPEBOT_BY_ID.getAcao(formulario.getCodigoTypebot()).getResposta();
+        if (resposta == null || !resposta.isSucesso() || resposta.getRespostaComoObjetoJson() == null
+                || resposta.getRespostaComoObjetoJson().getJsonObject("typebot") == null) {
+            throw new ErroRegraDeNegocio("Falha lendo o fluxo da pesquisa no Typebot");
+        }
+        JsonObject typebot = resposta.getRespostaComoObjetoJson().getJsonObject("typebot");
+        JsonObjectBuilder fluxo = Json.createObjectBuilder();
+        for (String chave : new String[]{"groups", "edges", "events", "variables"}) {
+            if (typebot.containsKey(chave)) {
+                fluxo.add(chave, typebot.get(chave));
+            }
+        }
+        return fluxo.build();
     }
 
     /**

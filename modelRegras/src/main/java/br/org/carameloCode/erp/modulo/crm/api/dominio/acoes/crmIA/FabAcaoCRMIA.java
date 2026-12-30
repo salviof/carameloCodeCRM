@@ -9,6 +9,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoIA
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAAtividade;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailAtividade;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailMkt;
+import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAPesquisaTypebot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.FabModulosCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.InfoModulosCRM;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.ExecucaoIA;
@@ -48,6 +49,10 @@ public enum FabAcaoCRMIA implements ComoFabricaDeAcoesPersistencia {
     @InfoTipoAcaoController(entidade = ExecucaoIAModeloEmailAtividade.class)
     EXECUCAO_IA_CTR_CRIAR_DIALOGO_MODELO_EMAIL,
     @InfoTipoAcaoController(entidade = ExecucaoIAModeloEmailAtividade.class)
-    EXECUCAO_IA_CTR_ATUALIZAR_MODELO_EMAIL_TRANSITORIO;
+    EXECUCAO_IA_CTR_ATUALIZAR_MODELO_EMAIL_TRANSITORIO,
+    @InfoTipoAcaoController(entidade = ExecucaoIAPesquisaTypebot.class)
+    EXECUCAO_IA_CTR_CRIAR_DIALOGO_PESQUISA_TYPEBOT,
+    @InfoTipoAcaoController(entidade = ExecucaoIAPesquisaTypebot.class)
+    EXECUCAO_IA_CTR_REVISAR_PESQUISA_TYPEBOT;
 
 }

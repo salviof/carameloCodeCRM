@@ -1,6 +1,7 @@
 package br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.templates.ModeloEmailMarketing;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.modeloEmail.ModeloEmail;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.TipoExecucaoIA;
@@ -103,6 +104,9 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
         }
         if (pEntidade instanceof ModeloEmail) {
             return ExecucaoIAModeloEmailAtividade.class;
+        }
+        if (pEntidade instanceof TipoPesquisaChatBot) {
+            return ExecucaoIAPesquisaTypebot.class;
         }
 
         return null;
