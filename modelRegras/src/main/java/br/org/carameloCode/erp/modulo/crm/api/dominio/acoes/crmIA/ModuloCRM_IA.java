@@ -282,9 +282,9 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
     }
 
     /**
-     * Lê no Typebot o fluxo atual da pesquisa, executa o diálogo e devolve a
-     * execução com a resposta da IA (resumoAlteracoes e typebotJson). Nada é
-     * gravado no Typebot.
+     * Lê no Typebot o fluxo atual da pesquisa, executa o diálogo e grava e
+     * publica no Typebot o fluxo revisado (typebotJson). Devolve a execução com
+     * a resposta da IA.
      */
     @InfoAcaoCRM_IA(acao = FabAcaoCRMIA.EXECUCAO_IA_CTR_REVISAR_PESQUISA_TYPEBOT)
     public static ItfRespostaAcaoDoSistema pesquisaTypebotRevisar(ExecucaoIAPesquisaTypebot pDialogo) {
@@ -315,10 +315,21 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
                 if (UtilCRCStringValidador.isNuloOuEmbranco(novoFluxo)) {
                     throw new ErroRegraDeNegocio("A IA não retornou o fluxo da pesquisa");
                 }
+                JsonObject fluxo;
                 try {
-                    UtilCRCJson.getJsonObjectByTexto(novoFluxo).getJsonArray("groups").size();
+                    fluxo = UtilCRCJson.getJsonObjectByTexto(novoFluxo);
+                    fluxo.getJsonArray("groups").size();
                 } catch (Throwable t) {
                     throw new ErroRegraDeNegocio("A IA retornou um fluxo inválido");
+                }
+                String codigoTypebot = getFormularioTypebot(execucao.getTipoPesquisa()).getCodigoTypebot();
+                ItfRespostaWebServiceSimples respostaGravacao = FabApiRestTypebotBots.ATUALIZAR_TYPEBOT.getAcao(codigoTypebot, fluxo).getResposta();
+                if (respostaGravacao == null || !respostaGravacao.isSucesso()) {
+                    throw new ErroRegraDeNegocio("Falha gravando o fluxo revisado no Typebot");
+                }
+                ItfRespostaWebServiceSimples respostaPublicacao = FabApiRestTypebotBots.PUBLICAR_TYPEBOT.getAcao(codigoTypebot).getResposta();
+                if (respostaPublicacao == null || !respostaPublicacao.isSucesso()) {
+                    throw new ErroRegraDeNegocio("O fluxo foi gravado no Typebot, mas a publicação falhou");
                 }
                 //retorna a execução atualizada (diálogo com a resposta da IA e tokens)
                 execucao.setNovaMensagem(null);
@@ -333,6 +344,27 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
      * pela URL pública, que é o link do tipo de pesquisa.
      */
     private static JsonObject getFluxoAtualTypebot(TipoPesquisaChatBot pTipoPesquisa) throws ErroRegraDeNegocio {
+        TipoFormulario formulario = getFormularioTypebot(pTipoPesquisa);
+        ItfRespostaWebServiceSimples resposta = FabApiRestTypebotBots.OBTER_TYPEBOT_BY_ID.getAcao(formulario.getCodigoTypebot()).getResposta();
+        if (resposta == null || !resposta.isSucesso() || resposta.getRespostaComoObjetoJson() == null
+                || resposta.getRespostaComoObjetoJson().getJsonObject("typebot") == null) {
+            throw new ErroRegraDeNegocio("Falha lendo o fluxo da pesquisa no Typebot");
+        }
+        JsonObject typebot = resposta.getRespostaComoObjetoJson().getJsonObject("typebot");
+        JsonObjectBuilder fluxo = Json.createObjectBuilder();
+        for (String chave : new String[]{"groups", "edges", "events", "variables"}) {
+            if (typebot.containsKey(chave)) {
+                fluxo.add(chave, typebot.get(chave));
+            }
+        }
+        return fluxo.build();
+    }
+
+    /**
+     * Formulário do Typebot da pesquisa, achado pela URL pública, que é o link
+     * do tipo de pesquisa.
+     */
+    private static TipoFormulario getFormularioTypebot(TipoPesquisaChatBot pTipoPesquisa) throws ErroRegraDeNegocio {
         if (pTipoPesquisa == null || UtilCRCStringValidador.isNuloOuEmbranco(pTipoPesquisa.getLink())) {
             throw new ErroRegraDeNegocio("A pesquisa não tem link do Typebot");
         }
@@ -355,19 +387,7 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
         if (formulario == null || UtilCRCStringValidador.isNuloOuEmbranco(formulario.getCodigoTypebot())) {
             throw new ErroRegraDeNegocio("Nenhum formulário do Typebot com a URL pública " + link);
         }
-        ItfRespostaWebServiceSimples resposta = FabApiRestTypebotBots.OBTER_TYPEBOT_BY_ID.getAcao(formulario.getCodigoTypebot()).getResposta();
-        if (resposta == null || !resposta.isSucesso() || resposta.getRespostaComoObjetoJson() == null
-                || resposta.getRespostaComoObjetoJson().getJsonObject("typebot") == null) {
-            throw new ErroRegraDeNegocio("Falha lendo o fluxo da pesquisa no Typebot");
-        }
-        JsonObject typebot = resposta.getRespostaComoObjetoJson().getJsonObject("typebot");
-        JsonObjectBuilder fluxo = Json.createObjectBuilder();
-        for (String chave : new String[]{"groups", "edges", "events", "variables"}) {
-            if (typebot.containsKey(chave)) {
-                fluxo.add(chave, typebot.get(chave));
-            }
-        }
-        return fluxo.build();
+        return formulario;
     }
 
     /**
