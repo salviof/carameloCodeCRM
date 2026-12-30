@@ -196,6 +196,7 @@
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAAtividade</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailMkt</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailAtividade</class>
+    <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAPesquisaTypebot</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.persona.Persona</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.instrucao.InstrucaoIAPlaceHolders</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.instrucao.InstrucaoIA</class>
