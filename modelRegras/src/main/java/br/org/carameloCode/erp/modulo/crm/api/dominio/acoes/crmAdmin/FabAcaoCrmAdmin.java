@@ -746,10 +746,14 @@ public enum FabAcaoCrmAdmin implements ComoFabricaDeAcoesPersistencia {
     FORM_CHAT_MB_GESTAO,
     @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.id, CPTipoChatBot.nome, CPTipoChatBot.link})
     FORM_CHAT_FRM_LISTAR,
-    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras})
+    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras, "personaCoautoria", "tipoExecucaoIA"})
     FORM_CHAT_FRM_NOVO,
-    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras})
+    @InfoTipoAcaoFormulario(campos = {CPTipoChatBot.nome, CPTipoChatBot.link, CPTipoChatBot.dadosextras, "personaCoautoria", "tipoExecucaoIA"})
     FORM_CHAT_FRM_EDITAR,
+    @InfoTipoAcaoFormulario(
+            nomeAcao = "Editar com IA",
+            campos = {"[separador: Pesquisa]", CPTipoChatBot.nome, CPTipoChatBot.link}, icone = "fa fa-regular fa-lightbulb", isUmaAcaoDeRegistroExistente = true)
+    FORM_CHAT_FRM_EDITAR_COM_IA,
     @InfoTipoAcaoController()
     FORM_CHAT_CTR_SALVAR_MERGE,
     @InfoTipoAcaoGestaoEntidade(icone = "fa fa-list", nomeAcao = "Formularios Typebot", entidade = TipoFormulario.class)

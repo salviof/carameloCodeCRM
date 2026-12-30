@@ -1,0 +1,39 @@
+<!-- template conteúdo com formulario-->
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:CRMIa="http://xmlns.jcp.org/jsf/composite/iaDialogos"
+    xmlns:SBFormulario="http://xmlns.jcp.org/jsf/composite/SBComp/composite/formulario"
+    xmlns:SBPaginaAtual="http://xmlns.jcp.org/jsf/composite/SBComp/composite/paginaAtualDeEntidade"
+    template="#{layoutsPaginas.formularioAcaoAtualDaEntidade.xhtmlVinculado}"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:p="http://primefaces.org/ui">
+    <ui:define name="conteudo">
+
+        <h:panelGroup layout="block" styleClass="Container12 OrganizadorContainer"
+                      id="conteudoPesquisaTypebot" >
+            <!-- preview da versão publicada: recarrega quando a IA grava e publica -->
+            <iframe class="crc-pesquisa-typebot-preview"
+                    src="#{paginaAtual.infoPagina.comoPaginaEntidade.entidadeSelecionada.link}"
+                    style="width: 100%; height: 60vh; border: 0;"
+                    title="Preview da pesquisa"></iframe>
+            <SBFormulario:camposDaAcao
+                registro="#{paginaAtual.infoPagina.comoPaginaEntidade.entidadeSelecionada}"
+                acao="#{acoesAdminCrm_FormChatMbGestao.formChatFrmEditarComIa}"
+                tipoVisualizacaoLabel="#{layoutsComponenteSB.layoutCampo.superior}"
+                somenteLeitura="true"
+                />
+        </h:panelGroup>
+        <CRMIa:iaInlineEditorPesquisaTypebot areaAtualizacao="conteudoPesquisaTypebot" />
+
+    </ui:define>
+    <ui:define name="botoesDeAcao">
+        <h:panelGroup styleClass="Container3 Fright" layout="block" >
+            <h:panelGroup styleClass="Container12" layout="block" >
+                <SBPaginaAtual:botaoAcaoPersonalizada
+                    acao="#{acoesAdminCrm_FormChatMbGestao.formChatFrmEditar}"
+                    />
+            </h:panelGroup>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

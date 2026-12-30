@@ -1,0 +1,16 @@
+<ui:composition
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:CRMIa="http://xmlns.jcp.org/jsf/composite/iaDialogos">
+    <!-- INTERFACE -->
+    <cc:interface>
+        <cc:attribute name="areaAtualizacao" />
+    </cc:interface>
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+        <CRMIa:iaInlineEditor acaoAtualizarDados="#{acoesAdminCrm_ExecucaoIaMbGestao.execucaoIaCtrRevisarPesquisaTypebot}"
+                              acaoCriarDialogo="#{acoesAdminCrm_ExecucaoIaMbGestao.execucaoIaCtrCriarDialogoPesquisaTypebot}"
+                              areaAtualizacao="#{cc.attrs.areaAtualizacao}" />
+    </cc:implementation>
+</ui:composition>
