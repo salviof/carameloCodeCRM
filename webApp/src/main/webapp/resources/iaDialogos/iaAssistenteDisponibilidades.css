@@ -1,0 +1,204 @@
+/* === crc-ia-assistente-disponibilidades === */
+/* Usa as cores do crc-ia-inline-editor (iaDialogos.css) para manter a mesma cara dos diálogos de IA */
+
+.crc-ia-assistente-disponibilidades {
+    --crc-ia-cor-primaria: #6d4aff;
+    --crc-ia-cor-secundaria: #22b8cf;
+    --crc-ia-cor-texto: #2b2d42;
+    --crc-ia-cor-suave: #6c757d;
+    --crc-ia-cor-borda: #e6e3f5;
+    --crc-ia-fundo: #ffffff;
+    --crc-ia-fundo-suave: #f7f5ff;
+    --crc-ia-raio: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--crc-ia-cor-texto);
+}
+
+.crc-ia-assistente-disponibilidades__cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.crc-ia-assistente-disponibilidades__icone {
+    font-size: 2rem;
+    color: var(--crc-ia-cor-primaria);
+}
+
+.crc-ia-assistente-disponibilidades__titulos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.crc-ia-assistente-disponibilidades__titulo {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.crc-ia-assistente-disponibilidades__subtitulo,
+.crc-ia-assistente-disponibilidades__texto--suave {
+    color: var(--crc-ia-cor-suave);
+    font-size: 0.9rem;
+}
+
+.crc-ia-assistente-disponibilidades__escopo,
+.crc-ia-assistente-disponibilidades__aviso {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--crc-ia-fundo-suave);
+    border: 1px solid var(--crc-ia-cor-borda);
+    border-radius: var(--crc-ia-raio);
+    font-size: 0.9rem;
+}
+
+.crc-ia-assistente-disponibilidades__progresso {
+    height: 6px;
+}
+
+.crc-ia-assistente-disponibilidades__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 20px;
+    background: var(--crc-ia-fundo);
+    border: 1px solid var(--crc-ia-cor-borda);
+    border-radius: var(--crc-ia-raio);
+    box-shadow: 0 4px 18px rgba(109, 74, 255, 0.08);
+    overflow: hidden;
+}
+
+.crc-ia-assistente-disponibilidades__card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--crc-ia-cor-primaria), var(--crc-ia-cor-secundaria));
+}
+
+.crc-ia-assistente-disponibilidades__card--alerta {
+    border-color: #f5c26b;
+    background: #fffaf0;
+}
+
+.crc-ia-assistente-disponibilidades__card--sucesso {
+    border-color: #8fd19e;
+    background: #f3fbf5;
+}
+
+.crc-ia-assistente-disponibilidades__card-titulo {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.crc-ia-assistente-disponibilidades__contador {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--crc-ia-cor-primaria);
+    font-weight: 600;
+}
+
+.crc-ia-assistente-disponibilidades__tipos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.crc-ia-assistente-disponibilidades__navegacao {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.crc-ia-assistente-disponibilidades__navegacao > :only-child {
+    margin-left: auto;
+}
+
+.crc-ia-assistente-disponibilidades__botao-principal.ui-button {
+    background: var(--crc-ia-cor-primaria);
+    border-color: var(--crc-ia-cor-primaria);
+    color: #ffffff;
+}
+
+.crc-ia-assistente-disponibilidades__botao-link {
+    align-self: flex-start;
+    padding: 8px 14px;
+    text-decoration: none;
+}
+
+.crc-ia-assistente-disponibilidades__link {
+    color: var(--crc-ia-cor-primaria);
+    font-size: 0.85rem;
+}
+
+.crc-ia-assistente-disponibilidades__resposta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--crc-ia-cor-borda);
+}
+
+.crc-ia-assistente-disponibilidades__pergunta {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.crc-ia-assistente-disponibilidades__texto {
+    white-space: pre-line;
+}
+
+.crc-ia-assistente-disponibilidades__erro {
+    padding: 10px 12px;
+    border: 1px solid #f5c26b;
+    border-radius: 10px;
+}
+
+.crc-ia-assistente-disponibilidades__alteracao {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--crc-ia-cor-borda);
+    border-left-width: 4px;
+    border-radius: 10px;
+}
+
+.crc-ia-assistente-disponibilidades__alteracao--criar {
+    border-left-color: #2f9e44;
+}
+
+.crc-ia-assistente-disponibilidades__alteracao--alterar {
+    border-left-color: var(--crc-ia-cor-secundaria);
+}
+
+.crc-ia-assistente-disponibilidades__alteracao--encerrar {
+    border-left-color: #e03131;
+}
+
+.crc-ia-assistente-disponibilidades__operacao {
+    min-width: 70px;
+    font-weight: 600;
+}
+
+.crc-ia-assistente-disponibilidades__detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.crc-ia-assistente-disponibilidades__tipos-alteracao {
+    font-weight: 600;
+}

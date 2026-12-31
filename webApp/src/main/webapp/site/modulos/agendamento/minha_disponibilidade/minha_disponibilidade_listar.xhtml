@@ -26,6 +26,11 @@
                     label="Ver todas"
                     rendered="#{pgMinhasDisponibilidadesPublicas.acaoSelecionada ne acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades}}"
                     acao="#{acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades}"/>
+                <h:outputLink styleClass="ui-button ui-widget ml-2"
+                              value="#{pgUtilAcoes.getUrlAcao(acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmConfigurarDisponibilidadesIa)}">
+                    <h:outputText styleClass="fa-solid fa-wand-magic-sparkles" />
+                    <h:outputText value=" Configurar com IA" />
+                </h:outputLink>
             </h:panelGroup>
 
 

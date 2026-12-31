@@ -16,6 +16,15 @@ import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.Execucao
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailAtividade;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailMkt;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAPesquisaTypebot;
+import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIADisponibilidades;
+import br.org.carameloCode.erp.modulo.agenda.entidadesJPA.disponibilidade.DisponibilidadeAtdmtPublico;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
+import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmIA.UtilIADisponibilidades.AlteracaoDisponibilidade;
+import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmIA.UtilIADisponibilidades.PropostaDisponibilidades;
+import com.super_bits.modulos.SBAcessosModel.model.UsuarioSB;
+import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
+import java.util.ArrayList;
+import java.util.List;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.TipoFormulario;
 import br.org.coletivoJava.integracoes.restTypebot.api.FabApiRestTypebotBots;
@@ -411,6 +420,158 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
             break;
         }
         throw new ErroRegraDeNegocio("Nenhuma resposta da IA encontrada no diálogo");
+    }
+
+
+    // ------------------------------------------------------------ disponibilidades da agenda
+    /**
+     * Cria a execução de IA de disponibilidades do atendente. O escopo geral
+     * da agenda tem de estar pronto antes, porque as disponibilidades ficam
+     * dentro dele.
+     */
+    @InfoAcaoCRM_IA(acao = FabAcaoCRMIA.EXECUCAO_IA_CTR_CRIAR_DIALOGO_DISPONIBILIDADES)
+    public static ItfRespostaAcaoDoSistema criarDialogoDisponibilidades(ExecucaoIADisponibilidades pDialogo) {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pDialogo), pDialogo) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                UsuarioCRM usuario = getAtendenteDaExecucao(pDialogo, getEMResposta());
+                UtilIADisponibilidades.validarEscopoGeral(usuario);
+                pDialogo.setTipoExecucao(FabTipoExecucaoIA.CONFIGURAR_DISPONIBILIDADES.getRegistro());
+                if (pDialogo.getPersona() == null) {
+                    pDialogo.setPersona(ExecucaoIADisponibilidades.getPersonaAgenda());
+                }
+                if (pDialogo.getPersona() == null) {
+                    throw new ErroRegraDeNegocio("Cadastre uma persona ativa com o tipo de persona \"" + ExecucaoIADisponibilidades.TIPO_PERSONA_AGENDA + "\"");
+                }
+                setRetorno(atualizarEntidade(pDialogo));
+            }
+        }.getResposta();
+    }
+
+    /**
+     * Grava as respostas das perguntas prontas, manda para a IA as respostas
+     * (na mensagem) e o escopo geral, os tipos de reserva e as disponibilidades
+     * vigentes (no rodapé), e valida a proposta devolvida. Nada é alterado nas
+     * disponibilidades: isso fica para a ação de aplicar, depois que o
+     * atendente vê a proposta.
+     */
+    @InfoAcaoCRM_IA(acao = FabAcaoCRMIA.EXECUCAO_IA_CTR_PROPOR_DISPONIBILIDADES)
+    public static ItfRespostaAcaoDoSistema disponibilidadesPropor(ExecucaoIADisponibilidades pDialogo) {
+        ItfRespostaAcaoDoSistema respostaGravacao = new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pDialogo), pDialogo) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                if (pDialogo.getId() == null) {
+                    throw new ErroRegraDeNegocio("Inicie primeiro a configuração da agenda com IA");
+                }
+                UsuarioCRM usuario = getAtendenteDaExecucao(pDialogo, getEMResposta());
+                UtilIADisponibilidades.validarEscopoGeral(usuario);
+                if (UtilCRCStringValidador.isNuloOuEmbranco(pDialogo.getRespostaHorariosTrabalho())) {
+                    throw new ErroRegraDeNegocio("Conte em quais dias e horários você vai atender");
+                }
+                String rodape = UtilIADisponibilidades.gerarRodape(usuario, getEMResposta());
+                ExecucaoIADisponibilidades execucao = atualizarEntidade(pDialogo);
+                execucao.setNovaMensagem(UtilIADisponibilidades.gerarMensagem(execucao));
+                //o estado atual vai no rodapé do diálogo, e não na novaMensagem, para não repetir no histórico a cada pedido
+                execucao.setComentarioRodaPeDialogo(rodape);
+                setRetorno(execucao);
+            }
+        }.getResposta();
+        if (!respostaGravacao.isSucesso()) {
+            return respostaGravacao;
+        }
+
+        ItfRespostaAcaoDoSistema respostaConsultaIA = ModuloExecucaoAcao.executarDialogo((ExecucaoIADisponibilidades) respostaGravacao.getRetorno());
+        if (!respostaConsultaIA.isSucesso()) {
+            return getNovaResposta(ExecucaoIADisponibilidades.class).addErro(respostaConsultaIA.getMensagens().get(0).getMenssagem());
+        }
+
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pDialogo), pDialogo) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                ExecucaoIADisponibilidades execucao = loadEntidade((ExecucaoIADisponibilidades) respostaConsultaIA.getRetorno());
+                UsuarioCRM usuario = getAtendenteDaExecucao(execucao, getEMResposta());
+                //valida já aqui, para o atendente ver o problema antes de tentar aplicar
+                UtilIADisponibilidades.lerProposta(execucao.getDialogoJson(), usuario, getEMResposta());
+                execucao.setNovaMensagem(null);
+                setRetorno(execucao);
+            }
+        }.getResposta();
+    }
+
+    /**
+     * Aplica nas disponibilidades do atendente a proposta da última resposta
+     * da IA: cria, altera ou encerra (o diaFinal passa a ser ontem; nada é
+     * apagado). A proposta é validada de novo contra o estado atual, e a mesma
+     * proposta não é aplicada duas vezes.
+     */
+    @InfoAcaoCRM_IA(acao = FabAcaoCRMIA.EXECUCAO_IA_CTR_APLICAR_DISPONIBILIDADES)
+    public static ItfRespostaAcaoDoSistema disponibilidadesAplicar(ExecucaoIADisponibilidades pDialogo) {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaRespostaAutorizaChecaNulo(pDialogo), pDialogo) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                ExecucaoIADisponibilidades execucao = loadEntidade(pDialogo);
+                if (execucao == null) {
+                    throw new ErroRegraDeNegocio("Execução não encontrada");
+                }
+                UsuarioCRM usuario = getAtendenteDaExecucao(execucao, getEMResposta());
+                UtilIADisponibilidades.validarEscopoGeral(usuario);
+                String hashDialogo = UtilIADisponibilidades.getHashDialogo(execucao.getDialogoJson());
+                if (hashDialogo != null && hashDialogo.equals(execucao.getHashPropostaAplicada())) {
+                    throw new ErroRegraDeNegocio("Esta proposta já foi aplicada. Gere uma nova proposta para mudar de novo.");
+                }
+                PropostaDisponibilidades proposta = UtilIADisponibilidades.lerProposta(execucao.getDialogoJson(), usuario, getEMResposta());
+                if (proposta.isSemAlteracoes()) {
+                    throw new ErroRegraDeNegocio("A proposta não tem mudanças para aplicar");
+                }
+                for (AlteracaoDisponibilidade alteracao : proposta.getAlteracoes()) {
+                    switch (alteracao.getOperacao()) {
+                        case UtilIADisponibilidades.OPERACAO_CRIAR:
+                            DisponibilidadeAtdmtPublico nova = new DisponibilidadeAtdmtPublico();
+                            nova.setUsuarioResponsavel(usuario);
+                            List<UsuarioSB> atendentes = new ArrayList<>();
+                            atendentes.add(usuario);
+                            nova.setAtendentesDisponiveis(atendentes);
+                            UtilIADisponibilidades.preencherDisponibilidade(nova, alteracao);
+                            atualizarEntidade(nova);
+                            break;
+                        case UtilIADisponibilidades.OPERACAO_ALTERAR:
+                            DisponibilidadeAtdmtPublico alterada = loadEntidade(alteracao.getDisponibilidade());
+                            UtilIADisponibilidades.preencherDisponibilidade(alterada, alteracao);
+                            atualizarEntidade(alterada);
+                            break;
+                        case UtilIADisponibilidades.OPERACAO_ENCERRAR:
+                            DisponibilidadeAtdmtPublico encerrada = loadEntidade(alteracao.getDisponibilidade());
+                            UtilIADisponibilidades.encerrarDisponibilidade(encerrada);
+                            atualizarEntidade(encerrada);
+                            break;
+                        default:
+                            throw new ErroRegraDeNegocio("Operação desconhecida " + alteracao.getOperacao());
+                    }
+                }
+                execucao.setHashPropostaAplicada(hashDialogo);
+                setRetorno(atualizarEntidade(execucao));
+                addAviso(proposta.getAlteracoes().size() + " mudança(s) aplicada(s) nas suas disponibilidades");
+            }
+        }.getResposta();
+    }
+
+    /**
+     * Atendente da execução, carregado no EntityManager da resposta. Só o
+     * próprio atendente configura a agenda dele.
+     */
+    private static UsuarioCRM getAtendenteDaExecucao(ExecucaoIADisponibilidades pExecucao, EntityManager pEm) throws ErroRegraDeNegocio {
+        if (pExecucao.getUsuarioAgenda() == null) {
+            throw new ErroRegraDeNegocio("A execução não possui atendente");
+        }
+        UsuarioCRM usuario = UtilSBPersistencia.loadEntidade(pExecucao.getUsuarioAgenda(), pEm);
+        if (usuario == null) {
+            throw new ErroRegraDeNegocio("Atendente não encontrado");
+        }
+        if (SBCore.getUsuarioLogado() == null || SBCore.getUsuarioLogado().getId() == null
+                || !SBCore.getUsuarioLogado().getId().equals(usuario.getId())) {
+            throw new ErroRegraDeNegocio("Só o próprio atendente configura a agenda dele com IA");
+        }
+        return usuario;
     }
 
 }

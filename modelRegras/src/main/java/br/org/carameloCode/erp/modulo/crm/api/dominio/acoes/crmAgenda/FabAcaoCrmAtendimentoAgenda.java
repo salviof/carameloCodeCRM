@@ -35,6 +35,9 @@ public enum FabAcaoCrmAtendimentoAgenda implements ComoFabricaDeAcoesPersistenci
     MINHA_AGENDA_FRM_ESCOPO_RESERVA_CLIENTE,
     @InfoTipoAcaoController(icone = "fa floppy-o", nomeAcao = "Salvar Alterações", entidade = EscopoPesquisaMelhorHorario.class)
     MINHA_AGENDA_CTR_ESCOPO_RESERVA_CLIENTE_SALVAR_MERGE,
+    @InfoTipoAcaoFormulario(icone = "fa fa-calendar-check", nomeAcao = "Configurar disponibilidades com IA",
+            descricao = "Perguntas prontas sobre dias, horários e tipos de reserva; a IA propõe as disponibilidades e você decide se aplica")
+    MINHA_AGENDA_FRM_CONFIGURAR_DISPONIBILIDADES_IA,
     @InfoTipoAcaoFormulario(icone = "fa fa-calendar", nomeAcao = "Reservas")
     MINHA_AGENDA_FRM_VISAO_GERAL,
     @InfoTipoAcaoFormulario(icone = "fa fa-ticket", nomeAcao = "Nova Reseva", entidade = ReservaHorarioCRM.class, estadoFormulario = FabEstadoFormulario.NOVO)

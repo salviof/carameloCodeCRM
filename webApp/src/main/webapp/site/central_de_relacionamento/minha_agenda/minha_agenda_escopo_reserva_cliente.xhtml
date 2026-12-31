@@ -73,6 +73,12 @@
 
                     </h:panelGroup>
 
+                    <h:outputLink styleClass="ui-button ui-widget"
+                                  value="#{pgUtilAcoes.getUrlAcao(acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmConfigurarDisponibilidadesIa)}">
+                        <h:outputText styleClass="fa-solid fa-wand-magic-sparkles" />
+                        <h:outputText value=" Configurar disponibilidades com IA" />
+                    </h:outputLink>
+
                     <SBAcao:botaoDeAcao metodo="#{pgMinhasReservas.salvarEscopoReservaCliente()}"
                                         update="@form"
                                         acao="#{acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaCtrEscopoReservaClienteSalvarMerge}"

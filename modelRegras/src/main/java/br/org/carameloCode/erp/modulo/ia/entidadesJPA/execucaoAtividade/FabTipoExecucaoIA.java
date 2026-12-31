@@ -4,6 +4,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.templates.ModeloEmailMarketing;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.modeloEmail.ModeloEmail;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.UsuarioCRM;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.TipoExecucaoIA;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.ia.ComoExecucaoIA;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.ia.ComoFabricaExecucaoIA;
@@ -30,7 +31,9 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
     @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 5, icone = "fa fa-bullseye", nomeObjeto = "Análise de posicionamento de marketing")
     EXECUCAO_ATIVIDADE,
     @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 6, icone = "fa fa-comments", nomeObjeto = "Pesquisa Typebot")
-    PESQUISA_TYPEBOT;
+    PESQUISA_TYPEBOT,
+    @InfoObjetoDaFabrica(classeObjeto = TipoExecucaoIA.class, id = 7, icone = "fa fa-calendar-check", nomeObjeto = "Configuração de disponibilidades")
+    CONFIGURAR_DISPONIBILIDADES;
 
     @Override
     public TipoExecucaoIA getRegistro() {
@@ -112,6 +115,48 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
                         UtilCRCIAJson.texto("resumoAlteracoes"), UtilCRCIAJson.texto("typebotJson")));
                 tipo.setHabilitarPLaceHolders(true);
                 break;
+            case CONFIGURAR_DISPONIBILIDADES:
+                tipo.setInstrucaoPrincipal("Você configura as disponibilidades de agenda de um atendente do CRM.\n"
+                        + "Cada disponibilidade é uma janela só: um período de validade (diaInicial e diaFinal), uma faixa de horário por dia (horarioInicio e horarioFim), os dias da semana em que vale e a lista de tipos de reserva atendidos nela. "
+                        + "Quando dois tipos de reserva têm dias ou horários diferentes, eles ficam em disponibilidades separadas. Um intervalo no meio do dia, como o almoço, também separa a janela em duas.\n"
+                        + "As respostas do atendente vêm na mensagem. No fim do diálogo vêm o escopo geral, os tipos de reserva que podem ser usados e as disponibilidades que ainda valem, com os ids.\n"
+                        + "\n"
+                        + "Regras:\n"
+                        + "- Use o menor número de disponibilidades que cubra o que o atendente pediu.\n"
+                        + "- Prefira ALTERAR uma disponibilidade existente (por exemplo, estender o diaFinal) a CRIAR outra igual.\n"
+                        + "- Use ENCERRAR para disponibilidades repetidas, sobrepostas ou que o atendente não quer mais. Não deixe duas disponibilidades cobrindo o mesmo tipo de reserva no mesmo dia e horário.\n"
+                        + "- Toda disponibilidade fica dentro do escopo geral: horário dentro do horário do escopo, dias só entre os dias do escopo e diaInicial a partir da data inicial do escopo.\n"
+                        + "- Use só os ids de tipos de reserva e de disponibilidades que estão nas listas. Nunca invente ids.\n"
+                        + "- Sem período informado, use de hoje até 6 meses à frente.\n"
+                        + "- Disponibilidades que já valem e não são citadas pelo atendente ficam como estão: não as inclua em alteracoes.\n"
+                        + "\n"
+                        + "Formato de cada item de alteracoes:\n"
+                        + "- operacao: CRIAR, ALTERAR ou ENCERRAR.\n"
+                        + "- idDisponibilidade: o id da disponibilidade em ALTERAR e ENCERRAR; vazio em CRIAR.\n"
+                        + "- diaInicial e diaFinal: datas no formato AAAA-MM-DD.\n"
+                        + "- horarioInicio e horarioFim: horas no formato HH:mm, de 24 horas.\n"
+                        + "- diasDaSemana: sete caracteres 0 ou 1, de segunda a domingo. Exemplo: 1111100 é de segunda a sexta.\n"
+                        + "- idsTiposReserva: ids dos tipos de reserva separados por vírgula, como 3,5.\n"
+                        + "- motivo: uma frase curta explicando a mudança.\n"
+                        + "Em ENCERRAR, só operacao, idDisponibilidade e motivo importam; deixe os outros campos vazios.\n"
+                        + "\n"
+                        + "Em resumoAlteracoes, explique em poucas frases, para o atendente, como a agenda vai ficar. Se alguma resposta foi ambígua, diga o que você entendeu.\n"
+                        + "Português do Brasil, frases curtas e tom próximo.\n");
+                tipo.setDescricao("Configuração das disponibilidades de agenda do atendente a partir de perguntas prontas, respeitando o escopo geral.");
+                tipo.setStructuredOutputConfig(UtilCRCIAJson.formato(
+                        UtilCRCIAJson.texto("resumoAlteracoes"),
+                        UtilCRCIAJson.listaObjetos("alteracoes",
+                                UtilCRCIAJson.texto("operacao"),
+                                UtilCRCIAJson.texto("idDisponibilidade"),
+                                UtilCRCIAJson.texto("diaInicial"),
+                                UtilCRCIAJson.texto("diaFinal"),
+                                UtilCRCIAJson.texto("horarioInicio"),
+                                UtilCRCIAJson.texto("horarioFim"),
+                                UtilCRCIAJson.texto("diasDaSemana"),
+                                UtilCRCIAJson.texto("idsTiposReserva"),
+                                UtilCRCIAJson.texto("motivo"))));
+                tipo.setHabilitarPLaceHolders(false);
+                break;
             default:
                 throw new AssertionError(this.name());
         }
@@ -131,6 +176,9 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
         }
         if (pEntidade instanceof TipoPesquisaChatBot) {
             return ExecucaoIAPesquisaTypebot.class;
+        }
+        if (pEntidade instanceof UsuarioCRM) {
+            return ExecucaoIADisponibilidades.class;
         }
 
         return null;
