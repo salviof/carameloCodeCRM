@@ -7,6 +7,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.IntegracaoLink;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuario.estatisticas.MetadadoAtendente;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.FabConfigModuloIntranet;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.usuarioCliente.MetadadoUsuarioCliente;
+import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAAtividade;
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.acoes.ComoAcaoDoSistema;
 import com.super_bits.modulosSB.SBCore.modulos.geradorCodigo.model.EstruturaDeEntidade;
@@ -33,7 +34,7 @@ public class TesteConformidade extends TesteCRMCarameloCode {
             MapaObjetosProjetoAtual.adcionarObjeto(IntegracaoLink.class);
             //MapaObjetosProjetoAtual.adcionarObjeto(IntegracaoLink.class);
 
-            Class classe = MapaObjetosProjetoAtual.getClasseDoObjetoByNome(AtividadeCRMEmailEnvio.class.getSimpleName());
+            Class classe = MapaObjetosProjetoAtual.getClasseDoObjetoByNome(ExecucaoIAAtividade.class.getSimpleName());
             EstruturaDeEntidade estrutura = MapaObjetosProjetoAtual.getEstruturaObjeto(classe);
 
             if (!classe.isAssignableFrom(ComoAcaoDoSistema.class)) {
