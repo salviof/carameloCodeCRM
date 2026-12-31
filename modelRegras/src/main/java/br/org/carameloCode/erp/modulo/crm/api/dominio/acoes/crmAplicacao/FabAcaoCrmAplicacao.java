@@ -11,6 +11,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.TipoFormulario
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.formulario.resposta.RespostaFormulario;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.emailRecebido.EmailRecebido;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.envioEmail.envioEmail.EnvioEmail;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.Pessoa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.prospecto.historicoRelacionamento.HistoricoRelacionamento;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.solicitacao.Solicitacao;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.FabModulosCRM;
@@ -59,6 +60,8 @@ public enum FabAcaoCrmAplicacao implements ComoFabricaDeAcoesPersistencia {
     ACOES_PROGRAMADAS_CTR_TYPEBOT_FORM_SINCRONIZAR_AUTO_EXEC,
     @InfoTipoAcaoController(entidade = RespostaFormulario.class, autoExecucao = FabTipoAutoExecucaoAcao.MINUTOS_A_CADA_30)
     ACOES_PROGRAMADAS_CTR_TYPEBOT_RESPOSTA_SINCRONIZAR_AUTO_EXEC,
+    @InfoTipoAcaoController(entidade = Pessoa.class, nomeAcao = "Notificar mudança de satisfação do cliente", iconeFonteAnsowame = FabIconeFontAwesome.REG_VALIDAR)
+    ACOES_PROGRAMADAS_CTR_NOTIFICAR_MUDANCA_SATISFACAO_CLIENTE,
     @InfoTipoAcaoGestaoEntidade(entidade = AtividadeCRM.class)
     ATIVIDADE_AUTONOMA_CRM_MB_CATALOGO,
     ATIVIDADE_AUTONOMA_CRM_CTR_ALTERAR_RELACIONAMENTO,
