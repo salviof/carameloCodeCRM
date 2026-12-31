@@ -110,7 +110,7 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
                 tipo.setDescricao("Criação e revisão do fluxo de uma pesquisa no Typebot a partir do pedido da pessoa.");
                 tipo.setStructuredOutputConfig(UtilCRCIAJson.formato(
                         UtilCRCIAJson.texto("resumoAlteracoes"), UtilCRCIAJson.texto("typebotJson")));
-                tipo.setHabilitarPLaceHolders(false);
+                tipo.setHabilitarPLaceHolders(true);
                 break;
             default:
                 throw new AssertionError(this.name());
