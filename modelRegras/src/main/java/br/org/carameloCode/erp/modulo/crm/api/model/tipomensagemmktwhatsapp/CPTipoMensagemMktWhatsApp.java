@@ -5,7 +5,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.anotacoes.Info
 
 @InfoReferenciaEntidade(tipoObjeto = TipoMensagemMktWhatsApp.class)
 public enum CPTipoMensagemMktWhatsApp {
-	_ID, _NOME, _TELEFONEPADRAO, _SLUGTEMPLATE, _ENVIOUNICO, _PARAMETROS, _ATIVO, _URLMENSAGEMPREVIEW;
+	_ID, _NOME, _TELEFONEPADRAO, _SLUGTEMPLATE, _ENVIOUNICO, _PARAMETROS, _ATIVO, _URLMENSAGEMPREVIEW, _TIPOPESQUISA;
 
 	public static final String id = "id";
 	public static final String nome = "nome";
@@ -15,4 +15,5 @@ public enum CPTipoMensagemMktWhatsApp {
 	public static final String parametros = "parametros";
 	public static final String ativo = "ativo";
 	public static final String urlmensagempreview = "urlMensagemPreview";
+	public static final String tipopesquisa = "tipoPesquisa";
 }

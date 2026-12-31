@@ -5,6 +5,7 @@
 package br.org.carameloCode.erp.modulo.crm.config;
 
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.AtividadeCRM;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.templates.ModeloEmailMarketing;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.modeloEmail.ModeloEmail;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.FabTipoExecucaoIA;
@@ -28,6 +29,9 @@ public class ServicoInteligenciaArtificialCRM implements ComoServicoIA {
         }
         if (pEntidade instanceof AtividadeCRM) {
             return FabTipoExecucaoIA.EXECUCAO_ATIVIDADE;
+        }
+        if (pEntidade instanceof TipoPesquisaChatBot) {
+            return FabTipoExecucaoIA.PESQUISA_TYPEBOT;
         }
 
         return null;
