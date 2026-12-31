@@ -96,9 +96,23 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 
 ### Execução de IA
 
-- Cada entidade editável com IA tem uma subclasse de `ExecucaoIA` em `modelRegras/.../ia/entidadesJPA/execucaoAtividade/` com `prepararNovoObjeto` (`@InfoPreparacaoObjeto`) que define a entidade alvo e a persona. O mapeamento entidade → classe de execução fica em `FabTipoExecucaoIA.getClasseExecucaoPorEntidade`.
+- Cada entidade editável com IA tem uma subclasse de `ExecucaoIA` em `modelRegras/.../ia/entidadesJPA/execucaoAtividade/` com `prepararNovoObjeto` (`@InfoPreparacaoObjeto`) que define a entidade alvo e a persona.
 - `ServicoIA` (webApp) localiza o diálogo pela entidade selecionada na página (`entidadeAlvoNome` = nome da classe concreta sem proxy + id).
 - Composite components em `webApp/src/main/webapp/resources/iaDialogos/`: `iaInlineEditor` recebe `acaoCriarDialogo` e `acaoAtualizarDados`; os componentes específicos (`iaInlineEditorModeloEmailMkt`, ...) só repassam as ações. `recarregarEntidade="false"` para ações transitórias (alteram a entidade em memória sem gravar).
+
+#### Criar uma execução de IA para uma entidade
+
+Exemplos completos: e-mail marketing (`ModeloEmailMarketing` → `ExecucaoIAModeloEmailMkt`) e pesquisa Typebot (`TipoPesquisaChatBot` → `ExecucaoIAPesquisaTypebot`). Passos:
+
+1. **Subclasse de `ExecucaoIA`** em `ia/entidadesJPA/execucaoAtividade/`, `@Entity` (tabela única `ExecucaoIA`, então o campo novo vira coluna nela) com um `@ManyToOne` para a entidade. No `prepararNovoObjeto` (`@InfoPreparacaoObjeto(classesPrConstructorPrincipal = Entidade.class)`): `getParametroInicialEnviado`, `setPersona(...)`, `setEntidadeAlvoNome(Entidade.class.getSimpleName())` e `setEntidadeAlvoCodigo(id)`. Sem persona, lance `ErroPreparandoObjeto` ("Persona não foi definida"); a persona normalmente vem de um campo da entidade (ex.: `TipoPesquisaChatBot.personaCoautoria`). Inclua a classe no `persistence.xml` e crie a coluna nos bancos.
+2. **Tipo de execução** em `FabTipoExecucaoIA`: item novo com id fixo e `case` em `getRegistro()` (instrução principal, descrição, `setStructuredOutputConfig` com os campos da resposta, `setHabilitarPLaceHolders`). O registro nasce pelo teste de conformidade; mudar o texto no código não atualiza um registro já gravado.
+3. **Dois mapeamentos entidade → execução, os dois obrigatórios:**
+    - `FabTipoExecucaoIA.getClasseExecucaoPorEntidade`: entidade → classe da execução.
+    - `ServicoInteligenciaArtificialCRM.getFabricaExecucaoPorEntidade` (`modelRegras/.../crm/config/`): entidade → item do `FabTipoExecucaoIA`. É este que o `ServicoIA.criarDialogoIAParaEntidade` usa: se faltar, o botão "Iniciar diálogo" mostra "Não foi possível preparar o diálogo de IA para este registro".
+4. **Ações** em `FabAcaoCRMIA`, com `@InfoTipoAcaoController(entidade = <SubclasseExecucao>.class)`: `EXECUCAO_IA_CTR_CRIAR_DIALOGO_<X>` e a de executar/aplicar (`EXECUCAO_IA_CTR_ATUALIZAR_...` ou `..._REVISAR_...`). A ação recebe a execução, não a entidade: o `ServicoIA` monta a execução pela fábrica e só então chama a ação, então não é preciso ação intermediária no MB da entidade.
+5. **Implementação** em `ModuloCRM_IA` (`@InfoAcaoCRM_IA`): criar diálogo = definir `setTipoExecucao(FabTipoExecucaoIA.X.getRegistro())` e gravar. Executar = passar o estado atual por `setComentarioRodaPeDialogo` (não na `novaMensagem`, para não repetir no histórico), `ModuloExecucaoAcao.executarDialogo`, validar a saída estruturada e aplicar na entidade.
+6. **Prompt por lógica**: depois de rodar o gerador, sobrescreva `ValorLogicoExt...<Execucao>SystemPromptMD` (`implemetation/model/<execucao>/`): `gerarPlaceHolder()` e `getInstrucoesExecucao(em)` (ex.: `ValorLogicoExtErpcaramExecucaoIAAtividadeSystemPromptMD`).
+7. **Tela**: ação `<ENTIDADE>_FRM_EDITAR_COM_IA` no Fab da entidade (registrada na página com `adicionarAcaoDeEntidade`), xhtml com o componente específico (`iaInlineEditor<X>`) que repassa `acaoCriarDialogo` e `acaoAtualizarDados` (`#{acoesAdminCrm_ExecucaoIaMbGestao.execucaoIaCtr...}`, getters gerados). Exemplos: `modelo_email_marketing_editar_com_ia.xhtml` e `form_chat/form_chat_editar_com_ia.xhtml`. A ação nova só existe no CRM depois do teste de conformidade; antes disso o xhtml falha.
 
 ## Build e testes
 
