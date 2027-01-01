@@ -27,6 +27,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.Atividade.tiposEspeciais.AtividadeCrmLigacaoRecebida;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ConvitePesquisa;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.ServicoConvitePesquisa;
+import br.org.carameloCode.erp.modulo.crm.entidadesJPA.chatBot.TipoPesquisaChatBot;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.DadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.FabDadoCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.dadosDinamicos.TipoDadoCRM;
@@ -64,6 +65,7 @@ import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.pabx.Resu
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.pabx.TipoChamada;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.pabx.UtilCRMPabx;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypeBot;
+import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypeBotPesquisa;
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypebotWebhook;
 import com.super_bits.Super_Bits.intTypebot.config.FabConfigModuloTypebot;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
@@ -661,6 +663,8 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
             public void regraDeNegocio() throws ErroRegraDeNegocio {
                 TipoFormulario tipoFormulario = loadEntidade(pTipo);
                 List<String> respostasJaProcessadas = UtilCRCStringVariaveisEntreCaracteres.extrairVariaveisEntreColchete(tipoFormulario.getUltimas50RespCodigos());
+                // webhook e monitor passam por aqui: com tipo de pesquisa na URL do formulário, a resposta vai para o convite
+                List<TipoPesquisaChatBot> tiposPesquisa = ServicoConvitePesquisa.getTiposPesquisaDoFormulario(tipoFormulario, getEMResposta());
                 JsonObject respostasws = FabApiRestIntTypebotResultados.LISTAR_7_DIAS.getAcao(tipoFormulario.getCodigoTypebot(), 100)
                         .getResposta().getRespostaComoObjetoJson();
                 JsonArray respostas = respostasws.getJsonArray("results");
@@ -668,11 +672,16 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                 for (JsonValue respostaJV : respostas) {
                     RespostaFormulario respostaForm = null;
                     Map<String, String> dadosDinamicosParaAtualizar = null;
-                    try {
-                        // antes do filtro de já processadas: a resposta pode ter sido lida incompleta antes
-                        ServicoConvitePesquisa.marcarPesquisaRealizada(respostaJV.asJsonObject(), tipoFormulario);
-                    } catch (Throwable t) {
-                        SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha marcando convite como pesquisa realizada", t);
+                    if (!tiposPesquisa.isEmpty()) {
+                        try {
+                            if (UtilCRMTypeBotPesquisa.processarResposta(respostaJV.asJsonObject(), tipoFormulario, tiposPesquisa, respostasJaProcessadas)) {
+                                continue;
+                            }
+                            // sem convite de quem respondeu: segue como lead, para a resposta não se perder
+                        } catch (Throwable t) {
+                            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha registrando a resposta de pesquisa no convite", t);
+                            continue;
+                        }
                     }
                     try {
 
