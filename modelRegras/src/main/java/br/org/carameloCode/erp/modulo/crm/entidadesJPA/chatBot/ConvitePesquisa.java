@@ -146,6 +146,10 @@ public class ConvitePesquisa extends EntidadeORMNormal implements ComoTemStatus 
         return statusPrincipal;
     }
 
+    public void setStatusPrincipal(StatusChatBot statusPrincipal) {
+        this.statusPrincipal = statusPrincipal;
+    }
+
     public Long getId() {
         return id;
     }

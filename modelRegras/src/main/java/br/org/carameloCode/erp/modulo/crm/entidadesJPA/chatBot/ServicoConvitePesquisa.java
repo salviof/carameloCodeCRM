@@ -14,14 +14,13 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.MensagemMkt
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.TipoMensagemMktWhatsApp;
 import com.super_bits.modulosSB.Persistencia.dao.UtilSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.consultaDinamica.ConsultaDinamicaDeEntidade;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringTelefone;
 import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
 import com.super_bits.modulosSB.SBCore.modulos.TratamentoDeErros.ErroRegraDeNegocio;
-import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypeBot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Map;
-import jakarta.json.JsonObject;
 import javax.persistence.EntityManager;
 import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 
@@ -170,52 +169,97 @@ public class ServicoConvitePesquisa {
 
 
     /**
-     * Marca como pesquisa realizada os convites ainda abertos do contato que
-     * respondeu o formulário até o fim (isCompleted do Typebot). O contato é
-     * achado pelo e-mail do ContatoProspecto (variável EMAIL), e o convite tem
-     * que ser de um TipoPesquisaChatBot cujo link é a URL pública do
-     * formulário.
+     * Tipos de pesquisa cujo link é a URL pública do formulário. Com algum, as
+     * respostas do formulário são de pesquisa (convite), e não de lead novo.
      *
-     * @return quantidade de convites marcados
+     * @return lista vazia se o formulário não é de pesquisa
      */
-    public static int marcarPesquisaRealizada(JsonObject pResposta, TipoFormulario pFormulario) {
-        if (pResposta == null || pFormulario == null || !pResposta.getBoolean("isCompleted", false)) {
-            return 0;
+    public static List<TipoPesquisaChatBot> getTiposPesquisaDoFormulario(TipoFormulario pFormulario, EntityManager pEm) {
+        List<TipoPesquisaChatBot> tipos = new ArrayList<>();
+        String urlFormulario = pFormulario == null ? null : normalizarLink(pFormulario.getUrlPublica());
+        if (urlFormulario == null) {
+            return tipos;
         }
-        Map<String, String> variaveis = UtilCRMTypeBot.parseVariablesWithJakarta(pResposta.getJsonArray("variables"));
-        String email = variaveis.get("EMAIL");
-        String urlFormulario = normalizarLink(pFormulario.getUrlPublica());
-        if (UtilCRCStringValidador.isNuloOuEmbranco(email) || urlFormulario == null) {
-            return 0;
+        for (TipoPesquisaChatBot tipo : UtilSBPersistencia.getListaTodos(TipoPesquisaChatBot.class, pEm)) {
+            if (urlFormulario.equals(normalizarLink(tipo.getLink()))) {
+                tipos.add(tipo);
+            }
         }
-        int marcados = 0;
-        EntityManager em = UtilSBPersistencia.getEMPadraoNovo();
-        try {
+        return tipos;
+    }
+
+    /**
+     * Convite de quem respondeu: o contato é achado pelo EMAIL (que vai no
+     * link de publicação) ou, na falta dele, pelo TELEFONE. Vale o convite
+     * mais recente da pessoa do contato entre os tipos de pesquisa enviados.
+     *
+     * @param pVariaveis variáveis da resposta do Typebot
+     * @param pTipos tipos de pesquisa do formulário
+     * @return o convite, ou null se o contato ou o convite não existem
+     */
+    public static ConvitePesquisa getConviteDaResposta(Map<String, String> pVariaveis, List<TipoPesquisaChatBot> pTipos, EntityManager pEm) {
+        if (pVariaveis == null || pTipos == null || pTipos.isEmpty()) {
+            return null;
+        }
+        ContatoProspecto contato = null;
+        String email = pVariaveis.get("EMAIL");
+        if (!UtilCRCStringValidador.isNuloOuEmbranco(email)) {
             // o e-mail é único no ContatoProspecto
-            ContatoProspecto contato = new ConsultaDinamicaDeEntidade(ContatoProspecto.class, em)
+            contato = new ConsultaDinamicaDeEntidade(ContatoProspecto.class, pEm)
                     .addcondicaoCampoIgualA(CPContatoProspecto.email, email.trim())
                     .getPrimeiroRegistro();
-            if (contato == null || contato.getProspecto() == null) {
-                return 0;
-            }
-            List<ConvitePesquisa> convites = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, em)
+        }
+        String telefone = pVariaveis.get("TELEFONE");
+        if (contato == null && !UtilCRCStringValidador.isNuloOuEmbranco(telefone)) {
+            contato = new ConsultaDinamicaDeEntidade(ContatoProspecto.class, pEm)
+                    .addcondicaoCampoIgualA(CPContatoProspecto.celularformatointernacional, UtilCRCStringTelefone.gerarNumeroTelefoneInternacional(telefone))
+                    .getPrimeiroRegistro();
+        }
+        if (contato == null || contato.getProspecto() == null) {
+            return null;
+        }
+        ConvitePesquisa maisRecente = null;
+        for (TipoPesquisaChatBot tipo : pTipos) {
+            List<ConvitePesquisa> convites = new ConsultaDinamicaDeEntidade(ConvitePesquisa.class, pEm)
                     .addCondicaoManyToOneIgualA("pessoa", contato.getProspecto())
-                    .addCondicaoNegativo("pesquisaRealizada")
+                    .addCondicaoManyToOneIgualA(CPConvitePesquisa.tipo, tipo)
                     .resultadoRegistros();
             for (ConvitePesquisa convite : convites) {
-                if (convite.getTipo() == null
-                        || !urlFormulario.equals(normalizarLink(convite.getTipo().getLink()))) {
-                    continue;
-                }
-                convite.setPesquisaRealizada(true);
-                if (UtilSBPersistencia.mergeRegistro(convite) != null) {
-                    marcados++;
+                if (maisRecente == null || convite.getId() > maisRecente.getId()) {
+                    maisRecente = convite;
                 }
             }
-        } finally {
-            UtilSBPersistencia.fecharEM(em);
         }
-        return marcados;
+        return maisRecente;
+    }
+
+    /**
+     * Situação do convite depois de uma resposta: concluída (isCompleted do
+     * Typebot) marca pesquisa realizada e Finalizado; incompleta passa de
+     * Enviado para Acessado. Não volta um convite já finalizado.
+     *
+     * @return true se o convite mudou e precisa ser gravado
+     */
+    public static boolean atualizarSituacaoPelaResposta(ConvitePesquisa pConvite, boolean pRespostaConcluida) {
+        if (pConvite == null) {
+            return false;
+        }
+        Long idStatus = pConvite.getStatusPrincipal() == null ? null : ((StatusChatBot) pConvite.getStatusPrincipal()).getId();
+        if (pRespostaConcluida) {
+            StatusChatBot finalizado = (StatusChatBot) FabStatusChatBot.FINALIZADO.getRegistro();
+            if (pConvite.isPesquisaRealizada() && finalizado.getId().equals(idStatus)) {
+                return false;
+            }
+            pConvite.setPesquisaRealizada(true);
+            pConvite.setStatusPrincipal(finalizado);
+            return true;
+        }
+        StatusChatBot enviado = (StatusChatBot) FabStatusChatBot.ENVIADO.getRegistro();
+        if (idStatus == null || enviado.getId().equals(idStatus)) {
+            pConvite.setStatusPrincipal((StatusChatBot) FabStatusChatBot.ACESSADO.getRegistro());
+            return true;
+        }
+        return false;
     }
 
     /**

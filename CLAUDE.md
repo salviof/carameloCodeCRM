@@ -66,6 +66,7 @@ Para o módulo de agenda/disponibilidade/reserva, leia `CLAUDE_AGENDA.md` antes.
 - Lógicas de token (`ValorLogicoDDToken*`) devolvem a URL completa, por `UtilCRMUrlTokenAcesso.getUrl` (domínio `atendimento.`); o envio de WhatsApp extrai só o `token.html` nos botões. Fora da aplicação web (cucumber) só existe o `token.html`.
 - `gerarTokenDinamico`: validade de 4 dias; reaproveita o token da mesma ação, entidade e e-mail se faltarem 8 h ou mais. Sem e-mail, o filtro é ignorado e pode devolver o token de outro contato.
 - `ConvitePesquisa` (antigo `ChatBot`): um por pessoa e tipo de pesquisa, obtido por `ServicoConvitePesquisa.getConvite`, que atualiza `contatoAtendidoResponsavel` (contato da mensagem no WhatsApp, contato principal na atividade).
+- Respostas do Typebot: o webhook (`ServletNovoContato`, `/leadAdd`) e o monitor (`respostasFormularioSincronizar`) entram pelo mesmo `formularioTypebotProcessar`. Se algum `TipoPesquisaChatBot` tem o link igual à URL pública do formulário, a resposta é de pesquisa (`UtilCRMTypeBotPesquisa`): o convite é achado pelo `EMAIL` (ou `TELEFONE`), a resposta é gravada na pessoa do convite, e o convite vai para Acessado ou, concluída, Finalizado com `pesquisaRealizada`. Sem convite de quem respondeu, a resposta segue como lead.
 - `@ManyToOne` novo ligado a atividade, pessoa ou tipo de atividade: use `fetch = FetchType.LAZY`. Consultas com `ORDER BY` passam de 1017 colunas e o MySQL falha com "Too many columns".
 
 ### Sincronização com o Mautic
@@ -139,7 +140,6 @@ Exemplos completos: e-mail marketing (`ModeloEmailMarketing` → `ExecucaoIAMode
 - Rodar o gerador também para `CPConvitePesquisa` e para a ação `TIPO_FORMULARIO_TYPEBOT_CTR_CRIAR_TIPO_PESQUISA`.
 - Conferir no Mautic os seletores, os links de token e a troca de empresa do contato (ainda não testados). Modelos de e-mail com `https://.../[dados.TOKEN]` devem ficar só com o marcador, e os que usam dados de nome com mais de 25 caracteres precisam ser reenviados.
 - Decidir a ressincronização automática com o Mautic: os links de token gravados lá vencem em 4 dias.
-- Nada no código marca `ConvitePesquisa.pesquisaRealizada` nem muda o status para Acessado/Finalizado.
 
 ## Git
 
