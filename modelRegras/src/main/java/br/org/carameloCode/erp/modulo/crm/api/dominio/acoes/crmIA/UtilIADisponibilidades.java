@@ -81,15 +81,7 @@ public final class UtilIADisponibilidades {
         if (!escopo.isAtivo()) {
             return "O escopo geral da sua agenda está inativo, então nenhum cliente encontra horário. Ative o escopo geral antes de configurar as disponibilidades.";
         }
-        if (escopo.getHorarioinicio() == null || escopo.getHorarioFinal() == null) {
-            return "Informe no escopo geral da sua agenda o horário inicial e o final do seu atendimento.";
-        }
-        if (!toLocalTime(escopo.getHorarioFinal()).isAfter(toLocalTime(escopo.getHorarioinicio()))) {
-            return "No escopo geral da sua agenda, o horário final precisa ser depois do inicial.";
-        }
-        if (escopo.getDiasDaSemana() != null && escopo.getDiasDaSemana().matches("0{7}")) {
-            return "O escopo geral da sua agenda não tem nenhum dia da semana marcado.";
-        }
+        //o escopo não tem data final: ativo ou inativo é o que diz se ele vale
         return null;
     }
 
@@ -169,7 +161,11 @@ public final class UtilIADisponibilidades {
                 .append(getHoje().getDayOfWeek().getDisplayName(TextStyle.FULL, PT_BR)).append(").\n\n");
 
         texto.append("Escopo geral do atendente, o filtro que vale quando o cliente procura um horário:\n");
-        texto.append("- Horário: ").append(formatarHora(escopo.getHorarioinicio())).append(" às ").append(formatarHora(escopo.getHorarioFinal())).append("\n");
+        if (isEscopoComHorario(escopo)) {
+            texto.append("- Horário: ").append(formatarHora(escopo.getHorarioinicio())).append(" às ").append(formatarHora(escopo.getHorarioFinal())).append("\n");
+        } else {
+            texto.append("- Horário: sem limite de horário\n");
+        }
         texto.append("- Dias da semana (segunda a domingo): ").append(getDiasEscopo(escopo)).append(" (").append(descreverDias(getDiasEscopo(escopo))).append(")\n");
         if (escopo.getDataInicial() != null) {
             texto.append("- Vale a partir de: ").append(toLocalDate(escopo.getDataInicial()).format(FORMATO_DATA_IA)).append("\n");
@@ -306,7 +302,8 @@ public final class UtilIADisponibilidades {
         if (!horarioFim.isAfter(horarioInicio)) {
             throw new ErroRegraDeNegocio(prefixo + "o horário final precisa ser depois do inicial");
         }
-        if (horarioInicio.isBefore(toLocalTime(pEscopo.getHorarioinicio())) || horarioFim.isAfter(toLocalTime(pEscopo.getHorarioFinal()))) {
+        if (isEscopoComHorario(pEscopo)
+                && (horarioInicio.isBefore(toLocalTime(pEscopo.getHorarioinicio())) || horarioFim.isAfter(toLocalTime(pEscopo.getHorarioFinal())))) {
             throw new ErroRegraDeNegocio(prefixo + "o horário " + horarioInicio.format(FORMATO_HORA_IA) + " às " + horarioFim.format(FORMATO_HORA_IA)
                     + " sai do escopo geral (" + formatarHora(pEscopo.getHorarioinicio()) + " às " + formatarHora(pEscopo.getHorarioFinal()) + ")");
         }
@@ -445,9 +442,18 @@ public final class UtilIADisponibilidades {
         return pData == null ? "" : pData.format(FORMATO_DATA_USUARIO);
     }
 
+    /**
+     * O escopo só limita o horário quando tem início e fim preenchidos, com o
+     * fim depois do início.
+     */
+    public static boolean isEscopoComHorario(EscopoPesquisaMelhorHorario pEscopo) {
+        return pEscopo != null && pEscopo.getHorarioinicio() != null && pEscopo.getHorarioFinal() != null
+                && toLocalTime(pEscopo.getHorarioFinal()).isAfter(toLocalTime(pEscopo.getHorarioinicio()));
+    }
+
     private static String getDiasEscopo(EscopoPesquisaMelhorHorario pEscopo) {
         String dias = pEscopo.getDiasDaSemana();
-        return dias == null || !dias.matches("[01]{7}") ? "1111111" : dias;
+        return dias == null || !dias.matches("[01]{7}") || dias.equals("0000000") ? "1111111" : dias;
     }
 
     /**

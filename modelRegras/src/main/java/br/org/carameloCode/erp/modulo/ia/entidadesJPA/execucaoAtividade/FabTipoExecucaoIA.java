@@ -125,7 +125,7 @@ public enum FabTipoExecucaoIA implements ComoFabricaExecucaoIA {
                         + "- Use o menor número de disponibilidades que cubra o que o atendente pediu.\n"
                         + "- Prefira ALTERAR uma disponibilidade existente (por exemplo, estender o diaFinal) a CRIAR outra igual.\n"
                         + "- Use ENCERRAR para disponibilidades repetidas, sobrepostas ou que o atendente não quer mais. Não deixe duas disponibilidades cobrindo o mesmo tipo de reserva no mesmo dia e horário.\n"
-                        + "- Toda disponibilidade fica dentro do escopo geral: horário dentro do horário do escopo, dias só entre os dias do escopo e diaInicial a partir da data inicial do escopo.\n"
+                        + "- Toda disponibilidade fica dentro do escopo geral: horário dentro do horário do escopo (quando ele tem horário), dias só entre os dias do escopo e diaInicial a partir da data inicial do escopo. O escopo não tem data final.\n"
                         + "- Use só os ids de tipos de reserva e de disponibilidades que estão nas listas. Nunca invente ids.\n"
                         + "- Sem período informado, use de hoje até 6 meses à frente.\n"
                         + "- Disponibilidades que já valem e não são citadas pelo atendente ficam como estão: não as inclua em alteracoes.\n"

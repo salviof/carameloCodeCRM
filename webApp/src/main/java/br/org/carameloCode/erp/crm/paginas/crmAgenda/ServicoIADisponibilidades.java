@@ -109,8 +109,12 @@ public class ServicoIADisponibilidades implements Serializable {
             return "";
         }
         StringBuilder texto = new StringBuilder();
-        texto.append(UtilIADisponibilidades.formatarHora(escopo.getHorarioinicio())).append(" às ")
-                .append(UtilIADisponibilidades.formatarHora(escopo.getHorarioFinal()));
+        if (UtilIADisponibilidades.isEscopoComHorario(escopo)) {
+            texto.append(UtilIADisponibilidades.formatarHora(escopo.getHorarioinicio())).append(" às ")
+                    .append(UtilIADisponibilidades.formatarHora(escopo.getHorarioFinal()));
+        } else {
+            texto.append("sem limite de horário");
+        }
         String dias = UtilIADisponibilidades.descreverDias(escopo.getDiasDaSemana());
         if (!dias.isEmpty()) {
             texto.append(", ").append(dias);
