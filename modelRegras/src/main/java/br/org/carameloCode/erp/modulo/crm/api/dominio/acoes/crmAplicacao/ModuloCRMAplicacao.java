@@ -67,6 +67,9 @@ import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.U
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypebotWebhook;
 import com.super_bits.Super_Bits.intTypebot.config.FabConfigModuloTypebot;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
+import br.org.carameloCode.erp.modulo.agenda.entidadesJPA.feriado.Feriado;
+import br.org.carameloCode.erp.modulo.agenda.regradeNegocio.adminAgenda.UtilImportacaoFeriados;
+import br.org.carameloCode.erp.modulo.agenda.regradeNegocio.mapeamentoAgenda.MapaFeriados;
 import com.super_bits.modulos.SBAcessosModel.model.GrupoUsuarioSB;
 import com.super_bits.modulosSB.Persistencia.dao.ControllerAbstratoSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.ErroEmBancoDeDados;
@@ -1009,5 +1012,36 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                 atualizarEntidade(atividadeCRM, false);
             }
         };
+    }
+
+    /**
+     * Roda no primeiro dia de cada mês e importa da BrasilAPI os feriados
+     * nacionais do ano atual e do seguinte. O ano que já tem feriado com
+     * origem API na tabela é pulado, então na prática a API é chamada uma vez
+     * por ano. A regra fica no UtilImportacaoFeriados do SbErpAgenda.
+     */
+    @InfoAcaoCRMAplicacao(acao = FabAcaoCrmAplicacao.ACOES_PROGRAMADAS_CTR_FERIADOS_IMPORTAR_AUTO_EXEC)
+    public synchronized static ItfRespostaAcaoDoSistema feriadosImportarAutoExec() {
+        return new RespostaComGestaoEMRegraDeNegocioPadrao(getNovaResposta(Feriado.class), new Feriado()) {
+            @Override
+            public void regraDeNegocio() throws ErroRegraDeNegocio {
+                List<Feriado> existentes = new ArrayList<>();
+                List<Feriado> doBanco = UtilSBPersistencia.getListaTodos(Feriado.class, getEMResposta());
+                if (doBanco != null) {
+                    existentes.addAll(doBanco);
+                }
+                List<String> avisos = new ArrayList<>();
+                UtilImportacaoFeriados.importarNacionais(existentes, novo -> atualizarEntidade(novo), avisos);
+                for (String aviso : avisos) {
+                    addAviso(aviso);
+                }
+            }
+
+            @Override
+            public void executarAcoesFinais() throws ErroEmBancoDeDados {
+                super.executarAcoesFinais();
+                MapaFeriados.recarregar();
+            }
+        }.getResposta();
     }
 }
