@@ -638,9 +638,11 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
 
                     }
                     // typebot monitorado: garante o webhook de volta para o CRM no fim do fluxo
+                    // e, se for de pesquisa, as variáveis que o link do convite envia
                     if (tipoFormulario != null && tipoFormulario.isIntegrarDados()) {
                         try {
-                            UtilCRMTypebotWebhook.garantirWebhookCRM(typebotId, typebotLido);
+                            UtilCRMTypebotWebhook.garantirWebhookCRM(typebotId, typebotLido,
+                                    UtilCRMTypebotWebhook.getVariaveisLinkConvite(tipoFormulario, getEMResposta()));
                         } catch (Throwable t) {
                             SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha adicionando o webhook do CRM no typebot " + typebotId, t);
                         }
