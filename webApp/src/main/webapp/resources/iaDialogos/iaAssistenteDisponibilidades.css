@@ -202,3 +202,7 @@
 .crc-ia-assistente-disponibilidades__tipos-alteracao {
     font-weight: 600;
 }
+
+.crc-ia-assistente-disponibilidades__opcoes td {
+    padding: 4px 0;
+}

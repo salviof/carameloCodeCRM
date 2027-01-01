@@ -1,5 +1,6 @@
 package br.org.carameloCode.erp.crm.paginas.crmAgenda;
 
+import br.org.carameloCode.erp.modulo.agenda.entidadesJPA.disponibilidade.DisponibilidadeAtdmtPublico;
 import br.org.carameloCode.erp.modulo.agenda.entidadesJPA.escopoPesquisa.EscopoPesquisaMelhorHorario;
 import br.org.carameloCode.erp.modulo.agenda.entidadesJPA.tipoAgendamentoPublico.TipoAgendamentoAtdmPublico;
 import br.org.carameloCode.erp.modulo.crm.api.dominio.acoes.crmIA.FabAcaoCRMIA;
@@ -32,9 +33,10 @@ import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
  * iaDialogos/iaAssistenteDisponibilidades.
  *
  * Como ainda não há conversa de ida e volta com a IA, o atendente passa por
- * etapas fixas: confere o escopo geral, responde às perguntas prontas (campos
- * da {@link ExecucaoIADisponibilidades}), revisa as respostas, vê a proposta
- * da IA e decide se aplica.
+ * etapas fixas: confere o escopo geral e a visão geral da agenda, diz se quer
+ * ajustar o que existe ou configurar do zero (e o que manter), responde às
+ * perguntas prontas (campos da {@link ExecucaoIADisponibilidades}), revisa as
+ * respostas, vê a proposta da IA e decide se aplica.
  *
  * Diferente do ServicoIA, a execução não vem da entidade selecionada na
  * página: ela é do atendente logado.
@@ -45,31 +47,28 @@ import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
 @Named
 public class ServicoIADisponibilidades implements Serializable {
 
-    public static final int ETAPA_ESCOPO = 0;
-    public static final int ETAPA_PRIMEIRA_PERGUNTA = 1;
-    public static final int ETAPA_REVISAO = 6;
-    public static final int ETAPA_PROPOSTA = 7;
-    public static final int ETAPA_CONCLUIDO = 8;
-
-    /**
-     * Campos da execução, na ordem em que as perguntas aparecem.
-     */
-    private static final String[] CAMPOS_PERGUNTAS = {
-        "respostaHorariosTrabalho",
-        "respostaSeparacaoPorServico",
-        "respostaPausas",
-        "respostaPeriodo",
-        "respostaObservacoes"
-    };
+    public static final String ETAPA_INICIO = "INICIO";
+    public static final String ETAPA_MODO = "MODO";
+    public static final String ETAPA_MANTER = "MANTER";
+    public static final String ETAPA_HORARIOS = "HORARIOS";
+    public static final String ETAPA_SEPARACAO = "SEPARACAO";
+    public static final String ETAPA_PAUSAS = "PAUSAS";
+    public static final String ETAPA_PERIODO = "PERIODO";
+    public static final String ETAPA_OBSERVACOES = "OBSERVACOES";
+    public static final String ETAPA_REVISAO = "REVISAO";
+    public static final String ETAPA_PROPOSTA = "PROPOSTA";
+    public static final String ETAPA_CONCLUIDO = "CONCLUIDO";
 
     @Inject
     private ItfPaginaAtual paginaAtual;
 
     private UsuarioCRM usuario;
     private ExecucaoIADisponibilidades execucao;
+    private List<DisponibilidadeAtdmtPublico> disponibilidadesVigentes;
+    private VisaoGeralDisponibilidades visaoGeral;
     private PropostaDisponibilidades proposta;
     private String erroProposta;
-    private Integer etapa;
+    private String etapa;
 
     private EntityManager getEM() {
         return paginaAtual.getInfoPagina().getComoPaginaComEntityManager().getEMPagina();
@@ -85,6 +84,7 @@ public class ServicoIADisponibilidades implements Serializable {
         return usuario;
     }
 
+    // ---------------------------------------------------------------- escopo geral e agenda atual
     public EscopoPesquisaMelhorHorario getEscopoGeral() {
         return getUsuario() == null ? null : getUsuario().getEscopoAgendaClientes();
     }
@@ -132,6 +132,31 @@ public class ServicoIADisponibilidades implements Serializable {
         return UtilIADisponibilidades.getTiposPermitidos(getUsuario(), getEM());
     }
 
+    public List<DisponibilidadeAtdmtPublico> getDisponibilidadesVigentes() {
+        if (disponibilidadesVigentes == null) {
+            disponibilidadesVigentes = getUsuario() == null
+                    ? new ArrayList<>()
+                    : UtilIADisponibilidades.getDisponibilidadesVigentes(getUsuario(), getEM());
+        }
+        return disponibilidadesVigentes;
+    }
+
+    public boolean isTemDisponibilidadesVigentes() {
+        return !getDisponibilidadesVigentes().isEmpty();
+    }
+
+    /**
+     * Visão geral da agenda atual, para o componente
+     * crmAgenda/visaoGeralDisponibilidades.
+     */
+    public VisaoGeralDisponibilidades getVisaoGeral() {
+        if (visaoGeral == null) {
+            visaoGeral = new VisaoGeralDisponibilidades(getDisponibilidadesVigentes());
+        }
+        return visaoGeral;
+    }
+
+    // ---------------------------------------------------------------- execução
     /**
      * Execução de disponibilidades do atendente logado, se já existe.
      */
@@ -145,51 +170,118 @@ public class ServicoIADisponibilidades implements Serializable {
         return execucao;
     }
 
-    public int getEtapa() {
-        if (etapa == null) {
-            etapa = isEscopoGeralPronto() ? ETAPA_PRIMEIRA_PERGUNTA : ETAPA_ESCOPO;
-            if (etapa == ETAPA_PRIMEIRA_PERGUNTA && getExecucao() == null) {
-                //sem execução, a primeira tela é a de apresentação, com o botão de começar
-                etapa = ETAPA_ESCOPO;
+    public boolean isModoAjustar() {
+        return getExecucao() != null && getExecucao().isModoAjustar();
+    }
+
+    // ---------------------------------------------------------------- etapas
+    /**
+     * Etapas de perguntas, na ordem. O modo e o que manter só aparecem quando
+     * já há disponibilidades valendo, e o que manter só no modo ajustar.
+     */
+    public List<String> getEtapasPerguntas() {
+        List<String> etapas = new ArrayList<>();
+        if (isTemDisponibilidadesVigentes()) {
+            etapas.add(ETAPA_MODO);
+            if (isModoAjustar()) {
+                etapas.add(ETAPA_MANTER);
             }
+        }
+        etapas.add(ETAPA_HORARIOS);
+        etapas.add(ETAPA_SEPARACAO);
+        etapas.add(ETAPA_PAUSAS);
+        etapas.add(ETAPA_PERIODO);
+        etapas.add(ETAPA_OBSERVACOES);
+        return etapas;
+    }
+
+    /**
+     * Campo da execução de cada etapa de pergunta, para a revisão das
+     * respostas.
+     */
+    public String getCampoDaEtapa(String pEtapa) {
+        if (pEtapa == null) {
+            return null;
+        }
+        switch (pEtapa) {
+            case ETAPA_MODO:
+                return "modoConfiguracao";
+            case ETAPA_MANTER:
+                return "respostaManter";
+            case ETAPA_HORARIOS:
+                return "respostaHorariosTrabalho";
+            case ETAPA_SEPARACAO:
+                return "respostaSeparacaoPorServico";
+            case ETAPA_PAUSAS:
+                return "respostaPausas";
+            case ETAPA_PERIODO:
+                return "respostaPeriodo";
+            case ETAPA_OBSERVACOES:
+                return "respostaObservacoes";
+            default:
+                return null;
+        }
+    }
+
+    public String getLabelDaEtapa(String pEtapa) {
+        String campo = getCampoDaEtapa(pEtapa);
+        if (campo == null || getExecucao() == null) {
+            return "";
+        }
+        return getExecucao().getCampoInstanciadoByNomeOuAnotacao(campo).getLabel();
+    }
+
+    public String getRespostaDaEtapa(String pEtapa) {
+        if (getExecucao() == null) {
+            return "";
+        }
+        if (ETAPA_MODO.equals(pEtapa)) {
+            return isModoAjustar() ? "Ajustar o que já existe" : "Configurar do zero";
+        }
+        String campo = getCampoDaEtapa(pEtapa);
+        Object valor = campo == null ? null : getExecucao().getCampoInstanciadoByNomeOuAnotacao(campo).getValor();
+        return valor == null || UtilCRCStringValidador.isNuloOuEmbranco(valor.toString()) ? "Sem resposta" : valor.toString();
+    }
+
+    public String getEtapa() {
+        if (etapa == null) {
+            etapa = ETAPA_INICIO;
         }
         return etapa;
     }
 
     public boolean isEtapaPergunta() {
-        return getEtapa() >= ETAPA_PRIMEIRA_PERGUNTA && getEtapa() < ETAPA_REVISAO;
+        return getEtapasPerguntas().contains(getEtapa());
     }
 
-    /**
-     * @return número da pergunta atual, de 1 a 5
-     */
     public int getNumeroPergunta() {
-        return getEtapa() - ETAPA_PRIMEIRA_PERGUNTA + 1;
-    }
-
-    public List<String> getCamposPerguntas() {
-        return java.util.Arrays.asList(CAMPOS_PERGUNTAS);
+        return getEtapasPerguntas().indexOf(getEtapa()) + 1;
     }
 
     public int getTotalPerguntas() {
-        return CAMPOS_PERGUNTAS.length;
+        return getEtapasPerguntas().size();
     }
 
-    public String getCampoPerguntaAtual() {
-        if (!isEtapaPergunta()) {
-            return null;
-        }
-        return CAMPOS_PERGUNTAS[getEtapa() - ETAPA_PRIMEIRA_PERGUNTA];
+    public boolean isUltimaPergunta() {
+        List<String> etapas = getEtapasPerguntas();
+        return etapas.indexOf(getEtapa()) == etapas.size() - 1;
+    }
+
+    public boolean isPrimeiraPergunta() {
+        return getEtapasPerguntas().indexOf(getEtapa()) == 0;
     }
 
     public int getProgresso() {
-        if (getEtapa() <= ETAPA_ESCOPO) {
+        if (ETAPA_INICIO.equals(getEtapa())) {
             return 0;
         }
-        if (getEtapa() >= ETAPA_PROPOSTA) {
+        if (ETAPA_PROPOSTA.equals(getEtapa()) || ETAPA_CONCLUIDO.equals(getEtapa())) {
             return 100;
         }
-        return (getEtapa() - ETAPA_ESCOPO) * 100 / (ETAPA_PROPOSTA - ETAPA_ESCOPO);
+        if (ETAPA_REVISAO.equals(getEtapa())) {
+            return 90;
+        }
+        return getNumeroPergunta() * 80 / getTotalPerguntas();
     }
 
     /**
@@ -214,12 +306,13 @@ public class ServicoIADisponibilidades implements Serializable {
 
     // ---------------------------------------------------------------- navegação
     /**
-     * Cria a execução, se ainda não existe, e vai para a primeira pergunta.
+     * Cria a execução, se ainda não existe, define o modo inicial e vai para a
+     * primeira pergunta.
      */
     public void comecar() {
         if (!isEscopoGeralPronto()) {
             CarameloCode.getServicoMensagemFireForget().enviarMsgAlertaAoUsuario(getPendenciaEscopoGeral());
-            etapa = ETAPA_ESCOPO;
+            etapa = ETAPA_INICIO;
             return;
         }
         if (getExecucao() == null) {
@@ -236,36 +329,62 @@ public class ServicoIADisponibilidades implements Serializable {
             }
             recarregarExecucao();
         }
-        etapa = ETAPA_PRIMEIRA_PERGUNTA;
+        //com agenda valendo, o padrão é ajustar, para um horário novo não apagar os antigos
+        getExecucao().setModoConfiguracao(isTemDisponibilidadesVigentes()
+                ? ExecucaoIADisponibilidades.MODO_AJUSTAR : ExecucaoIADisponibilidades.MODO_DO_ZERO);
+        etapa = getEtapasPerguntas().get(0);
     }
 
     public void proxima() {
-        if (getEtapa() == ETAPA_PRIMEIRA_PERGUNTA
+        if (ETAPA_MODO.equals(getEtapa()) && !ExecucaoIADisponibilidades.MODO_AJUSTAR.equals(getExecucao().getModoConfiguracao())
+                && !ExecucaoIADisponibilidades.MODO_DO_ZERO.equals(getExecucao().getModoConfiguracao())) {
+            CarameloCode.getServicoMensagemFireForget().enviarMsgAlertaAoUsuario("Escolha se quer ajustar o que já existe ou configurar do zero.");
+            return;
+        }
+        if (ETAPA_HORARIOS.equals(getEtapa()) && !isModoAjustar()
                 && UtilCRCStringValidador.isNuloOuEmbranco(getExecucao().getRespostaHorariosTrabalho())) {
             CarameloCode.getServicoMensagemFireForget().enviarMsgAlertaAoUsuario("Conte em quais dias e horários você vai atender para seguir.");
             return;
         }
-        if (getEtapa() < ETAPA_REVISAO) {
-            etapa = getEtapa() + 1;
+        List<String> etapas = getEtapasPerguntas();
+        int indice = etapas.indexOf(getEtapa());
+        if (indice < 0) {
+            return;
+        }
+        if (indice == etapas.size() - 1) {
+            String pendencia = UtilIADisponibilidades.getPendenciaRespostas(getExecucao());
+            if (pendencia != null) {
+                CarameloCode.getServicoMensagemFireForget().enviarMsgAlertaAoUsuario(pendencia + " para seguir.");
+                return;
+            }
+            etapa = ETAPA_REVISAO;
+        } else {
+            etapa = etapas.get(indice + 1);
         }
     }
 
     public void anterior() {
-        if (getEtapa() > ETAPA_PRIMEIRA_PERGUNTA && getEtapa() <= ETAPA_REVISAO) {
-            etapa = getEtapa() - 1;
+        List<String> etapas = getEtapasPerguntas();
+        if (ETAPA_REVISAO.equals(getEtapa())) {
+            etapa = etapas.get(etapas.size() - 1);
+            return;
+        }
+        int indice = etapas.indexOf(getEtapa());
+        if (indice > 0) {
+            etapa = etapas.get(indice - 1);
         }
     }
 
-    public void irParaPergunta(int pNumero) {
-        if (pNumero >= 1 && pNumero <= CAMPOS_PERGUNTAS.length) {
-            etapa = ETAPA_PRIMEIRA_PERGUNTA + pNumero - 1;
+    public void irParaEtapa(String pEtapa) {
+        if (getEtapasPerguntas().contains(pEtapa)) {
+            etapa = pEtapa;
         }
     }
 
     public void voltarParaPerguntas() {
         proposta = null;
         erroProposta = null;
-        etapa = ETAPA_PRIMEIRA_PERGUNTA;
+        etapa = getEtapasPerguntas().get(0);
     }
 
     public void verPropostaPendente() {
@@ -302,6 +421,8 @@ public class ServicoIADisponibilidades implements Serializable {
         resposta.dispararMensagens();
         execucao = null;
         proposta = null;
+        disponibilidadesVigentes = null;
+        visaoGeral = null;
         etapa = ETAPA_CONCLUIDO;
     }
 

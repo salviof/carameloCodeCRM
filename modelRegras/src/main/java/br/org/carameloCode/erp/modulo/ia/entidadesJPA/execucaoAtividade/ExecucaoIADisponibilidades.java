@@ -22,7 +22,9 @@ import org.coletivojava.fw.api.tratamentoErros.ErroPreparandoObjeto;
  * Ainda não há conversa de ida e volta com a IA: o atendente responde às
  * perguntas prontas desta execução (cada uma é um campo, e vira uma coluna na
  * tabela única ExecucaoIA), a IA devolve uma proposta de mudanças (criar,
- * alterar ou encerrar disponibilidades) e o atendente decide se aplica.
+ * alterar ou encerrar disponibilidades) e o atendente decide se aplica. O
+ * modo (ajustar ou do zero) e a resposta do que manter dizem à IA se as
+ * respostas são a agenda inteira ou só um acréscimo.
  *
  * A execução é uma por atendente: a entidade alvo é o {@link UsuarioCRM}, não
  * uma disponibilidade, porque a IA olha o conjunto das disponibilidades dele.
@@ -39,14 +41,36 @@ public class ExecucaoIADisponibilidades extends ExecucaoIA {
      */
     public static final String TIPO_PERSONA_AGENDA = "Agenda";
 
+    /**
+     * Ajusta o que já existe: as respostas dizem só o que entra ou muda, e o
+     * resto fica como está.
+     */
+    public static final String MODO_AJUSTAR = "AJUSTAR";
+
+    /**
+     * Configura do zero: as respostas descrevem a agenda inteira, e as
+     * disponibilidades atuais que não couberem nela deixam de valer.
+     */
+    public static final String MODO_DO_ZERO = "DO_ZERO";
+
     @ManyToOne(targetEntity = UsuarioCRM.class, fetch = FetchType.LAZY)
     @InfoCampo(tipo = FabTipoAtributoObjeto.OBJETO_DE_UMA_LISTA, label = "Atendente", somenteLeitura = true,
             descricao = "Atendente cujas disponibilidades de agenda são configuradas pela IA.")
     private UsuarioCRM usuarioAgenda;
 
+    @Column(length = 20)
+    @InfoCampo(tipo = FabTipoAtributoObjeto.TEXTO_SIMPLES, label = "Você quer ajustar o que já existe ou configurar do zero?",
+            descricao = "AJUSTAR mantém o que já está cadastrado e muda só o que você contar; DO_ZERO troca a agenda inteira pelas suas respostas.")
+    private String modoConfiguracao;
+
+    @Column(length = 2000)
+    @InfoCampo(tipo = FabTipoAtributoObjeto.DESCRITIVO, label = "O que você deseja manter do horário que já estava cadastrado?",
+            descricao = "Exemplo: mantenha tudo e só acrescente as quintas à tarde; ou mantenha as primeiras consultorias de segunda.")
+    private String respostaManter;
+
     @Column(length = 2000)
     @InfoCampo(tipo = FabTipoAtributoObjeto.DESCRITIVO, label = "Em quais dias e horários você vai atender?",
-            descricao = "Exemplo: de segunda a sexta, das 8h às 12h e das 14h às 18h.")
+            descricao = "Exemplo: de segunda a sexta, das 8h às 12h e das 14h às 18h. Se você está ajustando, conte só o que entra ou muda.")
     private String respostaHorariosTrabalho;
 
     @Column(length = 2000)
@@ -126,6 +150,26 @@ public class ExecucaoIADisponibilidades extends ExecucaoIA {
             setEntidadeAlvoNome(UsuarioCRM.class.getSimpleName());
             setEntidadeAlvoCodigo(usuarioAgenda.getId().toString());
         }
+    }
+
+    public String getModoConfiguracao() {
+        return modoConfiguracao;
+    }
+
+    public void setModoConfiguracao(String modoConfiguracao) {
+        this.modoConfiguracao = modoConfiguracao;
+    }
+
+    public boolean isModoAjustar() {
+        return MODO_AJUSTAR.equals(modoConfiguracao);
+    }
+
+    public String getRespostaManter() {
+        return respostaManter;
+    }
+
+    public void setRespostaManter(String respostaManter) {
+        this.respostaManter = respostaManter;
     }
 
     public String getRespostaHorariosTrabalho() {

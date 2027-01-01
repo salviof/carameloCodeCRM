@@ -1,0 +1,52 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <!--
+    Visão geral das disponibilidades de uma pessoa, pela semana: cada dia mostra as
+    janelas de horário que valem nele, com os tipos de reserva e a validade.
+    Monte a visão com new VisaoGeralDisponibilidades(disponibilidades), por exemplo
+    servicoIADisponibilidades.visaoGeral.
+    -->
+    <cc:interface>
+        <cc:attribute name="visao" type="br.org.carameloCode.erp.crm.paginas.crmAgenda.VisaoGeralDisponibilidades" required="true"/>
+        <cc:attribute name="titulo" type="java.lang.String" default="Sua agenda hoje"/>
+    </cc:interface>
+    <cc:implementation>
+        <h:outputStylesheet name="visaoGeralDisponibilidades.css" library="crmAgenda"/>
+
+        <h:panelGroup layout="block" styleClass="crc-visao-geral-disponibilidades">
+            <h:panelGroup layout="block" styleClass="crc-visao-geral-disponibilidades__cabecalho">
+                <h:outputText styleClass="crc-visao-geral-disponibilidades__titulo" value="#{cc.attrs.titulo}" />
+                <h:outputText styleClass="crc-visao-geral-disponibilidades__contagem"
+                              value="#{cc.attrs.visao.descricaoQuantidade}"
+                              rendered="#{not cc.attrs.visao.vazia}" />
+            </h:panelGroup>
+
+            <h:outputText styleClass="crc-visao-geral-disponibilidades__vazia"
+                          value="Nenhuma disponibilidade valendo: os clientes ainda não encontram horário com você."
+                          rendered="#{cc.attrs.visao.vazia}" />
+
+            <h:panelGroup layout="block" styleClass="crc-visao-geral-disponibilidades__semana"
+                          rendered="#{not cc.attrs.visao.vazia}">
+                <ui:repeat value="#{cc.attrs.visao.dias}" var="dia">
+                    <h:panelGroup layout="block"
+                                  styleClass="crc-visao-geral-disponibilidades__dia #{dia.semAtendimento ? 'crc-visao-geral-disponibilidades__dia--vazio' : ''}">
+                        <h:outputText styleClass="crc-visao-geral-disponibilidades__dia-nome" value="#{dia.nome}" />
+                        <h:outputText styleClass="crc-visao-geral-disponibilidades__sem-atendimento" value="Sem atendimento"
+                                      rendered="#{dia.semAtendimento}" />
+                        <ui:repeat value="#{dia.janelas}" var="janela">
+                            <h:panelGroup layout="block" styleClass="crc-visao-geral-disponibilidades__janela"
+                                          title="Disponibilidade #{janela.idDisponibilidade}">
+                                <h:outputText styleClass="crc-visao-geral-disponibilidades__horario" value="#{janela.horario}" />
+                                <h:outputText styleClass="crc-visao-geral-disponibilidades__tipos" value="#{janela.tipos}" />
+                                <h:outputText styleClass="crc-visao-geral-disponibilidades__validade" value="#{janela.validade}" />
+                            </h:panelGroup>
+                        </ui:repeat>
+                    </h:panelGroup>
+                </ui:repeat>
+            </h:panelGroup>
+        </h:panelGroup>
+    </cc:implementation>
+</ui:composition>

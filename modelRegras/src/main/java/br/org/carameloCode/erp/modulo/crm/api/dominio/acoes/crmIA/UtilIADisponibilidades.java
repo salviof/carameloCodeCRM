@@ -135,12 +135,54 @@ public final class UtilIADisponibilidades {
     public static String gerarMensagem(ExecucaoIADisponibilidades pExecucao) {
         StringBuilder texto = new StringBuilder();
         texto.append("Configure minhas disponibilidades de agenda a partir destas respostas.\n\n");
-        adicionarResposta(texto, "Dias e horários em que vou atender", pExecucao.getRespostaHorariosTrabalho());
+        if (pExecucao.isModoAjustar()) {
+            texto.append("**Modo:** AJUSTAR. Quero manter o que já está cadastrado e mudar só o que conto abaixo.\n\n");
+            adicionarResposta(texto, "O que manter do que já está cadastrado", pExecucao.getRespostaManter());
+        } else {
+            texto.append("**Modo:** DO_ZERO. As respostas abaixo descrevem minha agenda inteira.\n\n");
+            if (!UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaManter())) {
+                adicionarResposta(texto, "O que manter do que já está cadastrado", pExecucao.getRespostaManter());
+            }
+        }
+        adicionarResposta(texto, pExecucao.isModoAjustar() ? "Dias e horários que entram ou mudam" : "Dias e horários em que vou atender",
+                pExecucao.getRespostaHorariosTrabalho());
         adicionarResposta(texto, "Separação por tipo de reserva", pExecucao.getRespostaSeparacaoPorServico());
         adicionarResposta(texto, "Pausas e dias sem atendimento", pExecucao.getRespostaPausas());
         adicionarResposta(texto, "Período em que vale", pExecucao.getRespostaPeriodo());
         adicionarResposta(texto, "Observações", pExecucao.getRespostaObservacoes());
         return texto.toString();
+    }
+
+    /**
+     * Modo da configuração: sem escolha gravada, ajusta quando já há
+     * disponibilidades que valem e configura do zero quando não há.
+     */
+    public static String getModoEfetivo(ExecucaoIADisponibilidades pExecucao, UsuarioCRM pUsuario, EntityManager pEm) {
+        if (ExecucaoIADisponibilidades.MODO_AJUSTAR.equals(pExecucao.getModoConfiguracao())
+                || ExecucaoIADisponibilidades.MODO_DO_ZERO.equals(pExecucao.getModoConfiguracao())) {
+            return pExecucao.getModoConfiguracao();
+        }
+        return getDisponibilidadesVigentes(pUsuario, pEm).isEmpty() ? ExecucaoIADisponibilidades.MODO_DO_ZERO : ExecucaoIADisponibilidades.MODO_AJUSTAR;
+    }
+
+    /**
+     * @return o que falta responder para pedir a proposta, ou null
+     */
+    public static String getPendenciaRespostas(ExecucaoIADisponibilidades pExecucao) {
+        if (!pExecucao.isModoAjustar()) {
+            if (UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaHorariosTrabalho())) {
+                return "Conte em quais dias e horários você vai atender";
+            }
+            return null;
+        }
+        if (UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaHorariosTrabalho())
+                && UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaSeparacaoPorServico())
+                && UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaPausas())
+                && UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaPeriodo())
+                && UtilCRCStringValidador.isNuloOuEmbranco(pExecucao.getRespostaObservacoes())) {
+            return "Conte o que você quer acrescentar ou mudar na sua agenda";
+        }
+        return null;
     }
 
     private static void adicionarResposta(StringBuilder pTexto, String pPergunta, String pResposta) {

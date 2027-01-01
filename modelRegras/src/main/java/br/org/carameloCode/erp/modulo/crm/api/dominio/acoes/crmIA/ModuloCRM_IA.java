@@ -465,8 +465,10 @@ public class ModuloCRM_IA extends ControllerAbstratoSBPersistencia {
                 }
                 UsuarioCRM usuario = getAtendenteDaExecucao(pDialogo, getEMResposta());
                 UtilIADisponibilidades.validarEscopoGeral(usuario);
-                if (UtilCRCStringValidador.isNuloOuEmbranco(pDialogo.getRespostaHorariosTrabalho())) {
-                    throw new ErroRegraDeNegocio("Conte em quais dias e horários você vai atender");
+                pDialogo.setModoConfiguracao(UtilIADisponibilidades.getModoEfetivo(pDialogo, usuario, getEMResposta()));
+                String pendenciaRespostas = UtilIADisponibilidades.getPendenciaRespostas(pDialogo);
+                if (pendenciaRespostas != null) {
+                    throw new ErroRegraDeNegocio(pendenciaRespostas);
                 }
                 String rodape = UtilIADisponibilidades.gerarRodape(usuario, getEMResposta());
                 ExecucaoIADisponibilidades execucao = atualizarEntidade(pDialogo);
