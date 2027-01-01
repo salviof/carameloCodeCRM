@@ -67,6 +67,7 @@ import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.U
 import com.super_bits.Casa_Nova.Intranet_Marketing_Digital.integracoes.typebot.UtilCRMTypebotWebhook;
 import com.super_bits.Super_Bits.intTypebot.config.FabConfigModuloTypebot;
 import com.super_bits.modulos.SBAcessosModel.controller.resposta.RespostaComGestaoEMRegraDeNegocioPadrao;
+import br.org.carameloCode.erp.modulo.agenda.regradeNegocio.adminAgenda.ModuloAgendaAdmin;
 import com.super_bits.modulos.SBAcessosModel.model.GrupoUsuarioSB;
 import com.super_bits.modulosSB.Persistencia.dao.ControllerAbstratoSBPersistencia;
 import com.super_bits.modulosSB.Persistencia.dao.ErroEmBancoDeDados;
@@ -1009,5 +1010,17 @@ public class ModuloCRMAplicacao extends ControllerAbstratoSBPersistencia {
                 atualizarEntidade(atividadeCRM, false);
             }
         };
+    }
+
+    /**
+     * Roda no primeiro dia de cada mês e só chama a ação manual
+     * FERIADO_CTR_IMPORTAR_NACIONAIS, a mesma do botão da tela de feriados do
+     * administrador. Ela importa da BrasilAPI o ano atual e o seguinte e pula o
+     * ano que já tem feriado com origem API na tabela, então na prática a API
+     * é chamada uma vez por ano.
+     */
+    @InfoAcaoCRMAplicacao(acao = FabAcaoCrmAplicacao.ACOES_PROGRAMADAS_CTR_FERIADOS_IMPORTAR_AUTO_EXEC)
+    public synchronized static ItfRespostaAcaoDoSistema feriadosImportarAutoExec() {
+        return ModuloAgendaAdmin.feriadoImportarNacionais();
     }
 }

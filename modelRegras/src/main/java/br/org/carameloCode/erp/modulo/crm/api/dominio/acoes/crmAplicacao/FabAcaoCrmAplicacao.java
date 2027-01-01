@@ -21,6 +21,7 @@ import br.org.carameloCode.erp.modulo.crm.entidadesJPA.wtzpModeloMKT.telefone.Te
 import com.super_bits.modulos.SBAcessosModel.fabricas.ComoFabricaDeAcoesPersistencia;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.acoesAutomatizadas.FabTipoAutoExecucaoAcao;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.anotacoes.InfoTipoAcaoController;
+import br.org.carameloCode.erp.modulo.agenda.entidadesJPA.feriado.Feriado;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.anotacoes.InfoTipoAcaoGestaoEntidade;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.ItensGenericos.basico.UsuarioSistemaRoot;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.icones.FabIconeFontAwesome;
@@ -60,6 +61,9 @@ public enum FabAcaoCrmAplicacao implements ComoFabricaDeAcoesPersistencia {
     ACOES_PROGRAMADAS_CTR_TYPEBOT_FORM_SINCRONIZAR_AUTO_EXEC,
     @InfoTipoAcaoController(entidade = RespostaFormulario.class, autoExecucao = FabTipoAutoExecucaoAcao.MINUTOS_A_CADA_30)
     ACOES_PROGRAMADAS_CTR_TYPEBOT_RESPOSTA_SINCRONIZAR_AUTO_EXEC,
+    @InfoTipoAcaoController(nomeAcao = "Importar feriados nacionais", entidade = Feriado.class,
+            autoExecucao = FabTipoAutoExecucaoAcao.MENSALMENTE_PRIMEIRO_DIA_MES)
+    ACOES_PROGRAMADAS_CTR_FERIADOS_IMPORTAR_AUTO_EXEC,
     @InfoTipoAcaoController(entidade = Pessoa.class, nomeAcao = "Notificar mudança de satisfação do cliente", iconeFonteAnsowame = FabIconeFontAwesome.REG_VALIDAR)
     ACOES_PROGRAMADAS_CTR_NOTIFICAR_MUDANCA_SATISFACAO_CLIENTE,
     @InfoTipoAcaoGestaoEntidade(entidade = AtividadeCRM.class)
