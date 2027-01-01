@@ -12,6 +12,9 @@ import com.super_bits.modulosSB.webPaginas.JSFManagedBeans.formularios.MB_pagina
 import com.super_bits.modulosSB.webPaginas.JSFManagedBeans.formularios.reflexao.anotacoes.InfoPagina;
 import com.super_bits.modulosSB.webPaginas.controller.servletes.urls.parametrosURL.InfoParametroURL;
 import com.super_bits.modulosSB.webPaginas.controller.servletes.urls.parametrosURL.ParametroURL;
+import br.org.carameloCode.erp.modulo.crm.implemetation.model.convitepesquisa.ValorLogicoConvitePesquisaLinkPublicacao;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringUrl;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCStringValidador;
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import javax.inject.Named;
@@ -82,6 +85,22 @@ public class PgChatbotCliente extends MB_paginaCadastroEntidades {
 
     public String getLinkChat() {
         return convite == null ? null : convite.getLink();
+    }
+
+    /**
+     * Link do Typebot sempre com EMAIL: sem e-mail no contato do convite, vai
+     * o do cliente logado, para a resposta achar o convite.
+     */
+    public String getLinkPublicacao() {
+        if (convite == null) {
+            return null;
+        }
+        String link = convite.getLinkPublicacao();
+        if (link == null || ValorLogicoConvitePesquisaLinkPublicacao.isTemParametroEmail(link)
+                || usuarioLogado == null || UtilCRCStringValidador.isNuloOuEmbranco(usuarioLogado.getEmail())) {
+            return link;
+        }
+        return link + (link.contains("?") ? "&" : "?") + "EMAIL=" + UtilCRCStringUrl.gerarUrlCodificada(usuarioLogado.getEmail().trim());
     }
 
 }
