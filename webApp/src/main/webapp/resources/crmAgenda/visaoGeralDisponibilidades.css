@@ -1,0 +1,80 @@
+/* === crc-visao-geral-disponibilidades === */
+
+.crc-visao-geral-disponibilidades {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.crc-visao-geral-disponibilidades__cabecalho {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.crc-visao-geral-disponibilidades__titulo {
+    font-weight: 600;
+}
+
+.crc-visao-geral-disponibilidades__contagem,
+.crc-visao-geral-disponibilidades__vazia,
+.crc-visao-geral-disponibilidades__sem-atendimento,
+.crc-visao-geral-disponibilidades__validade {
+    color: #6c757d;
+    font-size: 0.8rem;
+}
+
+.crc-visao-geral-disponibilidades__semana {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+@media (max-width: 720px) {
+    .crc-visao-geral-disponibilidades__semana {
+        grid-template-columns: 1fr;
+    }
+}
+
+.crc-visao-geral-disponibilidades__dia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid #e6e3f5;
+    border-radius: 10px;
+    background: #ffffff;
+    min-height: 80px;
+}
+
+.crc-visao-geral-disponibilidades__dia--vazio {
+    background: #f8f9fa;
+}
+
+.crc-visao-geral-disponibilidades__dia-nome {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: capitalize;
+}
+
+.crc-visao-geral-disponibilidades__janela {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border-left: 3px solid #6d4aff;
+    border-radius: 6px;
+    background: #f7f5ff;
+}
+
+.crc-visao-geral-disponibilidades__horario {
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.crc-visao-geral-disponibilidades__tipos {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}

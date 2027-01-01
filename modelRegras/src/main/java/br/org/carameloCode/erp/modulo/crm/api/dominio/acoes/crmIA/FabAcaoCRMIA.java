@@ -10,6 +10,7 @@ import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.Execucao
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailAtividade;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAModeloEmailMkt;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIAPesquisaTypebot;
+import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucaoAtividade.ExecucaoIADisponibilidades;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.FabModulosCRM;
 import br.org.carameloCode.erp.modulo.crm.entidadesJPA.usuariosEPermissao.modulo.InfoModulosCRM;
 import br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.ExecucaoIA;
@@ -53,6 +54,12 @@ public enum FabAcaoCRMIA implements ComoFabricaDeAcoesPersistencia {
     @InfoTipoAcaoController(entidade = ExecucaoIAPesquisaTypebot.class)
     EXECUCAO_IA_CTR_CRIAR_DIALOGO_PESQUISA_TYPEBOT,
     @InfoTipoAcaoController(entidade = ExecucaoIAPesquisaTypebot.class)
-    EXECUCAO_IA_CTR_REVISAR_PESQUISA_TYPEBOT;
+    EXECUCAO_IA_CTR_REVISAR_PESQUISA_TYPEBOT,
+    @InfoTipoAcaoController(entidade = ExecucaoIADisponibilidades.class, nomeAcao = "Iniciar configuração da agenda com IA")
+    EXECUCAO_IA_CTR_CRIAR_DIALOGO_DISPONIBILIDADES,
+    @InfoTipoAcaoController(entidade = ExecucaoIADisponibilidades.class, nomeAcao = "Gerar proposta de disponibilidades")
+    EXECUCAO_IA_CTR_PROPOR_DISPONIBILIDADES,
+    @InfoTipoAcaoController(entidade = ExecucaoIADisponibilidades.class, nomeAcao = "Aplicar proposta de disponibilidades")
+    EXECUCAO_IA_CTR_APLICAR_DISPONIBILIDADES;
 
 }

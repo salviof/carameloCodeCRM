@@ -1,0 +1,250 @@
+<ui:composition
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:cc="http://java.sun.com/jsf/composite"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:SBInput="http://xmlns.jcp.org/jsf/composite/SBComp/composite/input"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:crmAgenda="http://xmlns.jcp.org/jsf/composite/crmAgenda">
+    <!--
+    Assistente que conduz a configuração das disponibilidades com IA, em etapas fixas
+    (ainda não há conversa de ida e volta com a IA):
+    INICIO (escopo geral, visão geral da agenda e apresentação), as perguntas prontas
+    (MODO e MANTER só quando já há disponibilidades valendo), REVISAO, PROPOSTA e CONCLUIDO.
+    O estado fica no servicoIADisponibilidades.
+    Não use dentro de h:form: o componente tem o form próprio.
+    -->
+    <cc:interface>
+    </cc:interface>
+    <cc:implementation>
+        <h:outputStylesheet library="iaDialogos" name="iaDialogos.css" />
+        <h:outputStylesheet library="iaDialogos" name="iaAssistenteDisponibilidades.css" />
+
+        <h:form id="formIaDisponibilidades">
+            <h:panelGroup id="painelAssistente" layout="block" styleClass="crc-ia-assistente-disponibilidades Container12">
+
+                <!-- Cabeçalho: título, escopo geral e progresso -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__cabecalho">
+                    <h:outputText styleClass="fa-solid fa-calendar-check crc-ia-assistente-disponibilidades__icone" />
+                    <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__titulos">
+                        <h:outputText styleClass="crc-ia-assistente-disponibilidades__titulo" value="Configurar disponibilidades com IA" />
+                        <h:outputText styleClass="crc-ia-assistente-disponibilidades__subtitulo"
+                                      value="Responda algumas perguntas e a IA monta a sua agenda. Nada muda antes de você aprovar a proposta." />
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__escopo"
+                              rendered="#{servicoIADisponibilidades.escopoGeralPronto}">
+                    <h:outputText styleClass="fa-solid fa-filter" />
+                    <h:outputText value=" Escopo geral: #{servicoIADisponibilidades.resumoEscopoGeral}" />
+                    <h:outputLink styleClass="crc-ia-assistente-disponibilidades__link"
+                                  value="#{pgUtilAcoes.getUrlAcao(acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmEscopoReservaCliente)}">
+                        <h:outputText value="Alterar" />
+                    </h:outputLink>
+                </h:panelGroup>
+
+                <p:progressBar value="#{servicoIADisponibilidades.progresso}" displayOnly="true" labelTemplate=""
+                               styleClass="crc-ia-assistente-disponibilidades__progresso"
+                               rendered="#{servicoIADisponibilidades.etapa ne 'INICIO' and servicoIADisponibilidades.etapa ne 'CONCLUIDO'}" />
+
+                <!-- Proposta gerada antes e ainda não aplicada -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__aviso"
+                              rendered="#{servicoIADisponibilidades.temPropostaPendente and servicoIADisponibilidades.etapa ne 'PROPOSTA' and servicoIADisponibilidades.etapa ne 'CONCLUIDO'}">
+                    <h:outputText value="Você tem uma proposta da IA que ainda não foi aplicada." />
+                    <p:commandButton value="Ver proposta" icon="fa-solid fa-eye"
+                                     styleClass="ui-button-flat"
+                                     actionListener="#{servicoIADisponibilidades.verPropostaPendente()}"
+                                     process="@this" update="@form" />
+                </h:panelGroup>
+
+                <p:messages closable="true" styleClass="crc-ia-assistente-disponibilidades__mensagens" />
+
+                <!-- Início: escopo geral pendente -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card crc-ia-assistente-disponibilidades__card--alerta"
+                              rendered="#{servicoIADisponibilidades.etapa eq 'INICIO' and not servicoIADisponibilidades.escopoGeralPronto}">
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__card-titulo" value="Primeiro, o escopo geral da sua agenda" />
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto" value="#{servicoIADisponibilidades.pendenciaEscopoGeral}" />
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto crc-ia-assistente-disponibilidades__texto--suave"
+                                  value="O escopo geral é o filtro mais amplo: o seu horário comercial, se a agenda está ativa e a partir de quando ela vale. As disponibilidades ficam sempre dentro dele." />
+                    <h:outputLink styleClass="ui-button ui-widget crc-ia-assistente-disponibilidades__botao-link"
+                                  value="#{pgUtilAcoes.getUrlAcao(acoesAtendimentoCrm_MinhaAgendaMbGestao.minhaAgendaFrmEscopoReservaCliente)}">
+                        <h:outputText styleClass="fa-solid fa-filter" />
+                        <h:outputText value=" Configurar o escopo geral" />
+                    </h:outputLink>
+                </h:panelGroup>
+
+                <!-- Início: agenda atual e apresentação -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card"
+                              rendered="#{servicoIADisponibilidades.etapa eq 'INICIO' and servicoIADisponibilidades.escopoGeralPronto}">
+                    <crmAgenda:visaoGeralDisponibilidades visao="#{servicoIADisponibilidades.visaoGeral}" />
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__card-titulo" value="Como funciona" />
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto"
+                                  value="Algumas perguntas rápidas sobre seus dias, horários e tipos de reserva. Se você já tem disponibilidades, primeiro diga se quer só ajustar o que existe ou configurar tudo do zero, e o que quer manter. Depois a IA propõe o que criar, alterar ou encerrar, e você decide se aplica." />
+                    <p:commandButton value="Começar" icon="fa-solid fa-play"
+                                     styleClass="crc-ia-assistente-disponibilidades__botao-principal"
+                                     actionListener="#{servicoIADisponibilidades.comecar()}"
+                                     process="@this" update="@form" />
+                </h:panelGroup>
+
+                <!-- Perguntas: uma por vez -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card"
+                              rendered="#{servicoIADisponibilidades.etapaPergunta}">
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__contador"
+                                  value="Pergunta #{servicoIADisponibilidades.numeroPergunta} de #{servicoIADisponibilidades.totalPerguntas}" />
+
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'MODO'}">
+                        <crmAgenda:visaoGeralDisponibilidades visao="#{servicoIADisponibilidades.visaoGeral}" />
+                        <h:outputText styleClass="crc-ia-assistente-disponibilidades__pergunta"
+                                      value="#{servicoIADisponibilidades.getLabelDaEtapa('MODO')}" />
+                        <p:selectOneRadio value="#{servicoIADisponibilidades.execucao.modoConfiguracao}" layout="pageDirection"
+                                          styleClass="crc-ia-assistente-disponibilidades__opcoes">
+                            <f:selectItem itemValue="AJUSTAR" itemLabel="Ajustar o que já existe: mantenho minha agenda e conto só o que entra ou muda" />
+                            <f:selectItem itemValue="DO_ZERO" itemLabel="Configurar do zero: minhas respostas são a agenda inteira, e o que não couber deixa de valer" />
+                        </p:selectOneRadio>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'MANTER'}">
+                        <crmAgenda:visaoGeralDisponibilidades visao="#{servicoIADisponibilidades.visaoGeral}" />
+                        <SBInput:input registro="#{servicoIADisponibilidades.execucao.getCampoInstanciadoByNomeOuAnotacao('respostaManter')}"
+                                       layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                    </ui:fragment>
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'HORARIOS'}">
+                        <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto--suave"
+                                      value="Você está ajustando: conte só os dias e horários que entram ou mudam. O que você não citar continua como está."
+                                      rendered="#{servicoIADisponibilidades.modoAjustar}" />
+                        <SBInput:input registro="#{servicoIADisponibilidades.execucao.getCampoInstanciadoByNomeOuAnotacao('respostaHorariosTrabalho')}"
+                                       layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                    </ui:fragment>
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'SEPARACAO'}">
+                        <SBInput:input registro="#{servicoIADisponibilidades.execucao.getCampoInstanciadoByNomeOuAnotacao('respostaSeparacaoPorServico')}"
+                                       layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                        <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__tipos">
+                            <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto--suave" value="Seus tipos de reserva:" />
+                            <ui:repeat value="#{servicoIADisponibilidades.tiposPermitidos}" var="tipoReserva">
+                                <span class="crc-ia-inline-editor__chip">
+                                    <h:outputText styleClass="#{tipoReserva.umAtendimentoRemoto ? 'fa-solid fa-video' : 'fa-solid fa-location-dot'}" />
+                                    <h:outputText value="#{tipoReserva.nome}" />
+                                </span>
+                            </ui:repeat>
+                        </h:panelGroup>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'PAUSAS'}">
+                        <SBInput:input registro="#{servicoIADisponibilidades.execucao.getCampoInstanciadoByNomeOuAnotacao('respostaPausas')}"
+                                       layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                    </ui:fragment>
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'PERIODO'}">
+                        <SBInput:input registro="#{servicoIADisponibilidades.execucao.getCampoInstanciadoByNomeOuAnotacao('respostaPeriodo')}"
+                                       layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                    </ui:fragment>
+                    <ui:fragment rendered="#{servicoIADisponibilidades.etapa eq 'OBSERVACOES'}">
+                        <SBInput:input registro="#{servicoIADisponibilidades.execucao.getCampoInstanciadoByNomeOuAnotacao('respostaObservacoes')}"
+                                       layout="#{layoutsComponenteSB.layoutCampo.superior}" />
+                    </ui:fragment>
+
+                    <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__navegacao">
+                        <p:commandButton value="Voltar" icon="fa-solid fa-arrow-left"
+                                         styleClass="ui-button-flat"
+                                         rendered="#{not servicoIADisponibilidades.primeiraPergunta}"
+                                         actionListener="#{servicoIADisponibilidades.anterior()}"
+                                         process="@form" update="@form" />
+                        <p:commandButton value="#{servicoIADisponibilidades.ultimaPergunta ? 'Revisar respostas' : 'Próxima'}"
+                                         icon="fa-solid fa-arrow-right" iconPos="right"
+                                         styleClass="crc-ia-assistente-disponibilidades__botao-principal"
+                                         actionListener="#{servicoIADisponibilidades.proxima()}"
+                                         process="@form" update="@form" />
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <!-- Revisão das respostas -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card"
+                              rendered="#{servicoIADisponibilidades.etapa eq 'REVISAO'}">
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__card-titulo" value="Confira suas respostas" />
+                    <ui:repeat value="#{servicoIADisponibilidades.etapasPerguntas}" var="etapaPergunta">
+                        <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__resposta">
+                            <h:outputText styleClass="crc-ia-assistente-disponibilidades__pergunta"
+                                          value="#{servicoIADisponibilidades.getLabelDaEtapa(etapaPergunta)}" />
+                            <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto"
+                                          value="#{servicoIADisponibilidades.getRespostaDaEtapa(etapaPergunta)}" />
+                            <p:commandLink styleClass="crc-ia-assistente-disponibilidades__link"
+                                           actionListener="#{servicoIADisponibilidades.irParaEtapa(etapaPergunta)}"
+                                           process="@this" update="@form">
+                                <h:outputText value="Editar" />
+                            </p:commandLink>
+                        </h:panelGroup>
+                    </ui:repeat>
+                    <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__navegacao">
+                        <p:commandButton value="Voltar" icon="fa-solid fa-arrow-left"
+                                         styleClass="ui-button-flat"
+                                         actionListener="#{servicoIADisponibilidades.anterior()}"
+                                         process="@this" update="@form" />
+                        <p:commandButton value="Gerar proposta com IA" icon="fa-solid fa-wand-magic-sparkles"
+                                         widgetVar="crcIaDispBtnGerar"
+                                         styleClass="crc-ia-assistente-disponibilidades__botao-principal"
+                                         onstart="PF('crcIaDispBtnGerar').disable()"
+                                         oncomplete="PF('crcIaDispBtnGerar').enable()"
+                                         actionListener="#{servicoIADisponibilidades.gerarProposta()}"
+                                         process="@this" update="@form" />
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <!-- Proposta da IA -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card"
+                              rendered="#{servicoIADisponibilidades.etapa eq 'PROPOSTA'}">
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__card-titulo" value="Proposta da IA" />
+
+                    <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card--alerta crc-ia-assistente-disponibilidades__erro"
+                                  rendered="#{not empty servicoIADisponibilidades.erroProposta}">
+                        <h:outputText value="A proposta não pode ser aplicada: #{servicoIADisponibilidades.erroProposta}" />
+                    </h:panelGroup>
+
+                    <ui:fragment rendered="#{servicoIADisponibilidades.proposta ne null}">
+                        <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto"
+                                      value="#{servicoIADisponibilidades.proposta.resumo}" />
+                        <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto--suave"
+                                      value="A IA não viu nada para mudar nas suas disponibilidades."
+                                      rendered="#{servicoIADisponibilidades.proposta.semAlteracoes}" />
+                        <ui:repeat value="#{servicoIADisponibilidades.proposta.alteracoes}" var="alteracao">
+                            <h:panelGroup layout="block"
+                                          styleClass="crc-ia-assistente-disponibilidades__alteracao crc-ia-assistente-disponibilidades__alteracao--#{alteracao.operacao.toLowerCase()}">
+                                <h:outputText styleClass="crc-ia-assistente-disponibilidades__operacao" value="#{alteracao.operacaoLabel}" />
+                                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__detalhes">
+                                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__tipos-alteracao" value="#{alteracao.descricaoTipos}" />
+                                    <h:outputText value="#{alteracao.descricaoDias}, #{alteracao.descricaoHorario}, #{alteracao.descricaoPeriodo}" />
+                                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__texto--suave" value="#{alteracao.motivo}"
+                                                  rendered="#{not empty alteracao.motivo}" />
+                                </h:panelGroup>
+                            </h:panelGroup>
+                        </ui:repeat>
+                    </ui:fragment>
+
+                    <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__navegacao">
+                        <p:commandButton value="Ajustar respostas" icon="fa-solid fa-pen"
+                                         styleClass="ui-button-flat"
+                                         actionListener="#{servicoIADisponibilidades.voltarParaPerguntas()}"
+                                         process="@this" update="@form" />
+                        <p:commandButton value="Aplicar mudanças" icon="fa-solid fa-check"
+                                         widgetVar="crcIaDispBtnAplicar"
+                                         styleClass="crc-ia-assistente-disponibilidades__botao-principal"
+                                         rendered="#{servicoIADisponibilidades.proposta ne null and not servicoIADisponibilidades.proposta.semAlteracoes}"
+                                         onstart="PF('crcIaDispBtnAplicar').disable()"
+                                         oncomplete="PF('crcIaDispBtnAplicar').enable()"
+                                         actionListener="#{servicoIADisponibilidades.aplicarProposta()}"
+                                         process="@this" update="@form" />
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <!-- Concluído -->
+                <h:panelGroup layout="block" styleClass="crc-ia-assistente-disponibilidades__card crc-ia-assistente-disponibilidades__card--sucesso"
+                              rendered="#{servicoIADisponibilidades.etapa eq 'CONCLUIDO'}">
+                    <h:outputText styleClass="crc-ia-assistente-disponibilidades__card-titulo" value="Pronto, sua agenda foi atualizada" />
+                    <h:outputLink styleClass="ui-button ui-widget crc-ia-assistente-disponibilidades__botao-link"
+                                  value="#{pgUtilAcoes.getUrlAcao(acoesAgenda_MinhaDisponibilidadeMbGestao.minhaDisponibilidadeFrmListarMinasDisponibilidades)}">
+                        <h:outputText styleClass="fa-solid fa-list" />
+                        <h:outputText value=" Ver minhas disponibilidades" />
+                    </h:outputLink>
+                </h:panelGroup>
+
+            </h:panelGroup>
+        </h:form>
+    </cc:implementation>
+</ui:composition>
