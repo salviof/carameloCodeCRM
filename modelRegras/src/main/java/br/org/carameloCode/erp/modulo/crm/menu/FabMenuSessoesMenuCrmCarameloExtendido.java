@@ -49,6 +49,7 @@ public enum FabMenuSessoesMenuCrmCarameloExtendido implements ComoFabrica {
                 sessao.addAcao(FabAcaoAdminAgenda.COLABORADOR_COM_AGENDA_MB_GESTAO);
                 sessao.addAcao(FabAcaoAgendaMentoPublico.TIPO_RESERVA_MB.getRegistro());
                 sessao.addAcao(FabAcaoAgendaMentoPublico.ESCOPO_AGENDAMENTO_PUBLICO_MB);
+                sessao.addAcao(FabAcaoAdminAgenda.FERIADO_MB_GESTAO);
 
                 break;
             case CHAMADOS:

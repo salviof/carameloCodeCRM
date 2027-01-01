@@ -190,6 +190,8 @@
     <class>br.org.carameloCode.erp.modulo.agenda.entidadesJPA.tipoAgendamentoPublico.TipoAgendamentoAtdmPresencial</class>
     <class>br.org.carameloCode.erp.modulo.agenda.entidadesJPA.escopoPesquisa.EscopoPesqHorarioPublicado</class>
     <class>br.org.carameloCode.erp.modulo.agenda.entidadesJPA.disponibilidade.DisponibilidadeAtdmtPublico</class>
+    <class>br.org.carameloCode.erp.modulo.agenda.entidadesJPA.feriado.Feriado</class>
+    <class>br.org.carameloCode.erp.modulo.agenda.entidadesJPA.feriado.FolgaPessoal</class>
     <class>br.org.carameloCode.erp.modulo.crm.entidadesJPA.mail.templates.ModeloEmailMarketing</class>
     <class>br.org.coletivoJava.fw.erp.implementacao.erpintegracao.model.DemandaSinc</class>
     <class>br.org.carameloCode.erp.modulo.ia.entidadesJPA.execucao.TipoExecucaoIA</class>

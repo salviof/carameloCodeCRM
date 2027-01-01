@@ -42,6 +42,15 @@
                 Nenhuma disponibilidade cadastrada.
             </h:panelGroup>
 
+            <!-- Folgas e férias da própria pessoa: a tela não fica no menu, abre por aqui -->
+            <h:panelGroup layout="block" styleClass="crc-minha-disponibilidade-folgas">
+                <h:outputLink styleClass="ui-button ui-widget"
+                              value="#{pgUtilAcoes.getUrlAcao(acoesAgenda_MinhaFolgaMbGestao.minhaFolgaFrmListar)}">
+                    <h:outputText styleClass="fa fa-umbrella-beach" />
+                    <h:outputText value=" Minhas folgas e feriados" />
+                </h:outputLink>
+            </h:panelGroup>
+
         </h:form>
     </ui:define>
 
